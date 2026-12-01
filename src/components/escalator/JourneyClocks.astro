@@ -1,0 +1,15 @@
+<figure class="journey-clocks not-prose" aria-label="Journey time includes both time before boarding and time riding">
+  <div class="journey-stages">
+    <div><strong>Enter the approach</strong><span>Find a lane. Queue. Board.</span></div>
+    <div><strong>Step onto the escalator</strong><span>Stand or walk upstairs.</span></div>
+    <div><strong>Reach the top</strong><span>The journey ends here.</span></div>
+  </div>
+  <div class="journey-bars" aria-hidden="true"><span>Before boarding</span><span>Ride time</span></div>
+  <figcaption>Entrance-to-top time includes both. Bar lengths are schematic, not measured durations.</figcaption>
+</figure>
+<style>
+  .journey-clocks{margin:2rem 0;padding:22px 0;border-block:1px solid #cdd8ce;color:#243e30;font-size:14px;line-height:1.6}
+  .journey-stages{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px}.journey-stages>div:nth-child(2){text-align:center}.journey-stages>div:last-child{text-align:right}.journey-stages strong{display:block;font-weight:600}.journey-stages span{display:block;font-size:12px;color:#53675a;margin-top:4px}
+  .journey-bars{display:grid;grid-template-columns:1fr 1fr;gap:3px;margin:20px 0 12px;max-width:calc(100% - 20px)}.journey-bars span{background:#dce8da;padding:8px 12px;font-size:13px}.journey-bars span+span{background:#e9dfd2}.journey-clocks figcaption{font-size:12px;color:#53675a}
+  @media(max-width:600px){.journey-stages{grid-template-columns:1fr;gap:12px}.journey-stages>div{display:flex;flex-wrap:wrap;gap:0 10px;text-align:left!important}.journey-stages span{margin:0}.journey-bars{max-width:100%}}
+</style>

@@ -1,0 +1,120 @@
+---
+title: "Should We Stand on Both Sides of the Escalator?"
+description: "SMRT's escalator trial reminded me of traffic engineering. A little crowd simulation, a road detour, and a look at the machinery underneath."
+pubDate: "Nov 20, 2026"
+kind: "reflection"
+badge: "Draft"
+---
+
+import EscalatorSimulator from '../../components/escalator/EscalatorSimulator';
+import RouteChoice from '../../components/escalator/RouteChoice';
+import StepLoading from '../../components/escalator/StepLoading';
+import JourneyClocks from '../../components/escalator/JourneyClocks.astro';
+
+[Play with the escalator](#escalator-simulator)
+
+Recently, I read a CNA article about SMRT encouraging commuters to stand on both sides of the escalator at City Hall and Raffles Place. After years of keeping left, this felt like officially sanctioned bad behaviour.
+
+The month-long trial started on 29 October. SMRT wanted to study commuter behaviour, improve safety and assess whether standing on both sides could make better use of escalator capacity.[^cna]
+
+I can understand the immediate objection. If I'm rushing somewhere, why would I want someone standing in the walking lane? Stand left, walk right seems like a perfectly sensible compromise. Everyone gets an option.
+
+But the operator has a different problem. They have to get an entire crowd upstairs. The person already walking up is easy to notice. The people downstairs waiting to get on are easier to leave out of the calculation.
+
+Somewhere in my brain, a traffic engineering lecture started loading.
+
+## My journey, or everybody's journey?
+
+This reminded me of **user equilibrium** and **system optimum**, two ideas I learnt in traffic engineering.
+
+Imagine choosing a route to work. You probably want the one that gets *you* there fastest. When everyone makes their own choices and nobody can improve their journey by switching routes alone, that is a user equilibrium. A system-optimal assignment instead minimises a collective cost, such as everybody's combined travel time.[^wardrop]
+
+Those can lead to different arrangements. Here's a deliberately small road example. Switch between the two and watch where the travellers go.
+
+<RouteChoice client:visible />
+
+Someone taking the longer route in the coordinated arrangement has a reasonable question: why should *I* stay here if I could arrive sooner somewhere else?
+
+That is the tension the escalator trial reminded me of. A commuter sees their own journey. The operator also sees the queue behind them.
+
+The connection needs one small qualification: keeping a walking lane is not automatically UE, and requiring everyone to stand does not automatically produce SO. Those are different rules about the choices available. My escalator toy below compares those rules; it does not solve a formal equilibrium.
+
+## The queue starts before the escalator
+
+If most people want to stand, we can end up reserving half the width for a relatively small number of walkers. Standing passengers wait for the left while usable space travels upstairs on the right.
+
+The entrance makes things more interesting. Facing up the escalator, someone arriving from the right might cross left to stand. Someone arriving from the left might cross right to walk. They interrupt each other while sorting themselves out. Miss a chance to board, and an empty step goes upstairs without you.
+
+CNA actually observed people joining the left-hand queue temporarily obstructing the walking side. So this is not just a tidy two-lane problem once everyone is already aboard.[^cna]
+
+I wanted to see that bit from outside the crowd. Naturally, this meant making little people.
+
+<EscalatorSimulator client:visible />
+
+Try **Busy** with **Few** people wanting to walk, then switch the rule. Watch the entrance and the gaps on the steps. Now change the crowd so **Most** want to walk. Does the same arrangement still look useful?
+
+The graph counts people actually reaching the top. A steeper line means a higher output rate. When arrivals are sparse, both arrangements may simply carry people out as quickly as they arrive, so there need not be a throughput difference.
+
+The other number is average **entrance-to-top time**. Starting the stopwatch only after boarding would conveniently ignore everyone still downstairs.
+
+<JourneyClocks />
+
+That is why a shorter escalator ride does not automatically mean a shorter journey. It is also why throughput and journey time deserve separate readouts.
+
+The people in the toy have different speeds and steer around each other near the entrance. Both standing lanes can use consecutive steps; gaps emerge when people fail to reach a boarding position in time. This layout and behaviour are assumptions, not measurements from either station.
+
+This question already has a research history. Michael Fu's 2024 paper examines escalator policies using queueing models, with results depending on the passenger mix and what is being optimised.[^fu] I have not accidentally invented queueing theory while reading CNA.
+
+## This feels familiar from roads
+
+Even when lanes share a speed limit, drivers do not all travel at the same speed. They have different preferred speeds, following gaps and places they need to exit. Someone held up by a slower vehicle may change lanes to make progress.[^traffic]
+
+The escalator has a similar mix of preferences, with much less room to sort them out. A walking lane is useful to the person using it. The waiting time spread across everyone else is less visible.
+
+There are limits to the analogy. Cars have to propel themselves; an escalator carries someone who stays still. Drivers can often change lanes along a road, whereas one person can block a narrow escalator lane.
+
+And both escalator lanes sit on the same moving steps. Underneath everyone arguing about etiquette, there is a machine.
+
+## What does the escalator feel?
+
+Passenger flow was the reason I started thinking about this, but the equipment has its own side of the story.
+
+An escalator step transfers passenger loads through its supports, rollers and tracks, while chains move the assembly. Where people stand affects how those loads are shared. A chain-drive patent specifically describes one-sided standing as a possible cause of unequal chain elongation and sideways step movement.[^chain]
+
+Walking introduces another effect: the force changes as someone transfers weight and accelerates their body. KONE recommends standing still and says walking adds mechanical stress and wear.[^kone] That is manufacturer guidance, rather than a measurement of the Singapore trial.
+
+**Where the load goes** and **how it changes** are two different questions. The illustration below strips the problem down to one supported beam. Add a second passenger, then try the changing walking load.
+
+<StepLoading client:visible />
+
+Two standing passengers share the load more evenly between the sides. But there is also twice as much passenger weight on that step. In this simple example, the bending moment increases too.
+
+So I cannot jump from “more evenly loaded” to “definitely lasts longer”. Research by RATP maintenance engineers found that heavier passenger loading could reduce fatigue life in the components they modelled.[^ratp] The component, geometry and repeated load history all matter.
+
+A real fatigue model would need those details, along with material properties and validation. Standing loads also come and go as a step carries passengers and returns around the machine. The little diagram explains forces; it does not predict years of service or repair bills.
+
+That still leaves a useful engineering question: can we carry a crowd while reducing persistent imbalance and unnecessary force fluctuations? To compare policies fairly, I would also want to distinguish loading per hour from loading per passenger carried.
+
+## So what's the optimum?
+
+For the person in a hurry, a walking option can be valuable. For the operator, clearing a queue after a train arrives might matter more. Minimising everybody's combined journey time is another objective, and looking after the machinery adds further considerations.
+
+Standing on both sides is a plausible way to use space that might otherwise go empty. How useful it is depends on the crowd, their spacing, the entrance and what we want to improve. The toy lets us explore those assumptions, rather than announcing the result of SMRT's trial.
+
+I started with “why would we give up the walking lane?” Now I'm also wondering how much that lane costs the people waiting to enter, and how our preferred arrangement loads the equipment underneath.
+
+All this because I read one CNA article. Traffic engineering module finally getting some mileage.
+
+[^cna]: Loraine Lee, ["Stand on either side of escalators? Commuters reluctant to ditch 'keep left' habit in SMRT trial"](https://www.channelnewsasia.com/singapore/smrt-escalator-stand-both-sides-trial-6532751), CNA, 7 November 2026. The report describes the trial's aims and initial commuter behaviour, rather than completed Singapore trial results.
+
+[^wardrop]: For the route-choice definition and distinction from system optimisation, see ["System-Optimal Routing of Traffic Flows with User Constraints"](https://ocw.mit.edu/courses/15-094j-systems-optimization-models-and-computation-sma-5223-spring-2004/d1bf78e5c9c1648ca080f6d90e5b8aee_lec24_jmss.pdf), hosted by MIT OpenCourseWare.
+
+[^fu]: Michael C. Fu, ["Escalator Etiquette: Stand or Walk? A Systems Analysis"](https://www.mdpi.com/2079-8954/12/6/203), *Systems*, 2024, 12(6), 203.
+
+[^traffic]: US Federal Highway Administration, ["Traffic Analysis Toolbox Volume III: Guidelines for Applying Traffic Microsimulation Modeling Software," Appendix A](https://ops-dr.fhwa.dot.gov/trafficanalysistools/tat_vol3/sectapp_a.htm), including discretionary lane-changing behaviour.
+
+[^chain]: Brian Haycock / Precision Chains Ltd, ["Escalator chain drive mechanism," US20060021849A1](https://patents.google.com/patent/US20060021849A1/en), particularly the background discussion of lateral float and unequal loading of twin chains.
+
+[^kone]: KONE, ["Are Escalators Meant to Be Walked On?"](https://www.kone.com/en-us/blog/are-escalators-meant-to-be-walked-on.html), 19 September 2025. This is manufacturer guidance; it does not quantify the added wear for SMRT's escalators.
+
+[^ratp]: Hélène Buet and David Courteille, ["Impact of Design Methods and Maintenance Policies on the Dynamic Behaviour of Escalators"](https://liftescalatorlibrary.org/paper_indexing/papers/00000085.pdf), Proceedings of the 5th Symposium on Lift and Escalator Technologies, 2015.
