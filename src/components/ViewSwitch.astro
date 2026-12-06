@@ -1,0 +1,48 @@
+<view-switch role="group" aria-label="Site view">
+  <button type="button" data-mode="playground" aria-pressed="true">Playground</button>
+  <button type="button" data-mode="editorial" aria-pressed="false">Editorial</button>
+</view-switch>
+
+<script>
+  const key = "junwei.site-view";
+  const current = () => document.documentElement.dataset.view === "editorial" ? "editorial" : "playground";
+
+  function select(mode: string) {
+    document.documentElement.dataset.view = mode;
+    document.dispatchEvent(new Event("portfolio:viewchange"));
+  }
+
+  class ViewSwitch extends HTMLElement {
+    private update = () => {
+      this.querySelectorAll<HTMLButtonElement>("button").forEach(button => {
+        button.setAttribute("aria-pressed", String(button.dataset.mode === current()));
+      });
+    };
+    private choose = (event: MouseEvent) => {
+      const button = (event.target as Element).closest<HTMLButtonElement>("button[data-mode]");
+      if (!button || button.dataset.mode === current()) return;
+      const mode = button.dataset.mode!;
+      try { sessionStorage.setItem(key, mode); } catch { /* The active document still remembers the choice. */ }
+      if (document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        const root = document.documentElement;
+        root.classList.add("changing-site-view");
+        const transition = document.startViewTransition(() => select(mode));
+        transition.finished.finally(() => root.classList.remove("changing-site-view"));
+      } else {
+        select(mode);
+      }
+    };
+    connectedCallback() {
+      this.update();
+      this.addEventListener("click", this.choose);
+      document.addEventListener("portfolio:viewchange", this.update);
+      this.setAttribute("data-ready", "");
+    }
+    disconnectedCallback() {
+      this.removeEventListener("click", this.choose);
+      document.removeEventListener("portfolio:viewchange", this.update);
+    }
+  }
+  if (!customElements.get("view-switch")) customElements.define("view-switch", ViewSwitch);
+  document.addEventListener("astro:before-swap", event => { event.newDocument.documentElement.dataset.view = current(); });
+</script>

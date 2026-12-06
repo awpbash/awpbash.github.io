@@ -1,0 +1,58 @@
+---
+import data from "../../data/llm-leaderboard.json";
+import { buildScale, configFor, metricDef } from "../../lib/leaderboard/metrics";
+import { computeParetoFrontier } from "../../lib/leaderboard/paretoFrontier";
+import { inkFor } from "../../lib/leaderboard/scene/theme";
+import type { LeaderboardData } from "../../lib/leaderboard/types";
+
+const models = (data as LeaderboardData).datasets.find(dataset => dataset.id === "language")?.models ?? [];
+const language = configFor("language");
+const cost = buildScale(metricDef(language, "costTask"), models);
+const quality = buildScale(metricDef(language, "intelligence"), models);
+const tickStep = Math.max(1, Math.ceil(cost.ticks.length / 5));
+const costTicks = cost.ticks.filter((_, index) => index % tickStep === 0);
+const x = (unit: number) => 36 + unit * 344;
+const y = (unit: number) => 147 - unit * 116;
+const points = models.flatMap(model => {
+  const { costTask, intelligence } = model.values;
+  if (costTask == null || intelligence == null) return [];
+  const scores = [cost.unit(costTask), quality.unit(intelligence)];
+  return [{
+    id: model.id,
+    scores,
+    x: x(scores[0]),
+    y: y(scores[1]),
+    color: inkFor(model.creator.slug),
+    label: `${model.fullName} · ${cost.def.format(costTask)} per task · intelligence ${quality.def.format(intelligence)}`,
+  }];
+});
+const frontier = computeParetoFrontier(points);
+const line = points.filter(point => frontier.has(point.id)).sort((a, b) => a.x - b.x);
+---
+{points.length > 0 && <svg data-skin="playground" class="benchmark-preview" viewBox="0 0 400 200" role="img"
+  aria-label={`Intelligence versus cost per benchmark task for ${points.length} language models. The line connects the Pareto frontier.`}>
+  <text x="36" y="18" class="axis-title">Intelligence index</text>
+  {quality.ticks.map(tick => <g>
+    <line x1="36" x2="380" y1={y(tick.t)} y2={y(tick.t)} />
+    <text x="28" y={y(tick.t)+3} text-anchor="end">{Math.round(tick.value)}</text>
+  </g>)}
+  {costTicks.map(tick => <g>
+    <line x1={x(tick.t)} x2={x(tick.t)} y1="31" y2="147" />
+    <text x={x(tick.t)} y="163" text-anchor="middle">{tick.label}</text>
+  </g>)}
+  <text x="380" y="185" text-anchor="end" class="axis-title">Cost per task (USD, log scale)</text>
+  <polyline pathLength="1" points={line.map(point => `${point.x},${point.y}`).join(" ")} />
+  {points.map(point => <circle cx={point.x} cy={point.y} r={frontier.has(point.id) ? 3.4 : 2.5}
+    fill={point.color} class:list={["model", { frontier:frontier.has(point.id) }]}><title>{point.label}</title></circle>)}
+</svg>}
+
+<style>
+  .benchmark-preview { display:block; width:100%; height:auto; min-width:0; border-radius:.6rem; background:#f5f8fc; }
+  line { stroke:#dbe2ea; stroke-width:.7; }
+  text { fill:#52627a; font:10px ui-monospace,monospace; }
+  .axis-title { fill:#29374a; font:600 11px system-ui,sans-serif; }
+  polyline { fill:none; stroke:#2563eb; stroke-width:1.5; }
+  .model { stroke:#f5f8fc; stroke-width:.6; }
+  .frontier { stroke:#223b60; stroke-width:1; }
+  .model:hover { stroke:#131c2d; stroke-width:2; }
+</style>

@@ -1,0 +1,19 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import LapTiming from "../../components/LapTiming.astro";
+import "../../components/fun/notebook.css";
+import "../../styles/fun.css";
+---
+
+<BaseLayout title="A lap of Marina Bay | Jun Wei Ng" description="An interactive lap timer for the Singapore street circuit." sideBarActiveItemID="fun" wide={true}>
+  <article class="nb nb-wide circuit-lab">
+    <div class="nb-sheet">
+      <header class="nb-head">
+        <a class="fun-back" href="/fun">← Fun stuff</a>
+        <h1>A lap of Marina Bay</h1>
+        <p class="lab-deck">Run a simulated lap of Singapore’s 2008 street circuit and follow the three sector splits.</p>
+      </header>
+      <LapTiming />
+    </div>
+  </article>
+</BaseLayout>

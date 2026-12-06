@@ -3,6 +3,7 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import HireOrNah from "../../components/fun/HireOrNah";
 import { SAMPLE_JOBS } from "../../data/fun/jobs";
 import "../../components/fun/notebook.css";
+import "../../styles/fun.css";
 ---
 
 <BaseLayout
@@ -10,12 +11,14 @@ import "../../components/fun/notebook.css";
   description="Paste a job description and Jev judges Jun Wei's resume against it, or bring your own job description and resume."
   sideBarActiveItemID="fun"
 >
-  <article class="nb">
+  <article class="nb hire-lab">
     <div class="nb-sheet">
       <header class="nb-head">
-        <p class="nb-eyebrow"><a href="/fun">Fun stuff</a> · entry 02</p>
+        <a data-skin="playground" class="fun-back" href="/fun">← Fun stuff</a>
+        <p class="nb-eyebrow" data-skin="editorial"><a href="/fun">Fun stuff</a> · entry 02</p>
         <h1>Hire or <em>Nah</em></h1>
-        <p class="nb-dek">
+        <p class="lab-deck" data-skin="playground">Give Jev a job description and a résumé. It weighs the fit and prints a verdict.</p>
+        <p class="nb-dek" data-skin="editorial">
           Jev is basically a model for making judgement calls. Give it a job description and a resume, and it picks one of five
           verdicts from Strong Hire to No Hire. It also scores the match on skills, seniority, domain fit and whether the person has
           actually shipped anything.

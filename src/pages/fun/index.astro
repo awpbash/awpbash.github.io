@@ -1,25 +1,48 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import ReceiptPrinter from "../../components/fun/ReceiptPrinter";
+import GlassGallery from "../../components/fun/GlassGallery.astro";
+import { marinaBayPath } from "../../data/marina-bay";
+import { MAP_WIDTH, projectAreas, type AreaFeature } from "../../lib/fun/map";
+import geography from "../../data/fun/sg-areas.json";
+import BenchmarkPreview from "../../components/leaderboard/BenchmarkPreview.astro";
 import "../../components/fun/notebook.css";
+import "../../styles/fun.css";
 
+const island = projectAreas(geography.features as AreaFeature[]);
+const bedok = island.areas.find(area => area.name === "Bedok");
 const entries = [
   {
-    href: "/fun/benchmarks",
+    kind: "chart",
+    href: "/fun/benchmarks#charts",
     title: "Model benchmarks",
     desc: "Compare AI models on quality, cost, speed and latency, then spin the Pareto frontier around in 3D because a normal chart was apparently not enough.",
-    live: true,
+    summary: "Plot model quality against cost and speed.",
+    action: "Explore charts",
   },
   {
+    kind: "printer",
     href: "/fun/hire-or-nah",
     title: "Hire or Nah",
     desc: "Paste a job description and let Jev decide whether I deserve the role. You can also bring your own job description and resume, or try it against ten real postings.",
-    live: true,
+    summary: "A job description, a résumé, and Jev’s verdict.",
+    action: "Try the printer",
   },
   {
+    kind: "map",
     href: "/fun/sg-map",
     title: "Where should I go?",
     desc: "Ask for hawker food, somewhere to cry or a date spot with Wi-Fi. Jev shades the map based on where it thinks you should go.",
-    live: true,
+    summary: "Ask Jev where to go for supper at 2am.",
+    action: "Open the map",
+  },
+  {
+    kind: "circuit",
+    href: "/fun/marina-bay",
+    title: "A lap of Marina Bay",
+    desc: "A lap timer I built for the Singapore street circuit. Follow the car around the course and compare the three sector splits.",
+    summary: "Follow a simulated lap of the Singapore street circuit.",
+    action: "Try the lap timer",
   },
 ];
 ---
@@ -29,36 +52,55 @@ const entries = [
   description="Small experiments: model benchmarks, a resume judge powered by Jev, and more."
   sideBarActiveItemID="fun"
 >
-  <article class="nb">
+  <article class="fun-gallery" data-skin="playground">
+    <header class="gallery-head">
+      <h1>Fun stuff</h1>
+      <p>Small things I built because I was curious.</p>
+    </header>
+    <GlassGallery><ul class="gallery-grid">
+      {entries.map(entry => (
+        <li><a class={`exhibit exhibit-${entry.kind}`} href={entry.href}>
+          <div class="exhibit-art" aria-hidden="true">
+            {entry.kind === "chart" && <div class="scope-display"><BenchmarkPreview /></div>}
+            {entry.kind === "printer" && <ReceiptPrinter />}
+            {entry.kind === "circuit" && <svg class="circuit-preview" viewBox="-1 32 438 243" fill="none">
+              <g transform="rotate(17 215 145)">
+                <path d={marinaBayPath} stroke="#dbcaba" stroke-width="6" />
+                <path d={marinaBayPath} stroke="#343733" stroke-width="3" />
+                <path d={marinaBayPath} stroke="#ffab86" stroke-width="6" pathLength="1" stroke-dasharray=".16 .84" />
+              </g>
+            </svg>}
+            {entry.kind === "map" && <svg class="island-preview" viewBox={`-40 -70 ${MAP_WIDTH+80} ${island.height+140}`}>
+              {island.areas.map(area => <path d={area.d} />)}
+              {bedok && <g transform={`translate(${bedok.cx} ${bedok.cy})`}>
+                <circle class="pin-ring" r="34" /><circle class="map-pin" r="11" />
+              </g>}
+            </svg>}
+          </div>
+          <div class="exhibit-info">
+            <h2>{entry.title}</h2><p>{entry.summary}</p>
+            <span class="exhibit-link">{entry.action} <span aria-hidden="true">↗</span></span>
+          </div>
+        </a></li>
+      ))}
+    </ul></GlassGallery>
+  </article>
+  <article class="nb" data-skin="editorial">
     <div class="nb-sheet">
       <header class="nb-head">
         <p class="nb-eyebrow">Side quests · experiments</p>
         <h1>Fun stuff</h1>
         <p class="nb-dek">Small things I built because I was curious. Some are useful. The rest got slightly out of hand.</p>
       </header>
-
       <ol class="nb-toc">
-        {
-          entries.map((entry, i) => (
-            <li>
-              {entry.live ? (
-                <a href={entry.href}>
-                  <span class="nb-toc-num">{String(i + 1).padStart(2, "0")}</span>
-                  <span class="nb-toc-title">{entry.title}</span>
-                  <span class="nb-toc-status" data-live="true">open</span>
-                  <span class="nb-toc-desc">{entry.desc}</span>
-                </a>
-              ) : (
-                <div class="nb-toc-row" aria-disabled="true">
-                  <span class="nb-toc-num">{String(i + 1).padStart(2, "0")}</span>
-                  <span class="nb-toc-title">{entry.title}</span>
-                  <span class="nb-toc-status">in progress</span>
-                  <span class="nb-toc-desc">{entry.desc}</span>
-                </div>
-              )}
-            </li>
-          ))
-        }
+        {entries.map((entry, i) => (
+          <li><a href={entry.href}>
+            <span class="nb-toc-num">{String(i+1).padStart(2, "0")}</span>
+            <span class="nb-toc-title">{entry.title}</span>
+            <span class="nb-toc-status" data-live="true">open</span>
+            <span class="nb-toc-desc">{entry.desc}</span>
+          </a></li>
+        ))}
       </ol>
     </div>
   </article>

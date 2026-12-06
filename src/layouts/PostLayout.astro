@@ -1,8 +1,9 @@
 ---
-import BaseLayout from "./BaseLayout.astro";
 import dayjs from "dayjs";
 import localizedFormat from "dayjs/plugin/localizedFormat";
 import { Image } from "astro:assets";
+import PortfolioReader from "./PortfolioReader.astro";
+import type { MarkdownHeading } from "astro";
 
 interface Props {
   title: string;
@@ -14,6 +15,8 @@ interface Props {
   relatedProjectUrl?: string | null;
   relatedProjectTitle?: string | null;
   noindex?: boolean;
+  headings?: MarkdownHeading[];
+  next?: { title: string; url: string };
 }
 
 const {
@@ -25,11 +28,9 @@ const {
   badge,
   relatedProjectUrl,
   relatedProjectTitle,
-  noindex = false,
+  noindex = false, headings, next,
 } = Astro.props;
 
-dayjs.extend(localizedFormat);
-const displayDate = dayjs(pubDate).format("ll");
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? Astro.url).toString();
 const absoluteImage = heroImage
@@ -54,12 +55,14 @@ const blogPostingLd = {
     "@id": canonicalURL
   }
 };
+dayjs.extend(localizedFormat);
+const displayDate = dayjs(pubDate).format("ll");
 ---
 
-<BaseLayout title={title} description={description} image={heroImage} ogType="article" noindex={noindex}>
-  <script type="application/ld+json" set:html={JSON.stringify(blogPostingLd)} />
-  <main class="md:flex md:justify-center">
-    <article class="prose prose-lg max-w-[1000px] prose-img:mx-auto">
+<PortfolioReader kind="writing" {title} {description} {pubDate} {updatedDate} {heroImage} {badge} {headings} {next} {noindex}>
+  <script slot="metadata" type="application/ld+json" set:html={JSON.stringify(blogPostingLd)} />
+  {relatedProjectUrl && <a slot="actions" href={relatedProjectUrl}>See the project · {relatedProjectTitle} ↗</a>}
+  <header slot="classic-intro" class="prose prose-lg max-w-none">
       {heroImage && (
         <Image width={750} height={422} format="webp" src={heroImage} alt={title} class="w-full mb-6" />
       )}
@@ -80,7 +83,6 @@ const blogPostingLd = {
         </div>
       )}
       <div class="divider my-2"></div>
-      <slot />
-    </article>
-  </main>
-</BaseLayout>
+  </header>
+  <slot />
+</PortfolioReader>

@@ -1,0 +1,71 @@
+---
+title: "Should We Stand on Both Sides of the Escalator?"
+description: "SMRT tried standing on both sides. Use a crowd simulation to see what happens to queues, journey times and empty steps."
+pubDate: "Nov 20, 2026"
+updatedDate: "Dec 6, 2026"
+heroImage: "/blog/escalator/entrance.webp"
+kind: "reflection"
+---
+
+import EscalatorSimulator from '../../components/escalator/EscalatorSimulator';
+import RouteChoice from '../../components/escalator/RouteChoice';
+import StepLoading from '../../components/escalator/StepLoading';
+import JourneyClocks from '../../components/escalator/JourneyClocks.astro';
+
+When SMRT asked commuters at City Hall and Raffles Place to stand on either side, it sounded like a small change. Then I read CNA's account of people crossing into the left-hand queue and briefly blocking the right. The two lanes were getting in each other's way before anyone stepped on.[^cna]
+
+The month-long trial began on 29 October, and SMRT announced its end on 1 December. Safety was the main reason for the trial.[^trial] It left me with a narrower question. **What happens to the queue when both sides are for standing?**
+
+[Play with the escalator](#escalator-simulator)
+
+<noscript>Enable JavaScript to run the simulation and change the diagrams.</noscript>
+
+## The queue starts before the escalator
+
+A dedicated walking lane can leave half a step empty while people wait to stand. At the entrance, people also cross paths trying to get to their preferred lane. To see both effects, I made little people.
+
+An empty place matters only if someone can reach it before the step moves on. In the simulation, people arrive from both sides. With two standing lanes, they choose a queue based on how close it is and how many people are already in it.
+
+<EscalatorSimulator client:visible />
+
+Set the crowd to **Busy** and the number who want to walk to **Few**. Switch the boarding rule and let the readings settle. Watch for gaps at the bottom. Then try **Most** and compare again. The simulator uses an imaginary entrance and simplified boarding rules.
+
+The graph counts people reaching the top. The journey timer starts at the entrance, so it includes the queue. On a quiet escalator, either rule may carry people as fast as they arrive. After a train unloads, a queue can change the picture.[^fu]
+
+The average updates as people finish their trips. Look at the queue as well as the timer. Even with a steady stream of people reaching the top, those at the back can still have a long wait.
+
+<JourneyClocks />
+
+## One commuter and the whole crowd
+
+This took me back to traffic engineering. At **user equilibrium**, nobody can save time by switching routes on their own. A **system optimum** minimises everyone's combined travel time. Try both on the same roads below and see who gets the faster trip.[^wardrop]
+
+<RouteChoice client:visible />
+
+On these roads, the coordinated assignment sends more people down the route that always takes four minutes. That frees up the other road and cuts the combined travel time from 400 to 320 person-minutes. The gain depends on enough people taking the four-minute route.
+
+The two escalator rules change which lanes people can use. The road example shows why someone in a hurry and an operator trying to clear a platform can prefer different arrangements.
+
+## What the step carries
+
+Standing on one side puts more load on that side. Walking also changes the force on the step as a person shifts their weight. Escalator manufacturer KONE advises riders to stand still and lists wear as one reason.[^kone]
+
+<StepLoading client:visible />
+
+Add a second standing passenger. The supports share the load more evenly, while the step carries twice as much passenger weight. The beam illustrates how forces move through the step.
+
+Try the walking setting and drag through a step cycle. The force varies on one side while the other stays steady. RATP maintenance engineers found that heavier passenger loading could shorten the fatigue life of the components they modelled. A real step experiences those loads repeatedly as it carries passengers up and returns underneath.[^ratp]
+
+For a crowded station with few walkers, I'd check whether filling both sides clears the entrance sooner. I'd measure how many people reach the top each minute and how long it takes them from the moment they join the queue.
+
+[^cna]: Loraine Lee, [Stand on either side of escalators? Commuters reluctant to ditch 'keep left' habit in SMRT trial](https://www.channelnewsasia.com/singapore/smrt-escalator-stand-both-sides-trial-6532751), CNA, 7 November 2026.
+
+[^trial]: Rachel Chan, [SMRT concludes month-long escalator safety trial at two MRT stations](https://www.straitstimes.com/singapore/smrt-concludes-month-long-escalator-safety-trial-at-two-mrt-stations/), The Straits Times, 1 December 2026.
+
+[^fu]: Michael C. Fu, [Escalator Etiquette: Stand or Walk? A Systems Analysis](https://www.mdpi.com/2079-8954/12/6/203), *Systems*, 2024.
+
+[^wardrop]: Jahn et al., [System-Optimal Routing of Traffic Flows with User Constraints](https://ocw.mit.edu/courses/15-094j-systems-optimization-models-and-computation-sma-5223-spring-2004/d1bf78e5c9c1648ca080f6d90e5b8aee_lec24_jmss.pdf), via MIT OpenCourseWare.
+
+[^kone]: KONE, [Are Escalators Meant to Be Walked On?](https://www.kone.com/en-us/blog/are-escalators-meant-to-be-walked-on.html), 19 September 2025.
+
+[^ratp]: Hélène Buet and David Courteille, [Impact of Design Methods and Maintenance Policies on the Dynamic Behaviour of Escalators](https://liftescalatorlibrary.org/paper_indexing/papers/00000085.pdf), 2015.

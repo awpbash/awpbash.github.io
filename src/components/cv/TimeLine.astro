@@ -4,21 +4,20 @@ const {
   subtitle,
   isLast = false,
   logo,
+  outcome,
+  sample,
   logoClass = "h-8 w-8",
-  delay = 0,
 } = Astro.props;
 ---
 
-<div
-  class="timeline-entry relative flex gap-4"
-  style={`--entry-delay: ${delay}ms`}
->
+<div class="relative flex gap-4">
   <div class="flex flex-col items-center" aria-hidden="true">
     <span class="mt-2 h-3 w-3 shrink-0 rounded-full bg-primary"></span>
     {!isLast && <span class="mt-2 w-[2px] grow bg-primary/30"></span>}
   </div>
 
-  <article class="min-w-0 flex-1 pb-8">
+  <article id={Astro.props.id} class="min-w-0 flex-1 pb-8">
+    <div class="role-top">
     <header class="flex items-start gap-3 sm:gap-4">
       {logo && (
         <span class="flex h-10 min-w-12 shrink-0 items-center justify-center bg-white px-1">
@@ -28,35 +27,33 @@ const {
       <div class="min-w-0">
         <h3 class="text-lg font-semibold leading-snug text-base-content">{title}</h3>
         <p class="mt-1 text-sm leading-5 text-base-content/60">{subtitle}</p>
+        {outcome && <p class="role-outcome" data-skin="playground">{outcome}</p>}
       </div>
     </header>
+    {sample && <a class="role-sample" data-skin="playground" href={sample.href} aria-label={sample.label} title={sample.label}>
+      <img src={sample.src} alt="" width="160" height="90" loading="lazy" /><span aria-hidden="true">↗</span>
+    </a>}
+    </div>
 
     <div class="timeline-copy mt-3 space-y-3 text-left text-sm leading-7 text-base-content/80">
-      <slot />
+      {outcome ? <details>
+        <summary aria-label={`Technical details for ${title}`}>Technical details</summary>
+        <div class="role-details space-y-3"><slot /></div>
+      </details> : <slot />}
     </div>
   </article>
 </div>
-
 <style>
-  .timeline-entry {
-    opacity: 0;
-    transform: translateY(14px);
-    transition:
-      opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
-      transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-    transition-delay: var(--entry-delay);
-  }
-
-  .timeline-entry.is-visible {
-    opacity: 1;
-    transform: translateY(0);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .timeline-entry {
-      opacity: 1;
-      transform: none;
-      transition: none;
-    }
-  }
+  .role-top { display:flex; justify-content:space-between; gap:12px; }
+  .role-outcome { margin-top:7px; color:var(--ink); line-height:1.45; }
+  .role-sample { flex:none; align-self:flex-start; position:relative; width:clamp(74px,13vw,150px); aspect-ratio:1.65; overflow:hidden; border:1px solid var(--line); border-radius:7px; background:var(--wash); }
+  .role-sample img { width:100%; height:100%; object-fit:cover; transition:transform .25s ease-out; }
+  .role-sample:hover img,.role-sample:focus-visible img { transform:scale(1.07); }
+  .role-sample span { position:absolute; bottom:3px; right:3px; display:grid; place-items:center; width:22px; height:22px; line-height:1; border-radius:50%; color:white; background:#152322; }
+  summary { cursor:pointer; width:fit-content; min-height:36px; color:var(--accent); font-weight:550; }
+  @media(max-width:420px){.role-top:has(.role-sample) header > span { display:none; }}
+  @media(prefers-reduced-motion:reduce){.role-sample img { transition:none; }}
+  :global(html[data-view="editorial"]) details::details-content { display:contents; content-visibility:visible; }
+  :global(html[data-view="editorial"]) summary { display:none; }
+  @media print { details::details-content { display:contents;content-visibility:visible; } summary { display:none; } }
 </style>

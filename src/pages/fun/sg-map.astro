@@ -1,8 +1,10 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import SgMap from "../../components/fun/SgMap";
+import { projectAreas, type AreaFeature } from "../../lib/fun/map";
 import areas from "../../data/fun/sg-areas.json";
 import "../../components/fun/notebook.css";
+import "../../styles/fun.css";
 ---
 
 <BaseLayout
@@ -11,19 +13,21 @@ import "../../components/fun/notebook.css";
   sideBarActiveItemID="fun"
   wide={true}
 >
-  <article class="nb nb-wide">
+  <article class="nb nb-wide map-lab">
     <div class="nb-sheet">
       <header class="nb-head">
-        <p class="nb-eyebrow"><a href="/fun">Fun stuff</a> · entry 03</p>
+        <a data-skin="playground" class="fun-back" href="/fun">← Fun stuff</a>
+        <p class="nb-eyebrow" data-skin="editorial"><a href="/fun">Fun stuff</a> · entry 03</p>
         <h1>Where should <em>I go?</em></h1>
-        <p class="nb-dek">
+        <p class="lab-deck" data-skin="playground">Hawker food, late-night supper, a place to cry. Give Jev a mood and see where it lands.</p>
+        <p class="nb-dek" data-skin="editorial">
           Is east side really best side? Is Yishun actually that bad? Give Jev a food, mood or vague plan and it will rank all 55
           planning areas, including the runners-up nobody asked for.
         </p>
         <p class="nb-credit">Map inspired by @chenmubuilds.</p>
       </header>
 
-      <SgMap client:load features={areas.features as any} />
+      <SgMap client:load {...projectAreas(areas.features as AreaFeature[])} />
 
       <p class="nb-mono nb-foot sg-credit">
         Map: the 55 planning areas from URA's Master Plan 2019, via data.gov.sg. Smaller neighbourhoods like Joo Chiat light up the

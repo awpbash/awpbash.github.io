@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import type { ModelRecord } from "../types";
-import { PAPER, inkFor } from "./theme";
+import { PAPER, inkFor, type PlotPalette } from "./theme";
 
 export const hexToRgb = (hex: string): [number, number, number] => {
   const n = parseInt(hex.slice(1), 16);
@@ -124,6 +124,11 @@ export class PointCloud {
 
   setPixelRatio(ratio: number) {
     this.uniforms.uPixel.value = ratio;
+  }
+
+  setPalette(palette: PlotPalette) {
+    this.uniforms.uPaper.value.set(...hexToRgb(palette.surface));
+    this.uniforms.uInk.value.set(...hexToRgb(palette.ink));
   }
 
   // targets: world position per id, or null when the model lacks a value on this view.

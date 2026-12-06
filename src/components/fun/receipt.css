@@ -1,0 +1,29 @@
+.receipt-printer {
+  position:relative; width:min(76%,22rem); aspect-ratio:1.55; isolation:isolate;
+  transform:rotate(-6deg); color:#282520; font-family:"Instrument Sans",sans-serif;
+}
+.printer-case {
+  position:relative; height:46%; border:1px solid #4e4941; border-radius:1rem 1rem .7rem .7rem;
+  background:linear-gradient(174deg,#514f49 0%,#302f2b 56%,#262724 57%,#191a18 94%);
+  box-shadow:inset 0 2px 1px #ffffff50,0 4px 0 #100f0e,0 12px 19px -9px #39231999;
+}
+.printer-case::after { content:""; position:absolute; inset:64% 6% 15%; border-radius:6px; background:#10110f; box-shadow:inset 0 2px 3px #000,0 1px #66645f; }
+.printer-light { position:absolute; left:9%; top:26%; width:7px; height:7px; border-radius:50%; background:#a5f69b; box-shadow:0 0 7px #96e87a99; }
+.printer-vent { position:absolute; right:9%; top:26%; width:19%; height:8%; background:repeating-linear-gradient(90deg,#191a17 0 2px,transparent 2px 4px); }
+.printer-feed { position:absolute; inset:32% 11% -20%; overflow:hidden; padding:0 4% 8%; filter:drop-shadow(2px 6px 4px #30271740); }
+.printer-paper { padding:6% 10% 12%; background:linear-gradient(#dcd6c6 0%,#fffbed 18%,#f7f1df 86%,#eee7d4); clip-path:polygon(0 0,100% 0,100% 97%,96% 100%,92% 97%,88% 100%,84% 97%,80% 100%,76% 97%,72% 100%,68% 97%,64% 100%,60% 97%,56% 100%,52% 97%,48% 100%,44% 97%,40% 100%,36% 97%,32% 100%,28% 97%,24% 100%,20% 97%,16% 100%,12% 97%,8% 100%,4% 97%,0 100%); }
+.receipt-brand { display:flex; align-items:center; justify-content:space-between; font-size:clamp(1.8rem,3vw,3.3rem); font-weight:700; line-height:1; letter-spacing:-.08em; }
+.receipt-brand span { font-size:.7em; font-weight:400; }
+.receipt-rule { margin:5% 0; border-top:1px dashed #8c867a; }
+.receipt-subject,.receipt-status { margin:0; font:600 clamp(.6rem,.8vw,.82rem)/1.4 ui-monospace,monospace; }
+.receipt-status { color:#5a564e; font-weight:400; }
+.receipt-barcode { width:68%; height:9px; margin-top:7%; background:repeating-linear-gradient(90deg,#34332c 0 2px,transparent 2px 5px,#34332c 5px 6px,transparent 6px 8px,#34332c 8px 12px,transparent 12px 14px); }
+.receipt-printer[data-status="error"] .printer-light { background:#ff8b75; }
+@media(prefers-reduced-motion:no-preference) {
+  .receipt-printer[data-status="thinking"] .printer-paper { animation:paper-tick .45s steps(3,end) infinite alternate; }
+  .receipt-printer[data-status="thinking"] .printer-light { animation:printer-flash .6s alternate infinite; }
+  .receipt-printer[data-status="done"] .printer-paper { animation:paper-print .85s cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes paper-tick { to{transform:translateY(-8%)} }
+  @keyframes printer-flash { to{opacity:.35} }
+  @keyframes paper-print { from{transform:translateY(-88%)} }
+}

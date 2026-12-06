@@ -5,6 +5,7 @@ import { inkFor } from "./theme";
 
 interface Anchored {
   el: HTMLElement;
+  keepTitleInFrame?: boolean;
   place: (out: THREE.Vector3, g: Geometry) => THREE.Vector3 | null;
 }
 
@@ -57,7 +58,7 @@ export class Overlay {
     const w = (t: number) => (t - 0.5) * 2 * H;
     const add = (e: HTMLElement, place: Anchored["place"]) => {
       this.axisLayer.append(e);
-      this.axisItems.push({ el: e, place });
+      this.axisItems.push({ el: e, place, keepTitleInFrame: e.classList.contains("fx-axis-title") });
     };
     for (const t of xs.ticks)
       add(el("span", "fx-tick", t.label), (o, g) => o.set(w(t.t), -H, g.nearZ + Math.sign(g.nearZ) * 0.6));
@@ -86,7 +87,7 @@ export class Overlay {
     const w = (t: number) => (t - 0.5) * 2 * H;
     const add = (e: HTMLElement, place: Anchored["place"]) => {
       this.axisLayer.append(e);
-      this.axisItems.push({ el: e, place });
+      this.axisItems.push({ el: e, place, keepTitleInFrame: e.classList.contains("fx-axis-title") });
     };
 
     for (const t of xs.ticks) add(el("span", "fx-tick", t.label), (o) => o.set(w(t.t), -H - 0.42, 0));
@@ -135,7 +136,14 @@ export class Overlay {
         const world = item.place(new THREE.Vector3(), g);
         const p = world && this.project(world, camera);
         item.el.hidden = !p;
-        if (p) item.el.style.transform = `translate(${p[0].toFixed(1)}px, ${p[1].toFixed(1)}px)`;
+        if (p) {
+          const projectedX = `${p[0].toFixed(1)}px`;
+          // Axis titles are centered on their anchors. Keep the entire label inside the plot.
+          const x = item.keepTitleInFrame
+            ? `clamp(calc(50% + 4px), ${projectedX}, calc(${this.width - 4}px - 50%))`
+            : projectedX;
+          item.el.style.transform = `translate(${x}, ${p[1].toFixed(1)}px)`;
+        }
       }
     };
     place(this.axisItems);
@@ -176,7 +184,8 @@ export class Overlay {
     const pad = 18;
     const left = x + pad + bw > this.width ? x - pad - bw : x + pad;
     const top = Math.min(Math.max(y - bh / 2, 8), Math.max(8, this.height - bh - 8));
-    this.tooltip.style.transform = `translate(${Math.round(left)}px, ${Math.round(top)}px)`;
+    const fittedLeft = Math.max(4, Math.min(left, this.width - bw - 4));
+    this.tooltip.style.transform = `translate(${Math.round(fittedLeft)}px, ${Math.round(top)}px)`;
   }
 
   hideTooltip() {

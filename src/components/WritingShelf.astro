@@ -1,0 +1,96 @@
+---
+import type { CollectionEntry } from "astro:content";
+import createSlug from "../lib/createSlug";
+interface Props { posts: CollectionEntry<"blog">[]; }
+const { posts } = Astro.props;
+const date = new Intl.DateTimeFormat("en-GB", { day:"numeric", month:"short", year:"numeric", timeZone:"UTC" });
+---
+<writing-shelf>
+  <div class="story-tray">
+    {posts.map((post, index) => (
+      <article class="shelf-story" data-selected={index === 0 ? "" : undefined}>
+        <div class="story-cover" aria-hidden="true">
+          {post.data.heroImage ? <img src={post.data.heroImage} alt="" decoding="async" loading={index === 0 ? "eager" : "lazy"} /> : <span>{post.data.title.slice(0,1)}</span>}
+        </div>
+        <div class="story-copy">
+          <time datetime={post.data.pubDate.toISOString().slice(0,10)}>{date.format(post.data.pubDate)}</time>
+          <h2><a href={`/blog/${createSlug(post.data.title, post.slug)}`}>{post.data.title}</a></h2>
+          <p>{post.data.description}</p>
+          <a class="read-action" href={`/blog/${createSlug(post.data.title, post.slug)}`}>Read article <span aria-hidden="true">↗</span></a>
+        </div>
+      </article>
+    ))}
+  </div>
+  {posts.length > 1 && <div class="shelf-controls" aria-label="Browse articles">
+    <button type="button" data-step="-1" aria-label="Previous article">‹</button>
+    <div class="shelf-thumbs" role="group" aria-label="Choose an article">
+      {posts.map((post, i) => <button type="button" data-pick={i} aria-label={post.data.title} aria-pressed={String(i === 0)}>
+        {post.data.heroImage ? <img src={post.data.heroImage} alt="" loading="lazy" /> : <span>{i+1}</span>}
+      </button>)}
+    </div>
+    <button type="button" data-step="1" aria-label="Next article">›</button>
+    <span class="reader-sr" aria-live="polite"></span>
+  </div>}
+</writing-shelf>
+<script>
+  class WritingShelf extends HTMLElement {
+    private events?: AbortController;
+    connectedCallback() {
+      this.events = new AbortController();
+      const {signal} = this.events;
+      const stories = [...this.querySelectorAll<HTMLElement>(".shelf-story")];
+      const picks = [...this.querySelectorAll<HTMLButtonElement>("[data-pick]")];
+      if (!stories.length) return;
+      let current = Math.max(0, stories.findIndex(story => story.hasAttribute("data-selected")));
+      const quiet = matchMedia("(prefers-reduced-motion: reduce)");
+      const select = (next: number) => {
+        if (next === current || stories.length < 2) return;
+        const direction = next > current ? 1 : -1;
+        const previous = stories[current].querySelector(".story-cover > img");
+        current = (next + stories.length) % stories.length;
+        stories.forEach((story,i) => story.toggleAttribute("data-selected", i === current));
+        picks.forEach((p,i) => p.setAttribute("aria-pressed", String(i === current)));
+        const status = this.querySelector(".reader-sr");
+        if (status) status.textContent = stories[current].querySelector("h2")!.textContent;
+        if (!quiet.matches) {
+          const cover = stories[current].querySelector<HTMLElement>(".story-cover")!;
+          const film = cover.querySelector<HTMLElement>("img,span")!;
+          cover.querySelector(".outgoing-cover")?.remove();
+          film.animate([{transform:`translateX(${direction*100}%)`},{transform:"none"}],{duration:380,easing:"cubic-bezier(.22,.8,.22,1)"});
+          if (previous) {
+            const outgoing = previous.cloneNode(false) as HTMLImageElement;
+            outgoing.className = "outgoing-cover"; outgoing.alt = "";
+            cover.append(outgoing);
+            const slide = outgoing.animate([{transform:"none"},{transform:`translateX(${-direction*100}%)`}],{duration:380,easing:"cubic-bezier(.22,.8,.22,1)"});
+            slide.finished.then(() => outgoing.remove(), () => outgoing.remove());
+          }
+        }
+      };
+      this.addEventListener("click", event => {
+        const button = (event.target as Element).closest<HTMLButtonElement>("button");
+        if (button?.dataset.pick !== undefined) select(Number(button.dataset.pick));
+        else if (button?.dataset.step) select(current + Number(button.dataset.step));
+      }, {signal});
+      this.addEventListener("keydown", event => {
+        if (!(event.target as Element).closest(".shelf-controls") || !["ArrowLeft","ArrowRight"].includes(event.key)) return;
+        event.preventDefault(); select(current + (event.key === "ArrowRight" ? 1 : -1)); picks[current]?.focus();
+      }, {signal});
+      let start: {id:number;x:number;y:number} | undefined;
+      this.addEventListener("pointerdown", e => {
+        if (e.pointerType !== "touch" || !(e.target as Element).closest(".story-cover") || document.documentElement.dataset.view === "editorial") return;
+        start = {id:e.pointerId,x:e.clientX,y:e.clientY};
+        (e.target as Element).setPointerCapture(e.pointerId);
+      }, {signal});
+      this.addEventListener("pointerup", e => {
+        if (start?.id !== e.pointerId) return;
+        const dx = e.clientX-start.x;
+        if (Math.abs(dx)>35 && Math.abs(dx)>Math.abs(e.clientY-start.y)*1.3) select(current+(dx<0?1:-1));
+        start=undefined;
+      }, {signal});
+      this.addEventListener("pointercancel", () => {start=undefined;}, {signal});
+      this.setAttribute("data-ready","");
+    }
+    disconnectedCallback() {this.events?.abort();}
+  }
+  if (!customElements.get("writing-shelf")) customElements.define("writing-shelf", WritingShelf);
+</script>

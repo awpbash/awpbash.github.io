@@ -1,0 +1,38 @@
+---
+import type { MarkdownHeading } from "astro";
+import BaseLayout from "./BaseLayout.astro";
+import ReadingTools from "../components/ReadingTools.astro";
+import "../styles/reading.css";
+interface Props {
+  kind: "writing" | "projects"; title: string; description: string; pubDate: Date;
+  heroImage?: string; updatedDate?: string; badge?: string; headings?: MarkdownHeading[];
+  noindex?: boolean; next?: { title:string; url:string }; tools?:string[];
+}
+const {kind,title,description,pubDate,heroImage,updatedDate,badge,headings=[],noindex=false,next,tools} = Astro.props;
+const date = new Intl.DateTimeFormat("en-GB", {day:"numeric",month:"long",year:"numeric",timeZone:"UTC"});
+---
+<BaseLayout sideBarActiveItemID={kind === "writing" ? "blog" : "projects"} title={title} description={description} image={heroImage} ogType={kind === "writing" ? "article" : undefined} noindex={noindex}>
+  <div class="portfolio-page" slot="page">
+    <main class="reader">
+      <div data-skin="playground" class="reader-toolbar"><ReadingTools kind={kind} headings={headings} /></div>
+      <article>
+        <div data-skin="editorial"><slot name="classic-intro" /></div><header data-skin="playground" class:list={["reader-hero", {"with-cover":heroImage}]}>
+          <div class="reader-intro">
+            <p class="reader-meta">{kind === "writing" ? "Writing" : "Project"} · <time datetime={pubDate.toISOString().slice(0,10)}>{date.format(pubDate)}</time></p>
+            <h1>{title}</h1><p class="reader-deck">{description}</p>
+            {updatedDate && <p class="reader-meta">Updated <time>{updatedDate}</time></p>}
+            {(badge || tools?.length) && <p class="reader-meta">{[badge,...(tools ?? [])].filter(Boolean).join(" · ")}</p>}
+            {Astro.slots.has("actions") && <div class="reader-actions"><slot name="actions" /></div>}
+          </div>
+          {heroImage && <figure class="reader-cover"><img src={heroImage} alt="" decoding="async" /></figure>}
+        </header>
+        <div class="reader-copy prose prose-lg"><slot /></div>
+      </article>
+      <footer class="reader-end" data-skin="playground">
+        {next && <a class="next-story" href={next.url}><small>Read next</small><strong>{next.title} <span aria-hidden="true">↗</span></strong></a>}
+        <a href={kind === "writing" ? "/blog" : "/projects"}>← {kind === "writing" ? "All writing" : "All projects"}</a>
+      </footer>
+    </main>
+    <slot name="metadata" />
+  </div>
+</BaseLayout>

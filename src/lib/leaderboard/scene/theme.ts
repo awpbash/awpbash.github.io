@@ -1,15 +1,25 @@
 export const PAPER = {
   surface: "#f8fafc",
   ink: "#172033",
-  graphite: "#475569",
   muted: "#7b8798",
   hairline: "#dbe2ea",
   axis: "#9aa7b7",
   sheet: "#dbeafe",
-  sheetEdge: "#2563eb",
-  highlighter: "#bfdbfe",
-  worse: "#e2e8f0",
+  edge: "#2563eb",
+  wall: "#f1f5f9",
 };
+
+export type PlotPalette = typeof PAPER;
+
+// Read the same colours used by the HTML labels at mount and when the site view switches.
+export function readPlotPalette(host: HTMLElement): PlotPalette {
+  const styles = getComputedStyle(host);
+  const palette = { ...PAPER };
+  for (const key of Object.keys(palette) as (keyof PlotPalette)[]) {
+    palette[key] = styles.getPropertyValue(`--plot-${key}`).trim() || PAPER[key];
+  }
+  return palette;
+}
 
 export const FEATURED_INKS: Record<string, { label: string; color: string }> = {
   anthropic: { label: "Anthropic", color: "#e0533d" },

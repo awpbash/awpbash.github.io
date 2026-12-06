@@ -32,35 +32,35 @@ The reason it's harder than it sounds is that motion detection alone is useless 
 
 To accurately detect product interaction events in retail CCTV footage, we developed a multi-stage vision pipeline that combines object detection, pose estimation, spatial classification, segmentation, frame differencing, and depth analysis.
 
-#### 1. **Person Detection**
+#### 1) **Person Detection**
 - **Model:** `PekingU/rtdetr_r50vd_coco_o365`
 - We use RF-DETR, a transformer-based object detector, to detect all human figures in the frame.
 - This lightweight and efficient detector offers reliable bounding boxes for tracking individuals in crowded environments.
 
-#### 2. **Pose Estimation**
+#### 2) **Pose Estimation**
 - **Model:** `usyd-community/vitpose-plus-huge`
 - For each detected person, we run ViTPose to extract **17 body keypoints**, including wrists, elbows, shoulders, and more.
 - Each keypoint includes a (x, y) coordinate and a confidence score.
 - These keypoints are used to infer body pose and the directionality of arm movement, crucial for detecting interactions.
 
-#### 3. **Interaction Classification**
+#### 3) **Interaction Classification**
 - **Model:** Custom **XGBoost** classifier
 - We calculate the **normalized relative distance** between each keypoint and the center of each predefined ROI.
 - These relative features help the model learn spatial interaction patterns, independent of camera position and frame resolution.
 - The XGBoost model then predicts which (if any) ROI the person is likely interacting with in a given frame.
 - This approach is **distance-aware** and allows classification of interaction even in cases where arm contact is ambiguous.
 
-#### 4. **Body Segmentation**
+#### 4) **Body Segmentation**
 - **Model:** `yolov11m-seg`
 - To avoid false positives from moving limbs, we segment out the person’s body inside each ROI.
 - This ensures that subsequent change detection steps are only sensitive to object-level changes, not body motion.
 
-#### 5. **Frame Differencing**
+#### 5) **Frame Differencing**
 - **Technique:** OpenCV’s **BackgroundSubtractorMOG**
 - We use background subtraction on cropped ROI patches **before and after** the predicted interaction to detect pixel-level changes.
 - If significant visual change is detected, we confirm that an interaction indeed altered the scene.
 
-#### 6. **Depth Estimation**
+#### 6) **Depth Estimation**
 - **Model:** `Intel/dpt-large`
 - To distinguish between **adding** vs **removing** a product, we estimate monocular depth using a DPT model.
 - For example:

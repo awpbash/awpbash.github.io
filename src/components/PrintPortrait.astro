@@ -1,0 +1,86 @@
+<print-portrait class="portrait">
+  <div class="print-frame">
+    <div class="print-picture">
+      <img class="portrait-source" src="/assets/profile.png" alt="Jun Wei Ng" width="422" height="422" decoding="async" fetchpriority="high" />
+      <canvas width="840" height="840" aria-hidden="true"></canvas>
+      <img class="portrait-lens" src="/assets/profile.png" alt="" width="422" height="422" aria-hidden="true" />
+    </div>
+    <button type="button" class="print-control" hidden aria-pressed="false" aria-label="Original photograph">
+      <span>Show photo</span><span aria-hidden="true">↗</span>
+    </button>
+  </div>
+</print-portrait>
+
+<script>
+  class PrintPortrait extends HTMLElement {
+    private events?: AbortController;
+
+    connectedCallback() {
+      this.events = new AbortController();
+      const { signal } = this.events;
+      const source = this.querySelector<HTMLImageElement>(".portrait-source")!;
+      const canvas = this.querySelector<HTMLCanvasElement>("canvas")!;
+      const frame = this.querySelector<HTMLElement>(".print-picture")!;
+      const control = this.querySelector<HTMLButtonElement>("button")!;
+      const label = control.querySelector("span")!;
+
+      // Sample once. The reveal then moves a mask over the cached photograph.
+      source.decode().then(() => {
+        if (signal.aborted) return;
+        const grid = 110;
+        const sample = document.createElement("canvas");
+        sample.width = sample.height = grid;
+        const pixels = sample.getContext("2d");
+        const ink = canvas.getContext("2d");
+        if (!pixels || !ink) return;
+        pixels.drawImage(source, 0, 0, grid, grid);
+        const { data } = pixels.getImageData(0, 0, grid, grid);
+        const cell = canvas.width / grid;
+        ink.fillStyle = "#f3efd9";
+        ink.fillRect(0, 0, canvas.width, canvas.height);
+        ink.fillStyle = "#17349a";
+        ink.beginPath();
+        for (let y = 0; y < grid; y++) {
+          for (let x = 0; x < grid; x++) {
+            const p = (y * grid + x) * 4;
+            const luminance = (data[p] * .2126 + data[p + 1] * .7152 + data[p + 2] * .0722) / 255;
+            const density = Math.max(0, Math.min(1, (1 - luminance - .04) * 1.1));
+            const radius = cell * .66 * density ** .76;
+            const cx = (x + (y % 2 ? .75 : .25)) * cell;
+            const cy = (y + .5) * cell;
+            ink.moveTo(cx + radius, cy);
+            ink.arc(cx, cy, radius, 0, Math.PI * 2);
+          }
+        }
+        ink.fill();
+        this.setAttribute("data-ready", "");
+        control.hidden = false;
+      }).catch(() => { /* Keep the source portrait if decoding or Canvas is unavailable. */ });
+
+      control.addEventListener("click", () => {
+        const open = this.toggleAttribute("data-photo");
+        this.removeAttribute("data-peek");
+        control.setAttribute("aria-pressed", String(open));
+        label.textContent = open ? "Show print" : "Show photo";
+      }, { signal });
+
+      this.addEventListener("pointermove", (event) => {
+        if (event.pointerType === "touch" || this.hasAttribute("data-photo")) return;
+        const { left, top, width, height } = frame.getBoundingClientRect();
+        const x = event.clientX - left;
+        const y = event.clientY - top;
+        this.toggleAttribute("data-peek", x >= 0 && x <= width && y >= 0 && y <= height);
+        this.style.setProperty("--pointer-x", x + "px");
+        this.style.setProperty("--pointer-y", y + "px");
+      }, { signal });
+
+      this.addEventListener("pointerleave", () => this.removeAttribute("data-peek"), { signal });
+    }
+
+    disconnectedCallback() {
+      this.events?.abort();
+    }
+  }
+
+  if (!customElements.get("print-portrait")) customElements.define("print-portrait", PrintPortrait);
+</script>

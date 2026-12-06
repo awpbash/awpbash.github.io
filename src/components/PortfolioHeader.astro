@@ -1,0 +1,47 @@
+---
+import ViewSwitch from "./ViewSwitch.astro";
+import Header from "./Header.astro";
+const { includeSidebar = true } = Astro.props;
+---
+<header class="desk-header">
+  <a class="identity" data-skin="playground" href="/" aria-label="Jun Wei Ng, home">
+    <img src="/assets/profile.png" width="40" height="40" alt="" />
+    <span><strong>Jun Wei Ng</strong><small>Data Scientist · GovTech</small></span>
+  </a>
+  <Header {includeSidebar} />
+  <nav data-skin="playground" aria-label="Site navigation">
+    <a href="/projects" aria-current={Astro.url.pathname.replace(/\/$/, "") === "/projects" ? "page" : undefined}>Projects</a>
+    <a href="/blog" aria-current={Astro.url.pathname.replace(/\/$/, "") === "/blog" ? "page" : undefined}>Writing</a>
+    <a href="/fun" aria-current={Astro.url.pathname.replace(/\/$/, "") === "/fun" ? "page" : Astro.url.pathname.startsWith("/fun/") ? "location" : undefined}>Fun stuff</a>
+    <a href="/aboutme" aria-current={Astro.url.pathname.replace(/\/$/, "") === "/aboutme" ? "page" : undefined}>About</a>
+    <a href="/cv" aria-current={Astro.url.pathname.replace(/\/$/, "") === "/cv" ? "page" : undefined}>CV</a>
+    <details class="link-menu">
+      <summary>Contact</summary>
+      <div>
+        <a class="contact-link" href="mailto:e0957730@u.nus.edu">Email Jun Wei</a>
+        <a href="https://github.com/awpbash">GitHub <span aria-hidden="true">↗</span></a>
+        <a href="https://www.linkedin.com/in/jun-wei-ng-2b06b6251/">LinkedIn <span aria-hidden="true">↗</span></a>
+        <a href="https://huggingface.co/awpbash">Hugging Face <span aria-hidden="true">↗</span></a>
+      </div>
+    </details>
+  </nav>
+  <ViewSwitch />
+</header>
+<script>
+  function openMenu() { return document.querySelector<HTMLDetailsElement>(".desk-header .link-menu[open]"); }
+  document.addEventListener("click", event => {
+    const menu = openMenu();
+    if (menu && event.target instanceof Element && (!menu.contains(event.target) || event.target.closest("a"))) menu.open = false;
+  });
+  document.addEventListener("focusin", event => {
+    const menu = openMenu();
+    if (menu && event.target instanceof Node && !menu.contains(event.target)) menu.open = false;
+  });
+  document.addEventListener("keydown", event => {
+    const menu = openMenu();
+    if (event.key === "Escape" && menu) {
+      menu.open = false;
+      menu.querySelector("summary")?.focus({preventScroll:true});
+    }
+  });
+</script>

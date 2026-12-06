@@ -1,0 +1,57 @@
+---
+import type { MarkdownHeading } from "astro";
+interface Props { kind: "writing" | "projects"; headings: MarkdownHeading[]; }
+const {kind, headings} = Astro.props;
+const sections = headings.filter(h => h.depth === 2);
+---
+<reading-tools>
+  <div class="read-tools-inner">
+    <nav aria-label="Return navigation">
+      {kind === "writing" ? <a href="/#writing">← <span data-skin="playground">Writing shelf</span><span data-skin="editorial">Writing</span></a> : <>
+        <a data-skin="playground" href={`/#work/${Astro.params.slug}`}>← Project reel</a>
+        <a data-skin="editorial" href="/#work">← Selected work</a>
+      </>}
+      <a href={kind === "writing" ? "/blog" : "/projects"}>{kind === "writing" ? "All writing" : "All projects"}</a>
+    </nav>
+    <div class="read-tools-right">
+      {sections.length > 0 && <details class="section-menu"><summary>Sections <span aria-hidden="true">⌄</span></summary>
+        <nav aria-label="On this page">{sections.map(h=><a href={`#${h.slug}`}>{h.text}</a>)}</nav></details>}
+      <span data-percent hidden aria-hidden="true">0%</span>
+    </div>
+  </div>
+  <progress aria-label="Reading progress" value="0" max="100" hidden></progress>
+</reading-tools>
+<script>
+  class ReadingTools extends HTMLElement {
+    private events?: AbortController;
+    private observer?: ResizeObserver;
+    private frame = 0;
+    connectedCallback() {
+      const article = this.closest("main")?.querySelector<HTMLElement>(".reader-copy");
+      if (!article) return;
+      this.events = new AbortController();
+      const {signal} = this.events;
+      const bar = this.querySelector("progress")!;
+      const label = this.querySelector<HTMLElement>("[data-percent]")!;
+      const menu = this.querySelector("details");
+      const update = () => {
+        this.frame = 0;
+        const rect = article.getBoundingClientRect(), top = this.offsetHeight;
+        const travel = Math.max(1, rect.height - (innerHeight - top));
+        const value = rect.bottom <= innerHeight ? 100 : Math.round(100*Math.max(0,Math.min(1,(top-rect.top)/travel)));
+        bar.value = value; label.textContent = value + "%";
+      };
+      const queue = () => {if (!this.frame) this.frame = requestAnimationFrame(update);};
+      window.addEventListener("scroll",queue,{passive:true,signal});window.addEventListener("resize",queue,{signal});
+      document.addEventListener("portfolio:viewchange",queue,{signal});
+      this.observer = new ResizeObserver(queue); this.observer.observe(article);
+      if (menu) {
+        document.addEventListener("click",event => {if (menu.open && (!(event.target instanceof Node) || !menu.contains(event.target) || (event.target as Element).closest("a"))) menu.open=false;}, {signal});
+        this.addEventListener("keydown",event=>{if(event.key==="Escape" && menu.open){menu.open=false; menu.querySelector("summary")!.focus();}}, {signal});
+      }
+      bar.hidden = label.hidden = false; update();
+    }
+    disconnectedCallback() {this.events?.abort();this.observer?.disconnect();cancelAnimationFrame(this.frame);this.frame=0;}
+  }
+  if (!customElements.get("reading-tools")) customElements.define("reading-tools",ReadingTools);
+</script>

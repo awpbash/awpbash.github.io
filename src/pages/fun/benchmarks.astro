@@ -6,6 +6,7 @@ import data from "../../data/llm-leaderboard.json";
 import { configFor } from "../../lib/leaderboard/metrics";
 import type { DatasetId, LeaderboardData, LeaderboardDataset, ModelRecord } from "../../lib/leaderboard/types";
 import "../../components/leaderboard/frontier.css";
+import "../../styles/fun.css";
 
 const leaderboard = data as LeaderboardData;
 const hasData = Array.isArray(leaderboard.datasets) && leaderboard.datasets.some((dataset) => dataset.models.length > 0);
@@ -130,62 +131,66 @@ if (video && videoPick)
 ---
 
 <BaseLayout title="Model benchmarks" description={description} sideBarActiveItemID="fun" wide={true}>
-  <article class="fx-page">
+  <article class="fx-page bench-lab">
     <header class="fx-head">
-      <p class="fx-eyebrow">Quality, cost, speed, and efficiency</p>
+      <a class="fun-back" data-skin="playground" href="/fun">← Fun stuff</a>
+      <p class="fx-eyebrow" data-skin="editorial">Quality, cost, speed, and efficiency</p>
       <h1>Model benchmarks</h1>
-      <p class="fx-dek">
+      <p class="lab-deck" data-skin="playground">Spin the plot to see which models earn their price.</p>
+      <p class="fx-dek" data-skin="editorial">
         There are too many models and every provider says theirs is the best. This page puts quality, cost, speed, latency and token
         use in one place so I can compare them without opening fifteen tabs.
       </p>
-      <p class="fx-dek">
+      <p class="fx-dek" data-skin="editorial">
         The Pareto frontier keeps the models that no other model beats across all your selected metrics. Pick X and Y for a normal
         chart, then add Z if you want the version you can spin around.
       </p>
       <p class="fx-data-note">
         {totalModels} model records. Refreshed every 48 hours. Checked <time datetime={leaderboard.generatedAt}>{asOf} UTC</time>.
+        {hasData && <a href="#charts" class="link ml-2">Explore the charts ↓</a>}
+        {quickPicks.length > 0 && <a href="#quick-overview" class="link ml-2" data-skin="playground">Quick picks ↓</a>}
       </p>
     </header>
 
-    <section class="fx-overview" aria-labelledby="quick-overview">
-      <div class="fx-overview-head">
-        <div>
-          <p class="fx-eyebrow">Current data</p>
-          <h2 id="quick-overview">A few quick picks</h2>
-        </div>
-        <p>These come from the latest data using the rule on each card, so the names can change after a refresh.</p>
-      </div>
-      <div class="fx-pick-grid">
-        {
-          quickPicks.map((pick) => (
-            <article class="fx-pick">
-              <div class="fx-pick-top">
-                <QuickPickIcon name={pick.icon} />
-                <span>{pick.label}</span>
-              </div>
-              <h3>{pick.model.fullName}</h3>
-              <p class="fx-pick-provider">
-                <span>{pick.model.creator.name}</span>
-                <span>{configFor(pick.dataset.id).shortLabel}</span>
-              </p>
-              <dl>
-                {pick.metrics.map((metric) => (
-                  <div>
-                    <dt>{metric.label}</dt>
-                    <dd>{metric.value}</dd>
-                  </div>
-                ))}
-              </dl>
-              <p class="fx-pick-rule">{pick.rule}</p>
-            </article>
-          ))
-        }
-      </div>
-    </section>
-
     {
       hasData ? (
-        <FrontierExplorer client:only="react" data={leaderboard} />
+        <FrontierExplorer client:load data={leaderboard}>
+          <section class="fx-overview" aria-labelledby="quick-overview">
+            <div class="fx-overview-head">
+              <div>
+                <p class="fx-eyebrow">Current data</p>
+                <h2 id="quick-overview">A few quick picks</h2>
+              </div>
+              <p>These come from the latest data using the rule on each card, so the names can change after a refresh.</p>
+            </div>
+            <div class="fx-pick-grid">
+              {
+                quickPicks.map((pick) => (
+                  <article class="fx-pick">
+                    <div class="fx-pick-top">
+                      <QuickPickIcon name={pick.icon} />
+                      <span>{pick.label}</span>
+                    </div>
+                    <h3>{pick.model.fullName}</h3>
+                    <p class="fx-pick-provider">
+                      <span>{pick.model.creator.name}</span>
+                      <span>{configFor(pick.dataset.id).shortLabel}</span>
+                    </p>
+                    <dl>
+                      {pick.metrics.map((metric) => (
+                        <div>
+                          <dt>{metric.label}</dt>
+                          <dd>{metric.value}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                    <p class="fx-pick-rule">{pick.rule}</p>
+                  </article>
+                ))
+              }
+            </div>
+          </section>
+        </FrontierExplorer>
       ) : (
         <p class="fx-dek">The benchmark data is temporarily unavailable. The refresh workflow keeps the last validated copy.</p>
       )

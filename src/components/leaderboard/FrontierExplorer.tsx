@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { inkFor, FEATURED_INKS, OTHER_INK } from "../../lib/leaderboard/scene/theme";
 import type { DatasetConfig } from "../../lib/leaderboard/metrics";
 import type { DatasetId, LeaderboardData, ModelRecord, WeightsFilter } from "../../lib/leaderboard/types";
@@ -155,7 +155,7 @@ function ModelTable({
   );
 }
 
-export default function FrontierExplorer({ data }: { data: LeaderboardData }) {
+export default function FrontierExplorer({ data, children }: { data: LeaderboardData; children?: ReactNode }) {
   const [showSurface, setShowSurface] = useState(true);
   const [metricGroup, setMetricGroup] = useState("all");
   const [coverage, setCoverage] = useState<CoverageFilter>("all");
@@ -250,7 +250,7 @@ export default function FrontierExplorer({ data }: { data: LeaderboardData }) {
         </a>
       </div>
 
-      <figure className="fx-figure">
+      <figure id="charts" className="fx-figure scroll-mt-16" aria-label="Interactive benchmark chart">
         <LeaderboardScene
           key={dataset.id}
           models={dataset.models}
@@ -319,6 +319,7 @@ export default function FrontierExplorer({ data }: { data: LeaderboardData }) {
         Frontier markers represent measured models. The connecting {is2D ? "line" : "surface"} is an interpolated visual guide.
       </p>
 
+      <div className="fx-picks-slot">{children}</div>
       <div className="fx-frontier">
         <h2>
           Current Pareto frontier <span className="fx-count">{frontierRows.length}</span>

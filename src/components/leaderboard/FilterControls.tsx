@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
-import type { AxisScale, DatasetConfig } from "../../lib/leaderboard/metrics";
+import { configFor, type AxisScale, type DatasetConfig } from "../../lib/leaderboard/metrics";
+import GlassSwitch from "../fun/GlassSwitch";
 import { FEATURED_INKS } from "../../lib/leaderboard/scene/theme";
 import type { DatasetId, FilterState, LeaderboardDataset, ModelRecord } from "../../lib/leaderboard/types";
 
@@ -135,6 +136,7 @@ export default function FilterControls({
   selectAxis,
   reset,
 }: Props) {
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [showAllLabs, setShowAllLabs] = useState(false);
 
   const creators = useMemo(() => {
@@ -183,7 +185,7 @@ export default function FilterControls({
 
   return (
     <div className="fx-controls">
-      <div className="fx-datasets" role="tablist" aria-label="Model category">
+      <GlassSwitch className="fx-datasets" role="tablist" label="Model category" value={state.datasetId}>
         {datasets.map((dataset) => (
           <button
             key={dataset.id}
@@ -195,164 +197,170 @@ export default function FilterControls({
           >
             <UiIcon name={dataset.id} className="fx-dataset-icon" />
             <span className="fx-dataset-name">{dataset.label}</span>
+            <span className="fx-dataset-short" aria-hidden="true">{configFor(dataset.id).shortLabel}</span>
             <span className="fx-dataset-count">{dataset.modelCount}</span>
           </button>
         ))}
-      </div>
+      </GlassSwitch>
 
-      <div className="fx-config-panel">
-        <div className="fx-config-head">
-          <label className="fx-preset">
-            <span className="fx-label">Use case preset</span>
-            <span className="fx-select-wrap fx-select-preset">
-              <UiIcon name="sliders" className="fx-select-leading" />
-              <select value={state.presetId} onChange={(event) => selectPreset(event.target.value)}>
-                {config.presets.map((preset) => (
-                  <option key={preset.id} value={preset.id}>
-                    {preset.label}
-                  </option>
-                ))}
-                {state.presetId === "custom" && <option value="custom">Custom axes</option>}
-              </select>
-              <UiIcon name="chevron" className="fx-select-chevron" />
-            </span>
-          </label>
-          <p>{activePreset?.description ?? "Custom axis selection."}</p>
+      <button type="button" className="bench-settings" data-skin="playground" aria-controls="chart-settings" aria-expanded={settingsOpen} onClick={() => setSettingsOpen(open => !open)}>
+        Chart settings <span aria-hidden="true">{settingsOpen ? "−" : "+"}</span>
+      </button>
+      <div className="fx-settings-body" id="chart-settings" data-open={settingsOpen}>
+        <div className="fx-config-panel">
+          <div className="fx-config-head">
+            <label className="fx-preset">
+              <span className="fx-label">Use case preset</span>
+              <span className="fx-select-wrap fx-select-preset">
+                <UiIcon name="sliders" className="fx-select-leading" />
+                <select value={state.presetId} onChange={(event) => selectPreset(event.target.value)}>
+                  {config.presets.map((preset) => (
+                    <option key={preset.id} value={preset.id}>
+                      {preset.label}
+                    </option>
+                  ))}
+                  {state.presetId === "custom" && <option value="custom">Custom axes</option>}
+                </select>
+                <UiIcon name="chevron" className="fx-select-chevron" />
+              </span>
+            </label>
+            <p>{activePreset?.description ?? "Custom axis selection."}</p>
+          </div>
+
+          <div className="fx-axes" aria-label="Axis configuration">
+            {(["x", "y", "z"] as const).map((axis) => (
+              <label key={axis} className="fx-axis-select">
+                <span className="fx-label">{axis.toUpperCase()} axis{axis === "z" ? " (optional)" : ""}</span>
+                <span className="fx-select-wrap fx-select-axis">
+                  <span className={`fx-axis-badge is-${axis}`}>{axis.toUpperCase()}</span>
+                  <select
+                    value={state.axes[axis] ?? ""}
+                    onChange={(event) => selectAxis(axis, event.target.value || null)}
+                  >
+                    {axis === "z" && <option value="">None. Use 2D</option>}
+                    {config.metrics.map((item) => (
+                      <option key={item.key} value={item.key}>
+                        {item.shortTitle}, {item.better === "high" ? "higher" : "lower"} is better
+                      </option>
+                    ))}
+                  </select>
+                  <UiIcon name="chevron" className="fx-select-chevron" />
+                </span>
+                <small>
+                  {axis === "z" && !state.axes.z
+                    ? "Leave this blank to compare only the X and Y metrics."
+                    : config.metrics.find((item) => item.key === state.axes[axis])?.description}
+                </small>
+              </label>
+            ))}
+          </div>
         </div>
 
-        <div className="fx-axes" aria-label="Axis configuration">
-          {(["x", "y", "z"] as const).map((axis) => (
-            <label key={axis} className="fx-axis-select">
-              <span className="fx-label">{axis.toUpperCase()} axis{axis === "z" ? " (optional)" : ""}</span>
-              <span className="fx-select-wrap fx-select-axis">
-                <span className={`fx-axis-badge is-${axis}`}>{axis.toUpperCase()}</span>
-                <select
-                  value={state.axes[axis] ?? ""}
-                  onChange={(event) => selectAxis(axis, event.target.value || null)}
-                >
-                  {axis === "z" && <option value="">None. Use 2D</option>}
-                  {config.metrics.map((item) => (
-                    <option key={item.key} value={item.key}>
-                      {item.shortTitle}, {item.better === "high" ? "higher" : "lower"} is better
+        <div className="fx-row fx-row-filters">
+          <label className="fx-field fx-search">
+            <span className="fx-label">Search</span>
+            <span className="fx-input-wrap">
+              <UiIcon name="search" className="fx-input-icon" />
+              <input
+                type="search"
+                placeholder="Model or provider"
+                value={state.search}
+                onChange={(event) => update({ search: event.target.value })}
+              />
+            </span>
+          </label>
+
+          <div className="fx-field fx-range">
+            <span className="fx-label">
+              Limit {xScale.def.shortTitle}
+              <span className="fx-range-values">
+                {xScale.def.format(range[0])} to {xScale.def.format(range[1])}
+              </span>
+            </span>
+            <div className="fx-range-track">
+              <input
+                type="range"
+                min={0}
+                max={STEPS}
+                value={toStep(range[0])}
+                aria-label={`Lowest ${xScale.def.shortTitle}`}
+                onChange={(event) => setRange(0, Number(event.target.value))}
+              />
+              <input
+                type="range"
+                min={0}
+                max={STEPS}
+                value={toStep(range[1])}
+                aria-label={`Highest ${xScale.def.shortTitle}`}
+                onChange={(event) => setRange(1, Number(event.target.value))}
+              />
+            </div>
+          </div>
+
+          <div className="fx-field">
+            <span className="fx-label">Weights</span>
+            <Segmented
+              label="Weights"
+              value={state.weights}
+              options={[
+                { value: "all", label: "All" },
+                { value: "open", label: "Open" },
+                { value: "closed", label: "Closed" },
+              ]}
+              onChange={(weights) => update({ weights })}
+            />
+          </div>
+
+          {state.datasetId === "language" && (
+            <label className="fx-field">
+              <span className="fx-label">Minimum context</span>
+              <span className="fx-select-wrap fx-select-context">
+                <UiIcon name="context" className="fx-select-leading" />
+                <select value={state.minContext} onChange={(event) => update({ minContext: Number(event.target.value) })}>
+                  {CONTEXT_OPTIONS.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
                     </option>
                   ))}
                 </select>
                 <UiIcon name="chevron" className="fx-select-chevron" />
               </span>
-              <small>
-                {axis === "z" && !state.axes.z
-                  ? "Leave this blank to compare only the X and Y metrics."
-                  : config.metrics.find((item) => item.key === state.axes[axis])?.description}
-              </small>
             </label>
-          ))}
-        </div>
-      </div>
-
-      <div className="fx-row fx-row-filters">
-        <label className="fx-field fx-search">
-          <span className="fx-label">Search</span>
-          <span className="fx-input-wrap">
-            <UiIcon name="search" className="fx-input-icon" />
-            <input
-              type="search"
-              placeholder="Model or provider"
-              value={state.search}
-              onChange={(event) => update({ search: event.target.value })}
-            />
-          </span>
-        </label>
-
-        <div className="fx-field fx-range">
-          <span className="fx-label">
-            Limit {xScale.def.shortTitle}
-            <span className="fx-range-values">
-              {xScale.def.format(range[0])} to {xScale.def.format(range[1])}
-            </span>
-          </span>
-          <div className="fx-range-track">
-            <input
-              type="range"
-              min={0}
-              max={STEPS}
-              value={toStep(range[0])}
-              aria-label={`Lowest ${xScale.def.shortTitle}`}
-              onChange={(event) => setRange(0, Number(event.target.value))}
-            />
-            <input
-              type="range"
-              min={0}
-              max={STEPS}
-              value={toStep(range[1])}
-              aria-label={`Highest ${xScale.def.shortTitle}`}
-              onChange={(event) => setRange(1, Number(event.target.value))}
-            />
-          </div>
+          )}
         </div>
 
-        <div className="fx-field">
-          <span className="fx-label">Weights</span>
-          <Segmented
-            label="Weights"
-            value={state.weights}
-            options={[
-              { value: "all", label: "All" },
-              { value: "open", label: "Open" },
-              { value: "closed", label: "Closed" },
-            ]}
-            onChange={(weights) => update({ weights })}
-          />
-        </div>
-
-        {state.datasetId === "language" && (
-          <label className="fx-field">
-            <span className="fx-label">Minimum context</span>
-            <span className="fx-select-wrap fx-select-context">
-              <UiIcon name="context" className="fx-select-leading" />
-              <select value={state.minContext} onChange={(event) => update({ minContext: Number(event.target.value) })}>
-                {CONTEXT_OPTIONS.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-              <UiIcon name="chevron" className="fx-select-chevron" />
-            </span>
-          </label>
-        )}
-      </div>
-
-      <div className="fx-row fx-chips" aria-label="Providers">
-        <span className="fx-label">Providers</span>
-        {visibleChips.map((creator) => {
-          const selected = state.creators.includes(creator.slug);
-          const ink = FEATURED_INKS[creator.slug]?.color ?? "#64748b";
-          return (
-            <button
-              key={creator.slug}
-              type="button"
-              aria-pressed={selected}
-              className={selected ? "fx-chip is-on" : "fx-chip"}
-              onClick={() => toggleCreator(creator.slug)}
-            >
-              <span className="fx-provider-mark" style={{ background: ink }} aria-hidden="true">
-                {providerInitial(creator.name)}
-              </span>
-              {creator.name}
-              <span className="fx-count">{creator.count}</span>
+        <div className="fx-row fx-chips" aria-label="Providers">
+          <span className="fx-label">Providers</span>
+          {visibleChips.map((creator) => {
+            const selected = state.creators.includes(creator.slug);
+            const ink = FEATURED_INKS[creator.slug]?.color ?? "#64748b";
+            return (
+              <button
+                key={creator.slug}
+                type="button"
+                aria-pressed={selected}
+                className={selected ? "fx-chip is-on" : "fx-chip"}
+                onClick={() => toggleCreator(creator.slug)}
+              >
+                <span className="fx-provider-mark" style={{ background: ink }} aria-hidden="true">
+                  {providerInitial(creator.name)}
+                </span>
+                {creator.name}
+                <span className="fx-count">{creator.count}</span>
+              </button>
+            );
+          })}
+          {creators.length > PRIMARY_CHIPS && (
+            <button type="button" className="fx-chip fx-chip-more" onClick={() => setShowAllLabs((value) => !value)}>
+              {showAllLabs ? "Show fewer" : `+${creators.length - PRIMARY_CHIPS} more`}
             </button>
-          );
-        })}
-        {creators.length > PRIMARY_CHIPS && (
-          <button type="button" className="fx-chip fx-chip-more" onClick={() => setShowAllLabs((value) => !value)}>
-            {showAllLabs ? "Show fewer" : `+${creators.length - PRIMARY_CHIPS} more`}
-          </button>
-        )}
-        {filtersActive && (
-          <button type="button" className="fx-reset" onClick={reset}>
-            Clear filters
-          </button>
-        )}
+          )}
+          {filtersActive && (
+            <button type="button" className="fx-reset" onClick={reset}>
+              Clear filters
+            </button>
+          )}
+        </div>
       </div>
     </div>
   );

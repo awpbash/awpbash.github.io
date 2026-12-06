@@ -16,6 +16,7 @@ export const STACK_TAGS = [
 ] as const;
 
 export const CONTEXT_TAGS = [
+  "work",
   "hackathon",
   "internship",
   "research",
@@ -51,6 +52,7 @@ export const STACK_LABELS: Record<StackTag, string> = {
 };
 
 export const CONTEXT_LABELS: Record<ContextTag, string> = {
+  work: "Professional work",
   hackathon: "Hackathon",
   internship: "Internship",
   research: "Research",

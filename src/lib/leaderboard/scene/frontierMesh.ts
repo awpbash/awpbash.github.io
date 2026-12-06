@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { buildFrontierSurface, type SurfaceInput } from "../frontierSurface";
-import { PAPER } from "./theme";
+import { PAPER, type PlotPalette } from "./theme";
 
 const easeOut = (t: number) => 1 - (1 - t) ** 3;
 
@@ -26,13 +26,18 @@ export class FrontierSheet {
     depthWrite: false,
   });
   private readonly lineMaterial = new THREE.LineBasicMaterial({
-    color: PAPER.sheetEdge,
+    color: PAPER.edge,
     transparent: true,
     opacity: 0.4,
     depthWrite: false,
   });
 
   constructor(private floorY: number, private half: number) {}
+
+  setPalette(palette: PlotPalette) {
+    this.sheetMaterial.color.set(palette.sheet);
+    this.lineMaterial.color.set(palette.edge);
+  }
 
   build(points: SurfaceInput[], now: number, delayMs: number, animate: boolean) {
     this.clear();
@@ -105,11 +110,15 @@ export class FrontierLine {
   readonly group = new THREE.Group();
   private line: THREE.Line | null = null;
   private readonly material = new THREE.LineBasicMaterial({
-    color: PAPER.sheetEdge,
+    color: PAPER.edge,
     transparent: true,
     opacity: 0.9,
     depthWrite: false,
   });
+
+  setPalette(palette: PlotPalette) {
+    this.material.color.set(palette.edge);
+  }
 
   build(points: THREE.Vector3[]) {
     this.clear();

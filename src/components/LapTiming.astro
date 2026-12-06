@@ -1,0 +1,201 @@
+---
+import { marinaBayPath } from "../data/marina-bay";
+---
+<lap-timing>
+  <svg class="circuit-map" viewBox="-1 32 438 243" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
+      <g transform="rotate(17 215 145)">
+        <path class="track-edge" d={marinaBayPath} />
+        <path class="kerb" d={marinaBayPath} pathLength="1" stroke-dasharray=".012 .049 .035 .216 .03 .07 .023 .091 .035 .02 .029 .077 .023 .143 .03 .117" />
+        <path class="asphalt" d={marinaBayPath} />
+        <path class="lane" d={marinaBayPath} />
+        <path class="lit-lane" data-backdrop-line d={marinaBayPath} pathLength="1" stroke-dasharray="0 1" />
+        <path class="wheel-trail" data-car-trail d={marinaBayPath} pathLength="1" stroke-dasharray="0 1" />
+        <path class="start-line" d="m403 114 6.5-.9" />
+        <g data-circuit-car transform="translate(406.3 113.6) rotate(-98)">
+          <g class="chassis">
+            <path class="tyres" d="M-3.8 -2.8h2m-2 5.6h2M2.5 -2.7h1.8m-1.8 5.4h1.8"/>
+            <path class="bodywork" d="M-7 -3.5h1.9v2.1l4.3-1 3.2.7 2.5.8.4-1.7h1.6v5.2H5.3L4.9.9l-2.5.8-3.2.7-4.3-1v2.1H-7z"/>
+            <ellipse class="cockpit" cx=".3" rx="1.5" ry="1"/>
+          </g>
+        </g>
+      </g>
+    </svg>
+
+  <button class="timing-face" type="button" disabled aria-label="Run simulated lap of Marina Bay">
+    <span class="board">
+      <span class="venue">Marina Bay Street Circuit</span>
+      <span class="clock" data-clock>0:00.000</span>
+      <span class="splits">{["S1","S2","S3"].map(label => <span class="split"><b>{label}</b><span class="split-time">—</span></span>)}</span>
+      <span class="board-foot"><span class="play-label"><i aria-hidden="true">▶</i><span data-action>Run lap</span></span><span>Simulation · 10×</span></span>
+    </span>
+  </button>
+  <span class="sr-only" role="status" aria-live="polite"></span>
+</lap-timing>
+
+<style>
+  lap-timing { display:grid; grid-template-columns:minmax(0,1.8fr) minmax(14rem,.75fr); align-items:center;
+    gap:clamp(1rem,4vw,4rem); padding:clamp(1rem,3vw,3rem); border-radius:1rem; border:1px solid #55564e;
+    color:#eeeae2; background:linear-gradient(132deg,#31332e,#20211f); }
+  .circuit-map { display:block; width:100%; height:auto; fill:none; }
+  .track-edge { stroke:#c4b59f; stroke-width:6.7; }
+  .kerb { stroke:#fa865e; stroke-width:7.35; stroke-linecap:butt; }
+  .asphalt { stroke:#39393a; stroke-width:5.1; }
+  .lane { stroke:#d9d0bc; stroke-width:.5; stroke-dasharray:1.8 2; }
+  .lit-lane { stroke:#ffa77c; stroke-width:1.05; }
+  .wheel-trail { stroke:#ffe1a6; stroke-width:1.8; }
+  .start-line { stroke:white; stroke-width:1.25; stroke-dasharray:.8 .5; }
+  .chassis { filter:drop-shadow(0 .8px 1px #130f0d); }
+  .tyres { fill:none; stroke:#151615; stroke-width:1.8; stroke-linecap:round; }
+  .bodywork { fill:#ff703b; stroke:#ffe4c6; stroke-width:.55; stroke-linejoin:round; }
+  .cockpit { fill:#223842; stroke:#ffe2c2; stroke-width:.42; }
+  @media(max-width:680px) { lap-timing { grid-template-columns:minmax(0,1fr); } }
+  .timing-face { display:block; width:100%; padding:8px 12px; text-align:left; color:inherit;
+    border-left:2px solid #e39671; background:linear-gradient(90deg,#181817f5 48%,#1c1b1ad9); }
+  .timing-face:disabled { cursor:default; }
+  .timing-face:focus-visible { outline:2px solid #ff9d75; outline-offset:4px; }
+  .board { min-width:0; display:grid; align-content:center; }
+  .venue { font-size:clamp(.78rem,1.25vw,1.28rem); line-height:1.2; letter-spacing:-.02em; font-weight:600; }
+  .clock,.splits,.board-foot { font-family:ui-monospace,Consolas,monospace; font-variant-numeric:tabular-nums; }
+  .clock { margin:.15em 0 .18em; font-size:clamp(1.65rem,3.15vw,3.7rem); line-height:1; letter-spacing:-.07em; color:#ffb393; }
+  .splits { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; max-width:18rem; }
+  .split { border-top:2px solid #928779; display:grid; gap:2px; padding-top:4px; line-height:1; }
+  .split b,.board-foot { font-size:.68rem; letter-spacing:.02em; }
+  .split b { font-weight:400; color:#d1c8bc; }
+  .split-time { font-size:clamp(.68rem,.9vw,.88rem); }
+  .split[data-active] { border-color:#ff956c; color:#ffc5a9; }
+  .split[data-done] { border-color:#b0c6a0; }
+  .board-foot { display:flex; align-items:center; flex-wrap:wrap; gap:3px 12px; line-height:1.25; margin-top:10px; color:#c7c0b5; }
+  .play-label { display:inline-flex; align-items:center; gap:5px; color:#ffb393; font-weight:650; }
+  .play-label i { font:normal .72rem/1 Arial,sans-serif; }
+  .timing-face:disabled .play-label { display:none; }
+  @media(max-width:600px) {
+    .board { grid-template-columns:1fr auto; align-items:center; column-gap:12px; }
+    .clock { grid-column:2; grid-row:1 / 3; }
+    .splits { grid-row:2; margin-top:5px; }
+    .board-foot { grid-column:1 / -1; }
+    .board-foot { gap:3px 7px; }
+    .board-foot,.split b { font-size:.64rem; }
+  }
+</style>
+
+<script>
+  const sectorEnds = [0.308, 0.678, 1];
+  const splitMs = [29_862, 36_174, 29_605];
+  const lapMs = splitMs.reduce((sum, split) => sum + split, 0);
+  const lapClock = (ms: number) => Math.floor(ms / 60_000) + ":" + ((ms % 60_000) / 1000).toFixed(3).padStart(6, "0");
+
+  class LapTiming extends HTMLElement {
+    private events?: AbortController;
+    private observer?: IntersectionObserver;
+    private frame = 0;
+
+    connectedCallback() {
+      this.events = new AbortController();
+      const { signal } = this.events;
+      const button = this.querySelector("button")!;
+      const circuit = this.querySelector<SVGSVGElement>(".circuit-map")!;
+      const line = circuit.querySelector<SVGPathElement>("[data-backdrop-line]")!;
+      const tail = circuit.querySelector<SVGPathElement>("[data-car-trail]")!;
+      const car = circuit.querySelector<SVGGElement>("[data-circuit-car]")!;
+      const clock = this.querySelector<HTMLElement>("[data-clock]")!;
+      const splits = [...this.querySelectorAll<HTMLElement>(".split")];
+      const digits = splits.map(split => split.querySelector<HTMLElement>(".split-time")!);
+      const action = this.querySelector<HTMLElement>("[data-action]")!;
+      const icon = this.querySelector<HTMLElement>(".play-label i")!;
+      const status = this.querySelector<HTMLElement>('[role="status"]')!;
+      const reduced = matchMedia("(prefers-reduced-motion:reduce)");
+      let length = 0;
+      let elapsed = 0;
+      let start = 0;
+      let running = false;
+
+      const paint = () => {
+        let remaining = elapsed;
+        let distance = 0;
+        splitMs.forEach((duration, i) => {
+          const time = Math.min(duration, Math.max(0, remaining));
+          const done = time === duration;
+          const active = remaining >= 0 && !done && elapsed > 0;
+          splits[i].toggleAttribute("data-done", done);
+          splits[i].toggleAttribute("data-active", active);
+          digits[i].textContent = done || active ? (time / 1000).toFixed(3) : "—";
+          distance += time / duration * (sectorEnds[i] - (sectorEnds[i-1] ?? 0));
+          remaining -= duration;
+        });
+        if (!length && line.getClientRects().length) length = line.getTotalLength();
+        if (length) {
+          const point = line.getPointAtLength(distance * length);
+          const ahead = line.getPointAtLength((distance * length + 2) % length);
+          const angle = Math.atan2(ahead.y-point.y, ahead.x-point.x) * 180 / Math.PI;
+          car.setAttribute("transform", `translate(${point.x} ${point.y}) rotate(${angle})`);
+        }
+        line.setAttribute("stroke-dasharray", `${distance} 1`);
+        const trail = Math.min(distance, 0.038);
+        tail.setAttribute("stroke-dasharray", `${trail} 1`);
+        tail.setAttribute("stroke-dashoffset", String(trail - distance));
+        clock.textContent = lapClock(elapsed);
+      };
+      const controls = () => {
+        const label = reduced.matches ? (elapsed === lapMs ? "Reset lap" : "Show splits") :
+          running ? "Pause lap" : elapsed === lapMs ? "Replay lap" : elapsed ? "Resume lap" : "Run lap";
+        action.textContent = label;
+        icon.textContent = running ? "Ⅱ" : elapsed === lapMs ? "↻" : "▶";
+        button.setAttribute("aria-label", label + " · Marina Bay lap simulation");
+      };
+      const step = (now: number) => {
+        elapsed = Math.max(0, Math.min(lapMs, Math.round((now - start) * 10)));
+        paint();
+        if (elapsed < lapMs) { this.frame = requestAnimationFrame(step); return; }
+        running = false;
+        this.frame = 0;
+        controls();
+        status.textContent = "Lap complete in " + lapClock(lapMs) + ". Sector times in seconds: " + digits.map(el => el.textContent).join(", ");
+      };
+      const pause = () => {
+        if (!running) return;
+        cancelAnimationFrame(this.frame);
+        this.frame = 0;
+        running = false;
+        controls();
+      };
+      const run = () => {
+        if (running || reduced.matches) return;
+        if (elapsed === lapMs) elapsed = 0;
+        status.textContent = "";
+        running = true;
+        start = performance.now() - elapsed / 10;
+        controls();
+        this.frame = requestAnimationFrame(step);
+      };
+
+      button.disabled = false;
+      paint(); controls();
+      circuit.addEventListener("pointerenter", event => {
+        if (event.pointerType === "mouse" && (elapsed === 0 || elapsed === lapMs)) run();
+      }, {signal});
+      circuit.addEventListener("pointermove", event => {
+        if (event.pointerType === "mouse" && elapsed === 0 && (event.movementX || event.movementY)) run();
+      }, {signal});
+      button.addEventListener("click", () => {
+        if (reduced.matches) {
+          elapsed = elapsed === lapMs ? 0 : lapMs;
+          paint(); controls();
+          status.textContent = elapsed ? "Lap " + lapClock(lapMs) + ". Sector times in seconds: " + digits.map(el => el.textContent).join(", ") : "Lap reset";
+        } else if (running) pause();
+        else run();
+      }, {signal});
+      reduced.addEventListener("change", () => { pause(); controls(); }, {signal});
+      document.addEventListener("visibilitychange", () => { if (document.hidden) pause(); }, {signal});
+      this.observer = new IntersectionObserver(([entry]) => {
+        if (entry.intersectionRatio < 0.15) pause();
+      }, { threshold: 0.15 });
+      this.observer.observe(this);
+    }
+    disconnectedCallback() {
+      cancelAnimationFrame(this.frame);
+      this.observer?.disconnect();
+      this.events?.abort();
+    }
+  }
+  if (!customElements.get("lap-timing")) customElements.define("lap-timing", LapTiming);
+</script>

@@ -6,19 +6,30 @@ import createSlug from "../../lib/createSlug";
 
 export async function getStaticPaths() {
   const postEntries = await getCollection("blog");
-  return postEntries.map((entry) => ({
-    params: { slug: createSlug(entry.data.title, entry.slug) },
-    props: { entry },
-  }));
+  postEntries.sort((a,b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+  return postEntries.map((entry, index) => {
+    const following = postEntries.length > 1 ? postEntries[(index + 1) % postEntries.length] : undefined;
+    return {
+      params: { slug: createSlug(entry.data.title, entry.slug) },
+      props: {
+        entry,
+        next: following && {
+          title: following.data.title,
+          url: "/blog/" + createSlug(following.data.title, following.slug),
+        },
+      },
+    };
+  });
 }
 
 interface Props {
   entry: CollectionEntry<"blog">;
+  next?: { title:string; url:string };
 }
 
-const { entry } = Astro.props;
+const { entry, next } = Astro.props;
 const post: BlogSchema = entry.data;
-const { Content } = await entry.render();
+const { Content, headings } = await entry.render();
 
 let relatedProjectUrl: string | null = null;
 let relatedProjectTitle: string | null = null;
@@ -32,6 +43,7 @@ if (post.relatedProject) {
 ---
 
 <PostLayout
+  {headings} {next}
   title={post.title}
   description={post.description}
   pubDate={post.pubDate}

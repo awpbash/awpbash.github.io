@@ -1,0 +1,198 @@
+---
+import type { CollectionEntry } from "astro:content";
+import HorizontalCard from "./HorizontalCard.astro";
+import { Image } from "astro:assets";
+import createSlug from "../lib/createSlug";
+import dayjs from "dayjs";
+import localizedFormat from "dayjs/plugin/localizedFormat";
+dayjs.extend(localizedFormat);
+
+interface Props { projects: CollectionEntry<"projects">[]; posts: CollectionEntry<"blog">[]; }
+const { projects, posts } = Astro.props;
+const highlights = ["govsuite", "diva", "product-interaction"].flatMap(slug => projects.filter(project => project.slug === slug));
+const projectCount = projects.length;
+const lastPosts = posts.slice(0, 3);
+---
+
+<main data-skin="editorial">
+  <div id="hero" class="relative pb-12 mt-5 overflow-hidden">
+    <div
+      id="hero-glow"
+      class="pointer-events-none absolute inset-0 -z-10 opacity-0 transition-opacity duration-700"
+      style="background: radial-gradient(600px circle at var(--mx, 50%) var(--my, 30%), rgba(99,102,241,0.18), transparent 45%);"
+    >
+    </div>
+
+    <div class="hero-line" style="--delay: 0ms">
+      <div class="text-xl py-1">Hey, I'm Jun Wei</div>
+    </div>
+    <div class="hero-line" style="--delay: 90ms">
+      <h1 class="text-5xl font-bold leading-tight">I build applied AI systems</h1>
+    </div>
+
+    <div class="hero-line" style="--delay: 220ms">
+      <p class="py-4 text-lg leading-relaxed text-base-content/90">
+        I’m a Data Scientist at GovTech Singapore’s Giant Robots Labs. I work with government teams to build and run
+        <a href="/projects/govsuite" class="font-semibold link link-hover">GovSuite</a>, their shared workspace for documents, spreadsheets and slides.
+        In an earlier GovTech role, I fine-tuned a <a href="/blog/how-do-you-detect-an-animal-youve-never-seen" class="font-semibold link link-hover">roadside wildlife detector</a>
+        on labelled footage and investigated why it missed animals or mistook leaves for them.
+      </p>
+    </div>
+
+    <div class="hero-line" style="--delay: 320ms">
+      <p class="text-lg leading-relaxed text-base-content/70">
+        I use this site to document what I build, what worked, and what I would change.
+      </p>
+    </div>
+
+    <div class="hero-line mt-7 flex flex-wrap gap-3" style="--delay: 440ms">
+      <a class="btn btn-primary group" href="https://www.linkedin.com/in/jun-wei-ng-2b06b6251/" target="_blank">
+        LinkedIn
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="ml-1 transition-transform group-hover:translate-x-0.5"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+      </a>
+      <a href="https://github.com/awpbash" target="_blank" class="btn btn-outline">GitHub</a>
+      <a href="https://huggingface.co/awpbash" target="_blank" class="btn btn-outline">Hugging Face</a>
+    </div>
+  </div>
+
+  <div class="mb-2 flex items-baseline justify-between">
+    <h2 id="work" class="text-3xl font-bold">Selected projects</h2>
+    <a href="/projects" class="text-sm link link-hover text-base-content/70">
+      See all {projectCount} →
+    </a>
+  </div>
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-5 mb-12">
+    {
+      highlights.map((project, i) => (
+        <a
+          href={"/projects/" + project.slug}
+          class="highlight-card group block rounded-lg overflow-hidden bg-base-100 transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl"
+          style={`--stagger: ${i * 80}ms`}
+        >
+          {project.data.heroImage && (
+            <div class="relative overflow-hidden">
+              <Image
+                src={project.data.heroImage}
+                width={600}
+                height={338}
+                format="webp"
+                alt={project.data.title}
+                class="w-full h-44 object-cover transition-transform duration-500 group-hover:scale-105"
+              />
+            </div>
+          )}
+          <div class="p-4">
+            {project.data.badge && (
+              <span class="badge badge-secondary badge-sm mb-2">
+                {project.data.badge}
+              </span>
+            )}
+            <h3 class="text-lg font-bold leading-tight mb-1 group-hover:text-primary transition-colors">
+              {project.data.title}
+            </h3>
+            <p class="text-xs text-base-content/60 mb-1">
+              {dayjs(project.data.pubDate).format("ll")}
+            </p>
+            <p class="text-sm text-base-content/70 line-clamp-3">
+              {project.data.description}
+            </p>
+          </div>
+        </a>
+      ))
+    }
+  </div>
+
+  <div class="mb-5 flex items-baseline justify-between">
+    <h2 id="writing" class="text-3xl font-bold">From the blog</h2>
+    <a href="/blog" class="text-sm link link-hover text-base-content/70">All posts →</a>
+  </div>
+
+  {
+    lastPosts.map((post) => (
+      <>
+        <HorizontalCard
+          title={post.data.title}
+          img={post.data.heroImage}
+          desc={post.data.description}
+          url={"/blog/" + createSlug(post.data.title, post.slug)}
+          target="_self"
+          badge={post.data.badge}
+          date={post.data.pubDate}
+        />
+        <div class="divider my-0" />
+      </>
+    ))
+  }
+</main>
+
+<style>
+  @keyframes hero-rise {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .hero-line {
+    opacity: 0;
+    animation: hero-rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    animation-delay: var(--delay, 0ms);
+  }
+
+  @keyframes card-rise {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .highlight-card {
+    opacity: 0;
+    animation: card-rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    animation-delay: calc(550ms + var(--stagger, 0ms));
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-line,
+    .highlight-card {
+      animation: none;
+      opacity: 1;
+      transform: none;
+    }
+  }
+</style>
+
+<script>
+  function initHeroGlow() {
+    const hero = document.getElementById("hero");
+    const glow = document.getElementById("hero-glow");
+    if (!hero || !glow) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const onMove = (e: MouseEvent) => {
+      const rect = hero.getBoundingClientRect();
+      const x = ((e.clientX - rect.left) / rect.width) * 100;
+      const y = ((e.clientY - rect.top) / rect.height) * 100;
+      glow.style.setProperty("--mx", `${x}%`);
+      glow.style.setProperty("--my", `${y}%`);
+      glow.style.opacity = "1";
+    };
+    const onLeave = () => {
+      glow.style.opacity = "0";
+    };
+
+    hero.addEventListener("mousemove", onMove);
+    hero.addEventListener("mouseleave", onLeave);
+  }
+
+  initHeroGlow();
+  document.addEventListener("astro:page-load", initHeroGlow);
+</script>

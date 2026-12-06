@@ -1,0 +1,182 @@
+---
+import type { CollectionEntry } from "astro:content";
+interface Props { projects: CollectionEntry<"projects">[]; }
+const { projects } = Astro.props;
+const lead = ["diva", "govsuite", "product-interaction", "geo-safe-filter", "clearplate"];
+const ordered = [
+  ...lead.flatMap(slug => projects.filter(project => project.slug === slug)),
+  ...projects.filter(project => !lead.includes(project.slug)).sort((a,b) => b.data.pubDate.valueOf()-a.data.pubDate.valueOf()),
+];
+const captions: Record<string,string> = {
+  "geo-safe-filter": "Drag to reveal location clues.",
+  diva: "Ask a question about a contract, then check the clause behind the answer.",
+  govsuite: "I built collaborative AI editors with government teams and run the service on Google Cloud.",
+  "product-interaction": "Combine pose estimation and depth to infer what shoppers pick up from CCTV footage.",
+  clearplate: "Estimate food waste from a photo.",
+};
+---
+<project-reel>
+  <header class="reel-header"><h1>Projects</h1><a href="/projects">All {projects.length} projects ↗</a></header>
+  <div class="reel-track" tabindex="0" role="region" aria-label="Project demos. Scroll vertically or use the up and down arrows.">
+    {ordered.map(({slug,data}) => (
+      <article class="project-scene" data-demo={slug} aria-label={data.title}>
+        {slug === "geo-safe-filter" ? (
+          <div class="redaction-demo" style="--reveal: 48%">
+            <img src="/projects/geo-safe-filter/blurred.jpg" alt="The project’s example photo with the location clue blurred." loading="lazy" />
+            <img class="original" src="/projects/geo-safe-filter/unblurred.jpg" alt="" loading="lazy" />
+            <span class="compare-tag">Original</span><span class="compare-tag redacted">Redacted</span>
+            <div class="compare-handle" aria-hidden="true"><i>↔</i></div>
+            <input type="range" min="0" max="100" value="48" aria-label="Reveal original photo" aria-valuetext="48% original" />
+          </div>
+        ) : slug === "diva" ? (
+          <div class="citation-demo">
+            <div class="citation-answer">
+              <span>DIVA · Cited answer</span><strong>Which law governs the agreement?</strong>
+              <p>California law.</p><button type="button" class="citation-toggle" aria-expanded="false">Follow citation · p. 27 ↗</button>
+            </div>
+            <div class="citation-evidence" hidden>
+              <img src="/projects/diva/cited-page.webp" alt="Page 27 of the agreement, with the governing-law clause highlighted." loading="lazy" />
+              <div><span>Page 27</span><p>“This Agreement shall be construed in accordance with the laws of the State of California…”</p><button type="button" class="return-answer">← Back to answer</button></div>
+            </div>
+          </div>
+        ) : ["product-interaction","clearplate"].includes(slug) ? (
+          <video controls playsinline preload="none" poster={`/projects/${slug}/preview.webp`} aria-label={`${data.title} recorded demo`}>
+            <source src={`/projects/${slug}/preview.webm`} type="video/webm" />
+            <source src={`/projects/${slug}/preview.mp4`} type="video/mp4" />
+          </video>
+        ) : data.heroImage ? (
+          <div class="demo-still"><img src={data.heroImage} alt={data.title + " project preview"} loading="lazy" /></div>
+        ) : null}
+        <div class="demo-caption">
+          <div><h2>{data.title}</h2><p>{captions[slug] ?? data.description.split(/(?<=\.)\s+/)[0]}</p></div>
+          <nav aria-label={data.title + " links"}>
+            {data.demo && <a class="try-demo" href={data.demo} target="_blank" rel="noopener">Try live demo ↗</a>}
+            <a href={`/projects/${slug}`}>Read case study →</a>
+            {data.repo && <a href={data.repo} target="_blank" rel="noopener">Source ↗</a>}
+          </nav>
+        </div>
+      </article>
+    ))}
+  </div>
+  {ordered.length > 1 && <footer class="reel-foot">
+    <div class="reel-markers" role="group" aria-label="Jump to a project">{ordered.map((project,i)=><button type="button" title={project.data.title} aria-label={project.data.title} aria-pressed={String(i===0)}></button>)}</div>
+    <select class="project-picker" aria-label="Choose a project">{ordered.map(project => <option value={project.slug}>{project.data.title}</option>)}</select>
+    <div class="reel-pager"><span data-position aria-live="polite">1 / {ordered.length}</span><button aria-label="Previous project" type="button" data-direction="-1" disabled>↑</button><button aria-label="Next project" type="button" data-direction="1">↓</button></div>
+  </footer>}
+</project-reel>
+
+<script>
+  class ProjectReel extends HTMLElement {
+    private events?: AbortController;
+    private observer?: IntersectionObserver;
+    private cue?: Animation;
+    private scheduled = 0;
+
+    connectedCallback() {
+      this.events = new AbortController();
+      const {signal} = this.events;
+      const track = this.querySelector<HTMLElement>(".reel-track")!;
+      const scenes = [...track.querySelectorAll<HTMLElement>(".project-scene")];
+      if (!scenes.length) return;
+      const controls = [...this.querySelectorAll<HTMLButtonElement>("[data-direction]")];
+      const markers = [...this.querySelectorAll<HTMLButtonElement>(".reel-markers button")];
+      const picker = this.querySelector<HTMLSelectElement>(".project-picker");
+      const position = this.querySelector<HTMLElement>("[data-position]");
+      const quiet = matchMedia("(prefers-reduced-motion: reduce)");
+      let active = 0;
+      let destination = 0;
+      const top = (scene:HTMLElement) => scene.offsetTop - scenes[0].offsetTop;
+      const remember = (scene: HTMLElement) => {
+        if (!track.clientHeight || location.hash.split("/")[0] !== "#work") return;
+        const hash = scene === scenes[0] ? "#work" : "#work/" + scene.dataset.demo;
+        if (location.hash !== hash) history.replaceState(history.state, "", hash);
+      };
+
+      const update = () => {
+        this.scheduled = 0;
+        if (!track.clientHeight) return;
+        let nearest = 0;
+        for (let i=1; i<scenes.length; i++) {
+          if (Math.abs(top(scenes[i])-track.scrollTop) < Math.abs(top(scenes[nearest])-track.scrollTop)) nearest=i;
+        }
+        if (nearest !== active) {
+          scenes[active].querySelector("video")?.pause();
+          const media = scenes[nearest].firstElementChild;
+          if (media && !quiet.matches) media.animate([{clipPath:"inset(0 5% round 14px)"},{clipPath:"inset(0 round 12px)"}],{duration:360,easing:"ease-out"});
+        }
+        active=nearest;
+        markers.forEach((mark,i)=>mark.setAttribute("aria-pressed",String(i===active)));
+        if (picker) picker.selectedIndex = active;
+        if (position) position.textContent = (active+1)+" / "+scenes.length;
+        controls.forEach(button=>button.disabled=active+Number(button.dataset.direction)<0 || active+Number(button.dataset.direction)>=scenes.length);
+      };
+      const go = (index:number) => {
+        destination = Math.max(0,Math.min(scenes.length-1,index));
+        track.scrollTo({top:top(scenes[destination]),behavior:quiet.matches?"instant":"smooth"});
+      };
+      track.addEventListener("scroll",()=>{if (!this.scheduled) this.scheduled=requestAnimationFrame(update);},{passive:true,signal});
+      track.addEventListener("scrollend",()=>{update();destination=active;remember(scenes[active]);},{signal});
+      track.addEventListener("click", event => {
+        const link = (event.target as Element).closest("a");
+        const scene = link?.closest<HTMLElement>(".project-scene");
+        if (scene) remember(scene);
+      },{signal});
+      controls.forEach(button=>button.addEventListener("click",()=>go(destination+Number(button.dataset.direction)),{signal}));
+      markers.forEach((mark,i)=>mark.addEventListener("click",()=>go(i),{signal}));
+      picker?.addEventListener("change",()=>go(picker.selectedIndex),{signal});
+      track.addEventListener("keydown",e=>{
+        if(e.target !== track) return;
+        if(!["ArrowDown","PageDown","ArrowUp","PageUp","Home","End"].includes(e.key))return;
+        e.preventDefault();
+        go(e.key==="Home"?0:e.key==="End"?scenes.length-1:active+(["PageDown","ArrowDown"].includes(e.key)?1:-1));
+      },{signal});
+
+      const comparison = this.querySelector<HTMLElement>(".redaction-demo");
+      if(comparison) {
+        const range=comparison.querySelector("input")!;
+        range.addEventListener("input",()=>{
+          this.cue?.cancel();
+          comparison.style.setProperty("--reveal",range.value+"%");
+          range.setAttribute("aria-valuetext",range.value+"% original");
+        },{signal});
+        this.observer=new IntersectionObserver(entries=>{
+          if(entries.some(e=>e.isIntersecting)){
+            this.observer?.disconnect();
+            if(!quiet.matches && "registerProperty" in CSS && range.value==="48")
+              this.cue=comparison.animate([{"--reveal":"24%"},{"--reveal":"66%",offset:.58},{"--reveal":"48%"}],{duration:1000,easing:"ease-in-out"});
+          }
+        },{threshold:.4});
+        this.observer.observe(comparison);
+      }
+      const toggle=this.querySelector<HTMLButtonElement>(".citation-toggle");
+      const back=this.querySelector<HTMLButtonElement>(".return-answer");
+      const answer=this.querySelector<HTMLElement>(".citation-answer");
+      const evidence=this.querySelector<HTMLElement>(".citation-evidence");
+      if(toggle && back && answer && evidence) {
+        const cite=(open:boolean)=>{
+          answer.hidden=open;evidence.hidden=!open;toggle.setAttribute("aria-expanded",String(open));
+          if(!quiet.matches)(open?evidence:answer).animate([{transform:"translateY(4px) scale(.99)",opacity:.25},{transform:"none",opacity:1}],{duration:300,easing:"cubic-bezier(.18,.81,.2,1)"});
+          (open?back:toggle).focus({preventScroll:true});
+        };
+        toggle.addEventListener("click",()=>cite(true),{signal});
+        back.addEventListener("click",()=>cite(false),{signal});
+      }
+      const onVisibility=()=>{
+        if(!track.clientHeight || document.hidden) this.querySelectorAll("video").forEach(v=>v.pause());
+        else {
+          const slug = location.hash.slice("#work/".length);
+          const scene = scenes.find(item => item.dataset.demo === slug) ?? scenes[0];
+          track.scrollTo({top: top(scene), behavior: "instant"});
+          update();
+          destination=active;
+        }
+      };
+      document.addEventListener("visibilitychange",onVisibility,{signal});
+      document.addEventListener("portfolio:workspacechange",onVisibility,{signal});
+      document.addEventListener("portfolio:viewchange",onVisibility,{signal});
+      onVisibility();
+    }
+    disconnectedCallback(){this.events?.abort();this.observer?.disconnect();this.cue?.cancel();cancelAnimationFrame(this.scheduled);this.scheduled=0;this.querySelectorAll("video").forEach(v=>v.pause());}
+  }
+  if(!customElements.get("project-reel"))customElements.define("project-reel",ProjectReel);
+</script>

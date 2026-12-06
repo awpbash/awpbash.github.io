@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import TimeLineElement from "../components/cv/TimeLine.astro";
+import { giantRobotsLabs } from "../data/giant-robots-labs";
 
 const skillGroups = [
   {
@@ -9,7 +10,7 @@ const skillGroups = [
   },
   {
     title: "Applied AI",
-    skills: ["PyTorch", "TensorFlow", "Scikit-learn", "XGBoost", "OpenCV", "LangChain"],
+    skills: ["Gemini", "MCP", "Tool calling", "RAG", "Model evaluation", "LoRA", "PyTorch", "TensorFlow", "Scikit-learn", "XGBoost", "OpenCV", "LangChain"],
   },
   {
     title: "Product and data",
@@ -17,22 +18,24 @@ const skillGroups = [
   },
   {
     title: "Infrastructure",
-    skills: ["Docker", "Azure", "AWS", "GCP", "Git"],
+    skills: ["Google Cloud", "Cloud Run", "Azure", "AWS", "Docker", "CI/CD", "Git"],
   },
 ];
 ---
 
 <BaseLayout
   title="CV | Jun Wei Ng"
-  description="Jun Wei Ng's experience, education, awards, and technical skills in AI engineering and applied machine learning."
+  description="Jun Wei Ng’s CV. Data scientist at GovTech Singapore working on model development, evaluation and end-to-end software delivery with users."
   sideBarActiveItemID="cv"
 >
-  <div class="mx-auto max-w-5xl">
-    <section class="cv-reveal mb-12 mt-5 max-w-4xl">
+  <div slot="page" class="portfolio-page">
+  <main class="career mx-auto max-w-5xl px-5 py-8 sm:px-10">
+    <section class="mb-12 mt-5 max-w-4xl">
       <h1 class="text-4xl font-bold">Resume</h1>
       <p class="mt-5 text-lg leading-relaxed text-base-content/90">
-        AI engineer with a civil engineering background and an M.Sc. in Business Analytics from NUS. I build document intelligence, multimodal, and computer vision systems. Most recently, I worked on enterprise document intelligence and Azure AI Foundry at Keppel, after building multimodal AI systems at GovTech.
+        Data Scientist at GovTech Singapore’s Giant Robots Labs.
       </p>
+      <p class="mt-2">I work with government users to build and operate software. My data science work includes training computer vision models and evaluating AI systems for video and documents. I’m open to forward deployed engineering and data science roles.</p>
       <div class="mt-6 flex flex-wrap gap-3">
         <a class="btn btn-primary" href="/resume.pdf" target="_blank" rel="noopener">
           <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -45,22 +48,39 @@ const skillGroups = [
         </a>
         <a class="btn btn-outline" href="https://www.linkedin.com/in/jun-wei-ng-2b06b6251/" target="_blank" rel="noopener">LinkedIn</a>
         <a class="btn btn-outline" href="https://github.com/awpbash" target="_blank" rel="noopener">GitHub</a>
+        <a class="btn btn-outline" href="#certifications">Certifications</a>
       </div>
     </section>
 
     <section class="cv-section mt-14" aria-labelledby="experience-heading">
-      <h2 id="experience-heading" class="cv-reveal mb-6 text-3xl font-bold">Experience</h2>
+      <h2 id="experience-heading" class="mb-6 text-3xl font-bold">Experience</h2>
 
       <div class="mt-6">
         <TimeLineElement
+          id="giant-robots-labs"
+          outcome="Built GovSuite’s shared editors and turned PDF floor plans into reusable mobile maps."
+          sample={{src:"/projects/govsuite/workspace.webp",href:"/projects/govsuite",label:"Read about building GovSuite"}}
+          title={`${giantRobotsLabs.title} at ${giantRobotsLabs.employer}`}
+          subtitle={`${giantRobotsLabs.team} · ${giantRobotsLabs.dates} · Singapore`}
+          logo="/logos/govtech.png"
+        >
+          <ul class="list-disc space-y-2 pl-5">
+            {giantRobotsLabs.work.map(item => <li><strong>{item.name}.</strong> {item.description}</li>)}
+          </ul>
+        </TimeLineElement>
+
+        <TimeLineElement
           title="AI Engineer Intern at Keppel Ltd"
-          subtitle="Jun 2026 to Aug 2026 at Keppel Ltd, Singapore"
+          outcome="Engineers cut verification time by about 80% in the document retrieval proof of concept."
+          sample={{src:"/projects/diva/cited-page.webp",href:"/projects/diva",label:"Explore DIVA, my public document intelligence project"}}
+          subtitle="May 2026 to Aug 2026 at Keppel Ltd, Singapore"
           logo="/logos/keppel.svg"
           logoClass="h-8 w-16"
         >
           <p>AI engineering internship focused on enterprise document intelligence and Azure AI Foundry.</p>
           <ul class="list-disc space-y-2 pl-5">
-            <li><strong>Enterprise document intelligence.</strong> Built an internal POC with the same core approach as DIVA: schema-based extraction, searchable records, evidence-grounded retrieval, and answers linked to their source documents.</li>
+            <li><strong>Enterprise document intelligence.</strong> Built a retrieval system that let engineers trace facts across document revisions to the source page, figure or table. It cut verification time by about 80% in the proof of concept.</li>
+            <li><strong>Cloud deployment.</strong> Built the OCR and retrieval pipelines and deployed the proof of concept on Azure AI Foundry, App Service, Blob Storage and Cosmos DB, with GitHub Enterprise CI/CD, network controls and cost monitoring.</li>
             <li><strong>Azure AI Foundry sandbox.</strong> Spearheaded the team's initial sandbox setup, configured the environment, explored the platform's capabilities and constraints, and built working POCs to guide adoption.</li>
           </ul>
           <p><strong>Focus:</strong> Azure AI Foundry, document intelligence, RAG, and enterprise AI prototyping.</p>
@@ -68,15 +88,17 @@ const skillGroups = [
 
         <TimeLineElement
           title="Data Science Intern at GovTech"
+          outcome="Turned 1,000+ hours of wildlife footage into searchable clips."
+          sample={{src:"/projects/wildlife-edge/macaques-on-road.jpg",href:"/blog/how-do-you-detect-an-animal-youve-never-seen",label:"Read how the roadside wildlife detector works"}}
           subtitle="Jan 2026 to May 2026 at GovTech, Singapore"
           logo="/logos/govtech.png"
-          delay={60}
         >
           <p>Multimodal Hub team, building shipped AI systems for Whole-of-Government agencies.</p>
           <ul class="list-disc space-y-2 pl-5">
             <li><strong>Rat detection MLOps loop.</strong> Cold-started RF-DETR on a manually labelled seed of trap footage, then wired it into a flywheel: new clips in, model auto-labels, human corrects uncertain frames, and the corrected set goes back into training. Less manual labelling was needed each round.</li>
             <li><strong>Smoking detection on public CCTV.</strong> Built a cascade detection pipeline that narrows from body to head before classifying smoke vs no-smoke, with ByteTrack and ReID layered on top to identify individual smokers and avoid double-counting across cameras.</li>
-            <li><strong>Wildlife detection and species ID.</strong> Built the full stack with D-FINE for real-time edge detection, SAM3 and BioCLIP for open-vocabulary species identification, and an iNaturalist reference set localised to Singapore species. Gemini reasons over the output and triggers warnings in real time.</li>
+            <li><strong>Wildlife detection and species ID.</strong> Turned 1,000+ hours of footage into searchable event clips using edge detection, species recognition and multimodal captioning. The pipeline used D-FINE, SAM3, BioCLIP and a reference set localised to Singapore species.</li>
+            <li><strong>School incident detection.</strong> Worked with MOE on a configurable prototype that won Judges’ Choice at GovTech BUILD. Containerised and benchmarked GPU inference across edge and cloud environments.</li>
             <li><strong>Vessel mooring compliance for MPA.</strong> Built a pipeline that ingests drone imagery of ships at their moorings, detects and identifies each vessel, then checks an approved schedule to flag vessels at the wrong buoy or outside their allowed window.</li>
             <li><strong>Generative documents for public officers.</strong> Built a guided workflow that turns PDFs or prose into editable slides, infographics, and diagrams using reference examples, code generation, and image generation. Shipped as a Whole-of-Government proof of concept on PlatformAI.</li>
             <li><strong>NParks claims auto-approval.</strong> Extracted structured fields from receipts, invoices, and claims, then matched them through a configurable rules engine so reviewers only handled edge cases.</li>
@@ -88,9 +110,10 @@ const skillGroups = [
 
         <TimeLineElement
           title="Data Scientist Intern at Tictag"
+          outcome="Reconstructed shopper interactions from in-store video and audio."
+          sample={{src:"/projects/product-interaction/preview.webp",href:"/projects/product-interaction",label:"See the shopper interaction pipeline"}}
           subtitle="Jun 2025 to Aug 2025 at Tictag, Singapore"
           logo="/logos/tictag.png"
-          delay={120}
         >
           <p>Computer vision R&amp;D team. Prototyped retail analytics pipelines from in-store CCTV, built custom benchmarks, and explored emerging vision models.</p>
           <ul class="list-disc space-y-2 pl-5">
@@ -107,7 +130,6 @@ const skillGroups = [
           title="Undergraduate Teaching Assistant for CS2040"
           subtitle="Aug 2024 to Dec 2025 at NUS School of Computing, Singapore"
           logo="/logos/nus.png"
-          delay={180}
         >
           Conducted weekly tutorials on data structures and algorithms in Java for 30 students across AY24/25 and AY25/26. Guided lab sessions, graded assignments, and received the Honour Roll award.
         </TimeLineElement>
@@ -116,7 +138,6 @@ const skillGroups = [
           title="Climate Models Analytics Intern"
           subtitle="May 2024 to Aug 2024 at DSTA, Singapore"
           logo="/logos/dsta.png"
-          delay={240}
           isLast={true}
         >
           Built a pipeline with Selenium and APIs to automate weather data retrieval. Enhanced rainfall analysis using super-resolution models including SRGAN and RDN. Deployed a Llama-based offline chatbot for domain experts in meteorology.
@@ -124,26 +145,40 @@ const skillGroups = [
       </div>
     </section>
 
+    <section class="cv-section mt-14" aria-labelledby="selected-projects-heading">
+      <h2 id="selected-projects-heading" class="mb-6 text-3xl font-bold">Selected projects</h2>
+      <dl class="space-y-5">
+        <div>
+          <dt><a class="work-link font-semibold" href="/projects/diva">DIVA</a> · Aug 2026 to present</dt>
+          <dd>Open-source document intelligence. Readers can trace an extracted value back to the page that supports it and see which revision established it.</dd>
+        </div>
+        <div>
+          <dt><a class="work-link font-semibold" href="/projects/retailmind">RetailMind</a> · Jan to Mar 2026</dt>
+          <dd>A retail team can describe a business problem in plain language, train a model and run predictions. I built the workflow on AWS Step Functions, Fargate and Bedrock.</dd>
+        </div>
+      </dl>
+    </section>
+
     <section class="cv-section mt-14" aria-labelledby="education-heading">
-      <h2 id="education-heading" class="cv-reveal mb-6 text-3xl font-bold">Education</h2>
+      <h2 id="education-heading" class="mb-6 text-3xl font-bold">Education</h2>
 
       <div class="mt-6">
         <TimeLineElement
-          title="M.Sc. in Business Analytics"
+          title="MSc in Business Analytics"
           subtitle="Aug 2025 to Aug 2026 at National University of Singapore"
           logo="/logos/nus.png"
         >
           <ul class="detail-list">
             <li><span>GPA</span><strong>4.88 / 5.00</strong></li>
             <li><span>Awards</span><strong>NUS Engineering Scholarship and DSO-AISG Incentive Award</strong></li>
+            <li><span>Research</span><strong>Fine-tuned Qwen2.5-VL for exercise assessment.</strong></li>
           </ul>
         </TimeLineElement>
 
         <TimeLineElement
-          title="B.Eng. in Civil Engineering, Highest Distinction"
+          title="BEng in Civil Engineering, Highest Distinction"
           subtitle="Aug 2022 to May 2025 at National University of Singapore"
           logo="/logos/nus.png"
-          delay={80}
           isLast={true}
         >
           <ul class="detail-list">
@@ -157,28 +192,29 @@ const skillGroups = [
     </section>
 
     <section class="cv-section mt-14" aria-labelledby="credentials-heading">
-      <h2 id="credentials-heading" class="cv-reveal mb-6 text-3xl font-bold">Credentials and activities</h2>
+      <h2 id="credentials-heading" class="mb-6 text-3xl font-bold">Credentials and activities</h2>
 
       <div class="grid gap-x-12 gap-y-10 md:grid-cols-2">
-        <article class="cv-reveal border-t border-base-300 pt-5">
-          <h3 class="text-lg font-semibold">Certifications</h3>
+        <article class="border-t border-base-300 pt-5">
+          <h3 id="certifications" class="text-lg font-semibold">Certifications</h3>
           <ul class="mt-3 list-disc space-y-2 pl-5 text-sm leading-relaxed text-base-content/80">
+            <li>Google Cloud Certified · Associate Cloud Engineer (ACE)</li>
             <li>AI Singapore, Foundations in AI</li>
-            <li>Dean's List, AY23/24 Semester 1</li>
           </ul>
         </article>
 
-        <article class="cv-reveal border-t border-base-300 pt-5" style="--reveal-delay: 60ms">
+        <article class="border-t border-base-300 pt-5">
           <h3 class="text-lg font-semibold">Awards</h3>
           <ul class="mt-3 list-disc space-y-2 pl-5 text-sm leading-relaxed text-base-content/80">
             <li>EIC 2023 and 2025 Merit Award</li>
+            <li>Dean's List, AY23/24 Semester 1</li>
             <li>CDE Innovation and Research Award, High Achievement</li>
             <li>NUS Outstanding Undergraduate Researcher Prize, Group</li>
             <li>IAHR-Singapore Hydraulics Medal</li>
           </ul>
         </article>
 
-        <article class="cv-reveal border-t border-base-300 pt-5">
+        <article class="border-t border-base-300 pt-5">
           <h3 class="text-lg font-semibold">Leadership</h3>
           <ul class="mt-3 list-disc space-y-2 pl-5 text-sm leading-relaxed text-base-content/80">
             <li>President, NUS Civil Engineering Club, Aug 2023 to Aug 2024</li>
@@ -186,7 +222,7 @@ const skillGroups = [
           </ul>
         </article>
 
-        <article class="cv-reveal border-t border-base-300 pt-5" style="--reveal-delay: 60ms">
+        <article class="border-t border-base-300 pt-5">
           <h3 class="text-lg font-semibold">Languages</h3>
           <ul class="mt-3 list-disc space-y-2 pl-5 text-sm leading-relaxed text-base-content/80">
             <li>English, native</li>
@@ -197,11 +233,11 @@ const skillGroups = [
     </section>
 
     <section class="cv-section mb-6 mt-14" aria-labelledby="skills-heading">
-      <h2 id="skills-heading" class="cv-reveal mb-6 text-3xl font-bold">Technical skills</h2>
+      <h2 id="skills-heading" class="mb-6 text-3xl font-bold">Technical skills</h2>
 
       <div class="grid gap-x-12 gap-y-8 sm:grid-cols-2">
-        {skillGroups.map((group, index) => (
-          <article class="cv-reveal border-t border-base-300 pt-5" style={`--reveal-delay: ${(index % 2) * 60}ms`}>
+        {skillGroups.map((group) => (
+          <article class="border-t border-base-300 pt-5">
             <h3 class="text-lg font-semibold">{group.title}</h3>
             <div class="mt-3 flex flex-wrap gap-2">
               {group.skills.map((skill) => <span class="badge badge-outline">{skill}</span>)}
@@ -210,10 +246,16 @@ const skillGroups = [
         ))}
       </div>
     </section>
+  </main>
   </div>
 </BaseLayout>
 
 <style>
+  :global(html:not([data-view="editorial"])) .career { --bc:94% .01 140; --p:92% .15 125; --pc:22% .035 135; --b1:21% .013 230; --b2:26% .014 220; --b3:40% .015 195; }
+  :global(html[data-view="editorial"]) .career { padding:0; }
+
+  #certifications { scroll-margin:1.25rem; }
+  .work-link { color:var(--accent); text-decoration:underline; text-underline-offset:4px; }
   .detail-list {
     display: grid;
     gap: 0.6rem;
@@ -234,63 +276,10 @@ const skillGroups = [
     font-weight: 600;
   }
 
-  .cv-reveal {
-    opacity: 0;
-    transform: translateY(14px);
-    transition:
-      opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
-      transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-    transition-delay: var(--reveal-delay, 0ms);
-  }
-
-  .cv-reveal.is-visible {
-    opacity: 1;
-    transform: translateY(0);
-  }
-
   @media (max-width: 639px) {
     .detail-list li {
       grid-template-columns: 1fr;
       gap: 0.1rem;
     }
   }
-
-  @media (prefers-reduced-motion: reduce) {
-    .cv-reveal {
-      opacity: 1;
-      transform: none;
-      transition: none;
-    }
-  }
 </style>
-
-<script>
-  function initCvReveal() {
-    const elements = document.querySelectorAll<HTMLElement>(
-      ".cv-reveal:not(.is-visible), .timeline-entry:not(.is-visible)"
-    );
-
-    if (!elements.length) return;
-
-    if (!("IntersectionObserver" in window)) {
-      elements.forEach((element) => element.classList.add("is-visible"));
-      return;
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          entry.target.classList.add("is-visible");
-          observer.unobserve(entry.target);
-        });
-      },
-      { threshold: 0.08, rootMargin: "0px 0px -36px 0px" }
-    );
-
-    elements.forEach((element) => observer.observe(element));
-  }
-
-  initCvReveal();
-  document.addEventListener("astro:page-load", initCvReveal);
-</script>

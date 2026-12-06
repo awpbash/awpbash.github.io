@@ -1,0 +1,141 @@
+<portrait-landing>
+  <section class="landing" aria-labelledby="poster-name">
+    <div class="poster">
+      <a class="portrait-hit" href="/assets/profile.png" aria-label="Enlarge Jun Wei’s portrait">
+        <div class="portrait-rig" aria-hidden="true">
+          <img class="person" src="/assets/profile.png" alt="" width="422" height="422" fetchpriority="high" />
+        </div>
+        <span class="enlarge" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 5h5v5m0-5-6 6M5 14v5h5m-5 0 6-6"/></svg></span>
+      </a>
+    </div>
+    <div class="intro">
+      <h1 id="poster-name">Jun Wei Ng</h1>
+      <div class="intro-details">
+        <p class="role">Data Scientist at GovTech Singapore</p>
+        <p class="statement">I build and run <a class="work-link" href="/projects/govsuite">GovSuite</a>, an AI workspace for government teams. I also train and test models, like a <a class="work-link" href="/blog/how-do-you-detect-an-animal-youve-never-seen">wildlife detector</a> for roadside cameras.</p>
+        <a class="enter" data-show-projects href="/projects">Explore my projects <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </section>
+  <dialog aria-label="Photograph of Jun Wei Ng">
+    <img src="/assets/profile.png" alt="Jun Wei Ng in front of a wall of greenery" width="422" height="422" />
+    <button type="button" aria-label="Close portrait" autofocus>×</button>
+  </dialog>
+</portrait-landing>
+
+<style>
+  portrait-landing { display:block; container-type:inline-size; }
+  .landing { --gutter:clamp(1.35rem,5cqw,5.2rem); position:relative; display:grid;
+    isolation:isolate; overflow:hidden; border-radius:1rem; color:#f5f0e7;
+    background:linear-gradient(108deg,#282825 16%,#373630 56%,#68645b 100%); }
+  .poster,.intro { grid-area:1 / 1; }
+  .poster { position:relative; container:portrait / size; overflow:hidden; height:clamp(21rem,min(69svh,55cqw),45rem); }
+  .portrait-hit { position:absolute; inset:9% auto 0 75%; width:min(41cqw,80cqh); transform:translateX(-50%); cursor:zoom-in; }
+  .portrait-rig { position:absolute; top:0; left:50%; width:126cqh; aspect-ratio:1; transform:translate(-50%,-27%); pointer-events:none; }
+  .person { display:block; width:100%; height:100%; object-fit:contain; clip-path:polygon(
+      55.45% 36.26%, 54.98% 34.00%, 54.50% 32.28%, 54.03% 31.74%, 53.55% 31.28%,
+      53.08% 30.89%, 52.61% 30.64%, 52.13% 30.39%, 51.66% 29.90%, 51.18% 29.62%,
+      50.71% 29.28%, 50.24% 28.39%, 49.76% 28.14%, 49.29% 28.20%, 48.82% 28.22%,
+      48.34% 28.36%, 47.87% 28.41%, 47.39% 28.26%, 46.92% 28.02%, 46.45% 27.83%,
+      45.97% 27.89%, 45.50% 27.96%, 45.02% 27.96%, 44.55% 27.88%, 44.08% 27.77%,
+      43.60% 27.91%, 43.13% 28.12%, 42.65% 28.27%, 42.18% 28.44%, 41.71% 28.67%,
+      41.23% 28.91%, 40.76% 29.07%, 40.28% 29.14%, 39.81% 29.15%, 39.34% 29.30%,
+      38.86% 30.17%, 38.39% 31.13%, 37.91% 31.54%, 37.44% 32.00%, 36.97% 32.66%,
+      36.49% 33.52%, 36.40% 34.60%, 36.45% 35.31%, 36.64% 36.49%, 36.97% 38.15%,
+      37.44% 40.52%, 37.91% 41.94%, 37.91% 42.89%, 37.91% 44.08%, 37.91% 45.26%,
+      37.44% 45.97%, 37.68% 47.16%, 38.39% 48.58%, 39.10% 50.00%, 40.28% 51.66%,
+      41.47% 53.32%, 42.42% 54.74%, 42.65% 56.16%, 42.42% 57.35%, 41.23% 58.29%,
+      38.86% 59.95%, 36.97% 61.37%, 34.36% 63.03%, 31.99% 64.69%, 29.62% 66.59%,
+      27.96% 68.72%, 26.54% 71.56%, 25.12% 75.83%, 23.93% 80.33%, 22.99% 85.07%,
+      22.27% 88.39%, 22.27% 89.10%, 22.27% 91.23%, 24.41% 91.71%, 24.88% 94.79%,
+      25.12% 100.00%, 76.07% 100.00%, 76.54% 94.79%, 77.01% 91.71%, 77.01% 91.23%,
+      77.01% 89.10%, 79.62% 88.39%, 78.91% 85.07%, 77.96% 80.33%, 77.01% 75.83%,
+      76.07% 71.56%, 75.12% 68.72%, 73.93% 66.59%, 72.51% 64.69%, 69.91% 63.03%,
+      66.35% 61.37%, 63.03% 59.95%, 59.95% 58.29%, 57.58% 57.35%, 56.40% 56.16%,
+      55.69% 54.74%, 55.21% 53.32%, 54.98% 51.66%, 55.21% 50.00%, 55.92% 48.58%,
+      56.64% 47.16%, 57.11% 45.97%, 57.11% 45.26%, 57.35% 44.08%, 57.58% 42.89%,
+      57.11% 41.94%, 55.92% 40.52%, 55.69% 38.15%
+    );
+    filter:saturate(.82) contrast(.96) brightness(1.035); transform:translate(var(--px,0px),var(--py,0px)); }
+  .enlarge { position:absolute; top:18%; right:6%; display:grid; place-items:center; width:2.75rem; aspect-ratio:1;
+    border-radius:50%; border:1px solid #ffffff4d; background:#252621a6; backdrop-filter:blur(10px); color:white;
+    opacity:0; transform:scale(.85); }
+  .enlarge svg { width:17px; height:17px; }
+  .portrait-hit:is(:hover,:focus-visible) .enlarge { opacity:1; transform:none; }
+  .intro { position:relative; align-self:center; padding:2rem 0 2rem var(--gutter); width:58%; pointer-events:none; }
+  h1 { margin:0 0 .18em -.055em; font-size:clamp(3rem,8.7cqw,8.6rem); font-weight:590; letter-spacing:-.065em; line-height:1; white-space:nowrap; }
+  .role { margin:0; color:#f1d2b8; font-size:clamp(.85rem,1.2cqw,1.15rem); font-weight:580; }
+  .statement { max-width:32ch; margin:.8em 0 1.25em; color:#dedcd2; font-size:clamp(1.02rem,1.8cqw,1.6rem); line-height:1.4; text-wrap:pretty; }
+  .work-link { pointer-events:auto; color:#fff2df; text-decoration:underline; text-decoration-color:#c09c80; text-underline-offset:.17em; }
+  .work-link:hover { text-decoration-color:currentColor; }
+  .enter { position:relative; isolation:isolate; overflow:hidden; display:inline-flex; gap:1.3em; align-items:center; pointer-events:auto;
+    padding:.7em .8em .7em 1.15em; min-height:46px; border:1px solid #ffdcc5; border-radius:99px;
+    color:#30221a; background:linear-gradient(152deg,#ffd1af,#ffab86 67%,#ffc2a2); box-shadow:inset 0 1px 1px #fff9,0 3px 10px #14140f40;
+    font-size:clamp(.92rem,1.1cqw,1.07rem); font-weight:650; }
+  .enter span { display:grid; place-items:center; width:1.65em; aspect-ratio:1; border:1px solid #754b394d; border-radius:50%; }
+  .enter::before { content:""; position:absolute; z-index:-1; inset:-50% -45%; pointer-events:none; opacity:0;
+    background:linear-gradient(112deg,transparent 36%,#fff8 50%,transparent 64%); transform:translateX(-58%); }
+  .landing a:focus-visible { outline:3px solid white; outline-offset:4px; }
+  .portrait-hit:focus-visible { outline-offset:-5px; }
+  dialog { inset:0; padding:0; margin:auto; overflow:hidden; border:1px solid #777770; background:#242521; color:white;
+    border-radius:1rem; width:min(520px,calc(100vw - 32px),calc(100svh - 40px)); }
+  dialog img { display:block; width:100%; height:auto; }
+  dialog button { position:absolute; top:10px; right:10px; width:44px; height:44px; font-size:1.6rem; line-height:1;
+    border:1px solid #ffffff50; border-radius:50%; background:#181a17b8; backdrop-filter:blur(12px); }
+  dialog::backdrop { background:#10110ecc; backdrop-filter:blur(7px); }
+
+  @container (max-width:42rem) {
+    .landing { grid-template-rows:auto clamp(10.5rem,min(52cqw,27svh),18rem) auto; background:#302f2a; }
+    .poster { grid-area:1 / 1 / 3; height:auto; background:linear-gradient(120deg,#34332d,#69655b); }
+    .portrait-hit { inset:0 auto 0 58%; width:min(83cqw,85cqh); }
+    .portrait-rig { top:auto; bottom:0; width:min(125cqw,96cqh); transform:translateX(-50%); }
+    .enlarge { top:auto; bottom:.75rem; right:0; }
+    .intro { display:contents; }
+    h1 { grid-area:1 / 1; position:relative; padding:.22em 0 0; margin:0 0 0 calc(var(--gutter) - .055em);
+      font-size:clamp(3rem,13.3cqw,5.5rem); pointer-events:none; }
+    .intro-details { grid-area:3 / 1; padding:1.15rem var(--gutter) 1.3rem; }
+    .statement { max-width:38ch; margin:.45em 0 .9em; line-height:1.35; }
+  }
+  @media (hover:none) { .enlarge { opacity:1; transform:none; } }
+  @media (prefers-reduced-motion:no-preference) {
+    .person { transition:transform .32s ease-out; }
+    .enlarge,.enter span { transition:opacity .22s,transform .32s cubic-bezier(.22,.8,.22,1); }
+    .enter:is(:hover,:focus-visible)::before { animation:glass-sweep .55s ease-out; }
+    .enter:is(:hover,:focus-visible) span { transform:translateX(.13em); }
+    .enter:active { transform:scale(.985); }
+    dialog[open] { animation:photo-open .26s cubic-bezier(.18,.8,.24,1); }
+  }
+  @keyframes glass-sweep { 0% {opacity:0} 25% {opacity:1} 100% {opacity:0;transform:translateX(58%)} }
+  @keyframes photo-open { from {opacity:.2; transform:scale(.97);} to {opacity:1; transform:none;} }
+</style>
+
+<script>
+  class PortraitLanding extends HTMLElement {
+    private events?: AbortController;
+    connectedCallback() {
+      this.events = new AbortController();
+      const {signal} = this.events;
+      const photo = this.querySelector<HTMLAnchorElement>(".portrait-hit")!;
+      const dialog = this.querySelector("dialog")!;
+      const motion = matchMedia("(hover:hover) and (prefers-reduced-motion:no-preference)");
+      photo.addEventListener("pointermove", event => {
+        if (!motion.matches || event.pointerType !== "mouse") return;
+        const rect = photo.getBoundingClientRect();
+        photo.style.setProperty("--px", ((event.clientX-rect.left)/rect.width*10-5)+"px");
+        photo.style.setProperty("--py", ((event.clientY-rect.top)/rect.height*6-3)+"px");
+      }, {signal});
+      photo.addEventListener("pointerleave", () => {
+        photo.style.removeProperty("--px");
+        photo.style.removeProperty("--py");
+      }, {signal});
+      photo.addEventListener("click", event => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault(); dialog.showModal();
+      }, {signal});
+      dialog.querySelector("button")!.addEventListener("click", () => dialog.close(), {signal});
+      dialog.addEventListener("click", event => {if (event.target === dialog) dialog.close();}, {signal});
+    }
+    disconnectedCallback() { this.events?.abort(); }
+  }
+  if (!customElements.get("portrait-landing")) customElements.define("portrait-landing", PortraitLanding);
+</script>

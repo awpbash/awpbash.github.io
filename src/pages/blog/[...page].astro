@@ -1,8 +1,10 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import HorizontalCard from "../../components/HorizontalCard.astro";
+import createSlug from "../../lib/createSlug";
+import WritingShelf from "../../components/WritingShelf.astro";
 import { getCollection } from "astro:content";
-import createSlug from "../../lib/createSlug"
+import "../../styles/reading.css";
 
 export async function getStaticPaths({ paginate }) {
   const posts = await getCollection("blog");
@@ -11,10 +13,36 @@ export async function getStaticPaths({ paginate }) {
 }
 
 const { page } = Astro.props;
+const featured = page.currentPage === 1 ? page.data[0] : undefined;
+const listedPosts = featured ? page.data.slice(1) : page.data;
+const postDate = new Intl.DateTimeFormat("en-GB", { day:"numeric", month:"short", year:"numeric", timeZone:"UTC" });
 ---
 
-<BaseLayout title="Blog" sideBarActiveItemID="blog">
-  <div class="mb-5">
+<BaseLayout title="Writing | Jun Wei Ng" sideBarActiveItemID="blog">
+  <Fragment slot="page">
+  <div class="portfolio-page" data-skin="playground">
+    <main class="writing-archive">
+      <a class="archive-back" href="/">← Desk</a>
+      <header><h1>Writing</h1><p>Sharing my thoughts and opinions to prevent myself from brainrotting, no AI slop I promise.</p></header>
+      {featured && <WritingShelf posts={[featured]} />}
+      {listedPosts.length > 0 && <section class="archive-list">
+        <h2>{featured ? "Earlier posts" : "Posts"}</h2>
+        <ul>{listedPosts.map(post => <li>
+          <a href={`/blog/${createSlug(post.data.title, post.slug)}`}>
+            <time datetime={post.data.pubDate.toISOString().slice(0,10)}>{postDate.format(post.data.pubDate)}</time>
+            <span>{post.data.title}</span><span aria-hidden="true">→</span>
+          </a>
+        </li>)}</ul>
+      </section>}
+      {!page.data.length && <p>No posts yet.</p>}
+      {(page.url.prev || page.url.next) && <nav class="archive-pages" aria-label="Archive pages">
+        {page.url.prev && <a href={page.url.prev}>← Recent posts</a>}
+        {page.url.next && <a href={page.url.next}>Older posts →</a>}
+      </nav>}
+    </main>
+  </div>
+  <main data-skin="editorial">
+<div class="mb-5">
     <div class="text-3xl w-full font-bold">Blog</div>
     <p class="text-base-content/70 mt-2">
       Sharing my thoughts and opinions to prevent myself from brainrotting, no AI slop I promise.
@@ -88,4 +116,6 @@ const { page } = Astro.props;
       )
     }
   </div>
+  </main>
+  </Fragment>
 </BaseLayout>

@@ -1,9 +1,6 @@
-import { useMemo, useState } from "react";
+import { useEffect, useState } from "react";
+import { MAP_WIDTH, type projectAreas } from "../../lib/fun/map";
 
-interface AreaFeature {
-  properties: { id: string; name: string; region: string };
-  geometry: { type: "Polygon" | "MultiPolygon"; coordinates: any };
-}
 interface MapResult {
   choice: string;
   confidence: number;
@@ -21,60 +18,28 @@ const EXAMPLES = [
   "supper at 2am",
 ];
 
-const WIDTH = 1000;
-const COS_LAT = Math.cos((1.35 * Math.PI) / 180);
-
-// Sequential blue ramp. Shading uses sqrt(p / max) so second and third choices still read.
-const RAMP = ["#eef3f9", "#c9dcf3", "#8fb8ea", "#4a86d8", "#1d4ed8", "#172f7a"];
-const BASE_FILL = "#eef3f9";
+// The map, rank bars, and legend all sample the active view's colour stops.
+const RAMP = ["#eef3f9", "#c9dcf3", "#8fb8ea", "#4a86d8", "#1d4ed8", "#172f7a"].map(
+  (color, index) => `var(--map-stop-${index}, ${color})`,
+);
 function rampColor(t: number) {
   const x = Math.min(1, Math.max(0, t)) * (RAMP.length - 1);
   const i = Math.min(RAMP.length - 2, Math.floor(x));
-  const f = x - i;
-  const a = parseInt(RAMP[i].slice(1), 16);
-  const b = parseInt(RAMP[i + 1].slice(1), 16);
-  const mix = (shift: number) => Math.round(((a >> shift) & 255) * (1 - f) + ((b >> shift) & 255) * f);
-  return `rgb(${mix(16)},${mix(8)},${mix(0)})`;
+  return `color-mix(in srgb, ${RAMP[i]} ${(1 - (x - i)) * 100}%, ${RAMP[i + 1]})`;
 }
 
-const titleCase = (s: string) => s.toLowerCase().replace(/(^|[\s-])\w/g, (m) => m.toUpperCase());
 const pct = (n: number) => (n >= 0.01 ? `${Math.round(n * 100)}%` : "<1%");
 
-function useProjection(features: AreaFeature[]) {
-  return useMemo(() => {
-    const rings = (g: AreaFeature["geometry"]): number[][][] => (g.type === "Polygon" ? g.coordinates : g.coordinates.flat());
-    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
-    for (const f of features)
-      for (const ring of rings(f.geometry))
-        for (const [lon, lat] of ring) {
-          minX = Math.min(minX, lon * COS_LAT); maxX = Math.max(maxX, lon * COS_LAT);
-          minY = Math.min(minY, -lat); maxY = Math.max(maxY, -lat);
-        }
-    const k = WIDTH / (maxX - minX);
-    const height = (maxY - minY) * k;
-    const project = ([lon, lat]: number[]) => [(lon * COS_LAT - minX) * k, (-lat - minY) * k];
-
-    const areas = features.map((f) => {
-      const polys = rings(f.geometry).map((ring) => ring.map(project));
-      const d = polys.map((ring) => "M" + ring.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join("L") + "Z").join("");
-      // Label point: vertex average of the largest ring. Good enough for small, chunky shapes.
-      const largest = polys.reduce((a, b) => (b.length > a.length ? b : a));
-      const cx = largest.reduce((s, p) => s + p[0], 0) / largest.length;
-      const cy = largest.reduce((s, p) => s + p[1], 0) / largest.length;
-      return { id: f.properties.id, name: titleCase(f.properties.name), d, cx, cy };
-    });
-    return { areas, height };
-  }, [features]);
-}
-
-export default function SgMap({ features }: { features: AreaFeature[] }) {
-  const { areas, height } = useProjection(features);
+export default function SgMap({ areas, height }: ReturnType<typeof projectAreas>) {
   const [query, setQuery] = useState("");
   const [asked, setAsked] = useState("");
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState("");
   const [result, setResult] = useState<MapResult | null>(null);
+  const [pinned, setPinned] = useState("");
   const [hover, setHover] = useState<string | null>(null);
+  const [canInspect, setCanInspect] = useState(false);
+  useEffect(() => setCanInspect(true), []);
 
   async function ask(text: string) {
     const q = text.trim();
@@ -110,7 +75,7 @@ export default function SgMap({ features }: { features: AreaFeature[] }) {
         .slice(0, 6)
     : [];
   const labelled = new Set(top ? [top.id] : []);
-  const hovered = hover ? areas.find((a) => a.id === hover) : undefined;
+  const hovered = areas.find((a) => a.id === (hover || pinned));
   const hoverLabel = hovered
     ? `${hovered.name}${shaded ? ` · ${pct(shaded.probabilities[hovered.id] ?? 0)}` : ""}`
     : "";
@@ -143,7 +108,7 @@ export default function SgMap({ features }: { features: AreaFeature[] }) {
           </button>
         </div>
         <p className="sg-examples nb-mono">
-          or try:{" "}
+          <span data-skin="editorial">or try:{" "}</span>
           {EXAMPLES.map((ex) => (
             <button type="button" key={ex} onClick={() => ask(ex)} disabled={status === "thinking"}>
               {ex}
@@ -153,8 +118,15 @@ export default function SgMap({ features }: { features: AreaFeature[] }) {
       </form>
 
       <div className="sg-grid">
-        <figure className="sg-map" data-thinking={status === "thinking"}>
-          <svg viewBox={`-10 -10 ${WIDTH + 20} ${height + 20}`} role="img" aria-label="Map of Singapore planning areas">
+        <figure className="sg-map" data-thinking={status === "thinking"} data-ranked={!!shaded}>
+          <div className="map-instrument-head" data-skin="playground">
+            <label htmlFor="inspect-area">Singapore</label>
+            <select id="inspect-area" aria-label="Inspect a planning area" disabled={!canInspect} value={pinned} onChange={event => setPinned(event.target.value)}>
+              <option value="">Explore {areas.length} areas</option>
+              {areas.map(area => <option key={area.id} value={area.id}>{area.name}</option>)}
+            </select>
+          </div>
+          <svg viewBox={`-10 -10 ${MAP_WIDTH + 20} ${height + 20}`} role="img" aria-label="Map of Singapore planning areas">
             {areas.map((a) => {
               const p = shaded?.probabilities[a.id] ?? 0;
               const t = shaded ? Math.sqrt(p / maxP) : 0;
@@ -166,12 +138,12 @@ export default function SgMap({ features }: { features: AreaFeature[] }) {
                   className="sg-area"
                   data-top={a.id === top?.id}
                   style={{
-                    fill: shaded ? rampColor(t) : BASE_FILL,
+                    fill: shaded ? rampColor(t) : RAMP[0],
                     transitionDelay: shaded ? `${Math.round(dist * 1.1)}ms` : "0ms",
                   }}
-                  onMouseEnter={() => setHover(a.id)}
-                  onMouseLeave={() => setHover((h) => (h === a.id ? null : h))}
-                  onClick={() => setHover((h) => (h === a.id ? null : a.id))}
+                  onPointerEnter={(event) => { if (event.pointerType === "mouse") setHover(a.id); }}
+                  onPointerLeave={() => setHover(null)}
+                  onClick={() => setPinned(current => current === a.id ? "" : a.id)}
                 />
               );
             })}
@@ -180,6 +152,15 @@ export default function SgMap({ features }: { features: AreaFeature[] }) {
                 <path key={a.id} d={a.d} vectorEffect="non-scaling-stroke" />
               ))}
             </g>
+            {!shaded && !hovered && status !== "thinking" && (
+              <g className="map-places" data-skin="playground" aria-hidden="true">
+                {areas.filter(area => ["Yishun", "Bedok"].includes(area.name)).map(area => (
+                  <g key={area.id} transform={`translate(${area.cx} ${area.cy})`}>
+                    <circle r="7" /><text x="12" y="5">{area.name}</text>
+                  </g>
+                ))}
+              </g>
+            )}
             {hovered && <path d={hovered.d} className="sg-hover" vectorEffect="non-scaling-stroke" />}
             {top && <path d={top.d} className="sg-pulse" />}
             {areas
@@ -217,12 +198,17 @@ export default function SgMap({ features }: { features: AreaFeature[] }) {
           </figcaption>
         </figure>
 
-        <div className="sg-side">
+        <div className="sg-side" aria-live={status === "idle" ? "off" : "polite"}>
           {status === "idle" && (
-            <p className="sg-hint">
+            <p className="sg-hint" data-skin="editorial">
               Ask something above and your best match, plus the next five, will show up here.
             </p>
           )}
+          {status === "idle" && <div data-skin="playground" className="area-readout">
+            <p className="nb-label">{hovered ? hovered.region : "Planning areas"}</p>
+            <p className="area-name">{hovered ? hovered.name : `${areas.length} areas`}</p>
+            <p className="sg-hint">{hovered ? "Ask Jev to compare this area with the rest of Singapore." : "Hover or tap the map to inspect a neighbourhood."}</p>
+          </div>}
           {status === "thinking" && (
             <p className="nb-mono sg-status">
               weighing every part of the island<span className="nb-caret" />

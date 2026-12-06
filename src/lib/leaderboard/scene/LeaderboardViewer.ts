@@ -7,7 +7,7 @@ import { FrontierLine, FrontierSheet } from "./frontierMesh";
 import { Overlay } from "./overlay";
 import { PointCloud } from "./points";
 import { canvasTexture, drawFloor, drawWall } from "./regionShading";
-import { FONTS, PAPER } from "./theme";
+import { FONTS, PAPER, readPlotPalette } from "./theme";
 
 const HALF = 5;
 const PICK_RADIUS = 22;
@@ -40,12 +40,14 @@ export class LeaderboardViewer {
   private walls: Walls;
   private overlay: Overlay;
   private floorCanvas = document.createElement("canvas");
+  private wallCanvas = document.createElement("canvas");
+  private palette = PAPER;
   private floorTexture: THREE.CanvasTexture;
   private wallTexture: THREE.CanvasTexture;
   private floor: THREE.Mesh;
   private shadowCatcher: THREE.Mesh;
-  private dropLine: THREE.Line;
-  private dropRing: THREE.Mesh;
+  private dropLine: THREE.Line<THREE.BufferGeometry, THREE.LineBasicMaterial>;
+  private dropRing: THREE.Mesh<THREE.RingGeometry, THREE.MeshBasicMaterial>;
   private byId = new Map<string, ModelRecord>();
   private positions = new Map<string, THREE.Vector3 | null>();
   private scales: { x: AxisScale; y: AxisScale; z: AxisScale | null } | null = null;
@@ -109,9 +111,7 @@ export class LeaderboardViewer {
     this.shadowCatcher.receiveShadow = true;
     this.shadowCatcher.renderOrder = -1;
 
-    const wallCanvas = document.createElement("canvas");
-    drawWall(wallCanvas);
-    this.wallTexture = canvasTexture(wallCanvas, this.renderer);
+    this.wallTexture = canvasTexture(this.wallCanvas, this.renderer);
     this.walls = new Walls(HALF, this.wallTexture);
 
     this.points = new PointCloud(models);
@@ -174,6 +174,8 @@ export class LeaderboardViewer {
     this.intersection = new IntersectionObserver(([entry]) => (this.onScreen = entry.isIntersecting));
     this.intersection.observe(host);
     this.resize(true);
+    this.applyPalette();
+    document.addEventListener("portfolio:viewchange", this.applyPalette);
 
     document.fonts?.load(`600 84px ${FONTS.serif}`).then(() => this.redrawFloor());
     this.raf = requestAnimationFrame(this.frame);
@@ -275,9 +277,22 @@ export class LeaderboardViewer {
     });
   }
 
+  private applyPalette = () => {
+    this.palette = readPlotPalette(this.host);
+    this.walls.setPalette(this.palette);
+    this.sheet.setPalette(this.palette);
+    this.frontierLine.setPalette(this.palette);
+    this.points.setPalette(this.palette);
+    this.dropLine.material.color.set(this.palette.ink);
+    this.dropRing.material.color.set(this.palette.ink);
+    drawWall(this.wallCanvas, this.palette);
+    this.wallTexture.needsUpdate = true;
+    this.redrawFloor();
+  };
+
   private redrawFloor() {
     if (!this.scales?.z) return;
-    drawFloor(this.floorCanvas, this.scales.x, this.scales.z);
+    drawFloor(this.floorCanvas, this.scales.x, this.scales.z, this.palette);
     this.floorTexture.needsUpdate = true;
   }
 
@@ -393,6 +408,7 @@ export class LeaderboardViewer {
   };
 
   dispose() {
+    document.removeEventListener("portfolio:viewchange", this.applyPalette);
     cancelAnimationFrame(this.raf);
     this.resizeObserver.disconnect();
     this.intersection.disconnect();

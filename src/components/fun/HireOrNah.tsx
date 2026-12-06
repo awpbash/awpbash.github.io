@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { SampleJob } from "../../data/fun/jobs";
+import ReceiptPrinter from "./ReceiptPrinter";
+import GlassSwitch from "./GlassSwitch";
 import { LIMITS, VERDICTS, type HireResult } from "../../lib/fun/hire";
 
 type Mode = "recruiter" | "candidate";
@@ -41,6 +43,7 @@ export default function HireOrNah({ jobs }: { jobs: SampleJob[] }) {
   const [tick, setTick] = useState(0);
   const [pdfNote, setPdfNote] = useState("");
   const resultRef = useRef<HTMLDivElement>(null);
+  const printerRef = useRef<HTMLDivElement>(null);
 
   const tooShort =
     mode === "recruiter"
@@ -77,7 +80,13 @@ export default function HireOrNah({ jobs }: { jobs: SampleJob[] }) {
       if (!res.ok) throw new Error(data.error ?? "Something went wrong.");
       setResult(data);
       setStatus("done");
-      requestAnimationFrame(() => resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
+      requestAnimationFrame(() => {
+        const target = printerRef.current?.getClientRects().length ? printerRef.current : resultRef.current;
+        target?.scrollIntoView({
+          behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+          block: "nearest",
+        });
+      });
     } catch (e) {
       setError(e instanceof Error ? e.message : "Something went wrong.");
       setStatus("error");
@@ -113,140 +122,151 @@ export default function HireOrNah({ jobs }: { jobs: SampleJob[] }) {
 
   return (
     <div className="nb-hire">
-      <div className="nb-tabs" role="group" aria-label="Choose how to use the demo">
-        <button type="button" aria-pressed={mode === "recruiter"} onClick={() => switchMode("recruiter")}>
-          <span className="nb-mono">A.</span> Judge my resume
-        </button>
-        <button type="button" aria-pressed={mode === "candidate"} onClick={() => switchMode("candidate")}>
-          <span className="nb-mono">B.</span> Judge your resume
-        </button>
-      </div>
+      <div className="hire-console">
+        <GlassSwitch className="nb-tabs" role="group" label="Choose how to use the demo" value={mode}>
+          <button type="button" disabled={status === "thinking"} aria-pressed={mode === "recruiter"} onClick={() => switchMode("recruiter")}>
+            <span className="nb-mono">A.</span> Judge my resume
+          </button>
+          <button type="button" disabled={status === "thinking"} aria-pressed={mode === "candidate"} onClick={() => switchMode("candidate")}>
+            <span className="nb-mono">B.</span> Judge your resume
+          </button>
+        </GlassSwitch>
 
-      {mode === "recruiter" ? (
-        <section className="nb-entry">
-          <label className="nb-label" htmlFor="job-description">Input 1 of 1 · job description</label>
-          <p className="nb-note">
-            Paste any role. Jev compares it with <a href="/cv">my resume</a> and gives you its honest call, even when the answer is no.
-          </p>
-          <textarea
-            id="job-description"
-            className="nb-textarea"
-            value={job}
-            onChange={(e) => setJob(e.target.value)}
-            placeholder="Paste the job description here"
-            rows={10}
-            maxLength={LIMITS.max}
-          />
-          <p className="nb-count nb-mono">
-            {job.length.toLocaleString()} / {LIMITS.max.toLocaleString()} characters
-          </p>
-        </section>
-      ) : (
-        <>
+        {mode === "recruiter" ? (
           <section className="nb-entry">
-            <p className="nb-label">Input 1 of 2 · pick or paste a posting</p>
-            <div className="nb-jobs">
-              {tracks.map((track) => (
-                <div key={track} className="nb-job-group">
-                  <p className="nb-mono nb-job-track">{track}</p>
-                  {jobs
-                    .filter((j) => j.track === track)
-                    .map((j) => (
-                      <label key={j.id} className="nb-job" data-active={j.id === jobId}>
-                        <input type="radio" name="job" value={j.id} checked={j.id === jobId} onChange={() => setJobId(j.id)} />
-                        <span className="nb-job-co">{j.company}</span>
-                        <span className="nb-job-role">{j.role}</span>
-                      </label>
-                    ))}
-                </div>
-              ))}
-              <div className="nb-job-group">
-                <p className="nb-mono nb-job-track">Your own</p>
-                <label className="nb-job" data-active={usingCustomJob}>
-                  <input
-                    type="radio"
-                    name="job"
-                    value={CUSTOM_JOB_ID}
-                    checked={usingCustomJob}
-                    onChange={() => setJobId(CUSTOM_JOB_ID)}
-                  />
-                  <span className="nb-job-co">Bring your own</span>
-                  <span className="nb-job-role">Paste any job description</span>
-                </label>
-              </div>
-            </div>
-            {usingCustomJob ? (
-              <div className="nb-own-job">
-                <label className="nb-label" htmlFor="custom-job">Your job description</label>
-                <textarea
-                  id="custom-job"
-                  className="nb-textarea"
-                  value={job}
-                  onChange={(e) => setJob(e.target.value)}
-                  placeholder="Paste the job description here"
-                  rows={10}
-                  maxLength={LIMITS.max}
-                />
-                <p className="nb-count nb-mono">
-                  {job.length.toLocaleString()} / {LIMITS.max.toLocaleString()} characters
-                </p>
-              </div>
-            ) : selectedJob ? (
-              <details className="nb-jd">
-                <summary className="nb-mono">read the {selectedJob.company} posting</summary>
-                <p>{selectedJob.text}</p>
-                <p className="nb-mono nb-source">
-                  Condensed from a public posting, Sep 2026. <a href={selectedJob.source} target="_blank" rel="noopener">source</a>
-                </p>
-              </details>
-            ) : null}
-          </section>
-          <section className="nb-entry">
-            <label className="nb-label" htmlFor="resume-text">Input 2 of 2 · your resume</label>
+            <label className="nb-label" htmlFor="job-description">Input 1 of 1 · job description</label>
+            <p className="nb-note">
+              Paste any role. Jev compares it with <a href="/cv">my resume</a> and gives you its honest call, even when the answer is no.
+            </p>
             <textarea
-              id="resume-text"
+              id="job-description"
               className="nb-textarea"
-              value={resume}
-              onChange={(e) => setResume(e.target.value)}
-              placeholder="Paste your resume as text, or load a PDF below"
+              value={job}
+              onChange={(e) => setJob(e.target.value)}
+              placeholder="Paste the job description here"
               rows={10}
               maxLength={LIMITS.max}
             />
-            <div className="nb-pdf">
-              <label className="nb-btn nb-btn-quiet">
-                Load a PDF
-                <input type="file" accept="application/pdf" onChange={(e) => onPdf(e.target.files?.[0])} hidden />
-              </label>
-              <span className="nb-mono nb-count">{pdfNote || `${resume.length.toLocaleString()} / ${LIMITS.max.toLocaleString()} characters`}</span>
-            </div>
+            <p className="nb-count nb-mono">
+              {job.length.toLocaleString()} / {LIMITS.max.toLocaleString()} characters
+            </p>
           </section>
-        </>
-      )}
+        ) : (
+          <>
+            <section className="nb-entry">
+              <p className="nb-label">Input 1 of 2 · pick or paste a posting</p>
+              <div className="nb-jobs">
+                {tracks.map((track) => (
+                  <div key={track} className="nb-job-group">
+                    <p className="nb-mono nb-job-track">{track}</p>
+                    {jobs
+                      .filter((j) => j.track === track)
+                      .map((j) => (
+                        <label key={j.id} className="nb-job" data-active={j.id === jobId}>
+                          <input type="radio" name="job" value={j.id} checked={j.id === jobId} onChange={() => setJobId(j.id)} />
+                          <span className="nb-job-co">{j.company}</span>
+                          <span className="nb-job-role">{j.role}</span>
+                        </label>
+                      ))}
+                  </div>
+                ))}
+                <div className="nb-job-group">
+                  <p className="nb-mono nb-job-track">Your own</p>
+                  <label className="nb-job" data-active={usingCustomJob}>
+                    <input
+                      type="radio"
+                      name="job"
+                      value={CUSTOM_JOB_ID}
+                      checked={usingCustomJob}
+                      onChange={() => setJobId(CUSTOM_JOB_ID)}
+                    />
+                    <span className="nb-job-co">Bring your own</span>
+                    <span className="nb-job-role">Paste any job description</span>
+                  </label>
+                </div>
+              </div>
+              {usingCustomJob ? (
+                <div className="nb-own-job">
+                  <label className="nb-label" htmlFor="custom-job">Your job description</label>
+                  <textarea
+                    id="custom-job"
+                    className="nb-textarea"
+                    value={job}
+                    onChange={(e) => setJob(e.target.value)}
+                    placeholder="Paste the job description here"
+                    rows={10}
+                    maxLength={LIMITS.max}
+                  />
+                  <p className="nb-count nb-mono">
+                    {job.length.toLocaleString()} / {LIMITS.max.toLocaleString()} characters
+                  </p>
+                </div>
+              ) : selectedJob ? (
+                <details className="nb-jd">
+                  <summary className="nb-mono">read the {selectedJob.company} posting</summary>
+                  <p>{selectedJob.text}</p>
+                  <p className="nb-mono nb-source">
+                    Condensed from a public posting, Sep 2026. <a href={selectedJob.source} target="_blank" rel="noopener">source</a>
+                  </p>
+                </details>
+              ) : null}
+            </section>
+            <section className="nb-entry">
+              <label className="nb-label" htmlFor="resume-text">Input 2 of 2 · your resume</label>
+              <textarea
+                id="resume-text"
+                className="nb-textarea"
+                value={resume}
+                onChange={(e) => setResume(e.target.value)}
+                placeholder="Paste your resume as text, or load a PDF below"
+                rows={10}
+                maxLength={LIMITS.max}
+              />
+              <div className="nb-pdf">
+                <label className="nb-btn nb-btn-quiet hire-upload">
+                  Load a PDF
+                  <input type="file" accept="application/pdf" onChange={(e) => onPdf(e.target.files?.[0])} className="sr-only" />
+                </label>
+                <span className="nb-mono nb-count">{pdfNote || `${resume.length.toLocaleString()} / ${LIMITS.max.toLocaleString()} characters`}</span>
+              </div>
+            </section>
+          </>
+        )}
 
-      <div className="nb-run">
-        <button className="nb-btn" onClick={judge} disabled={tooShort || status === "thinking"}>
-          {status === "thinking" ? "Jev is deliberating" : "Ask Jev"}
-        </button>
-        <p className="nb-mono nb-privacy">
-          I do not save your text. It goes to TypeSafe's Jev API, so please do not paste anything sensitive.
-        </p>
+        <div className="nb-run">
+          <button className="nb-btn" onClick={judge} disabled={tooShort || status === "thinking"}>
+            {status === "thinking" ? "Jev is deliberating" : "Ask Jev"}
+          </button>
+          <p className="nb-mono nb-privacy">
+            I do not save your text. It goes to TypeSafe's Jev API, so please do not paste anything sensitive.
+          </p>
+        </div>
+
+        {status === "thinking" && (
+          <ol className="nb-log nb-mono" aria-live="polite">
+            {THINKING_LINES.slice(0, Math.min(THINKING_LINES.length, 1 + Math.floor(tick / 1))).map((line, i, shown) => (
+              <li key={line} data-live={i === shown.length - 1}>
+                {line}
+                {i === shown.length - 1 ? <span className="nb-caret" /> : " ... ok"}
+              </li>
+            ))}
+          </ol>
+        )}
+
+        {status === "error" && <p className="nb-error nb-mono">{error}</p>}
+      </div>
+      <div className="hire-output" data-skin="playground" ref={printerRef}>
+        <div className="output-caption"><span>Verdict printer</span></div>
+        <ReceiptPrinter
+          status={status === "idle" && !tooShort ? "ready" : status}
+          candidate={mode === "recruiter" ? "Jun Wei Ng" : "Your résumé"}
+          verdict={result?.rejected ? "Input declined" : VERDICTS.find(item => item.id === result?.verdict?.choice)?.label}
+        />
+        {result && <a href="#verdict-details" className="receipt-details">Read the result ↓</a>}
       </div>
 
-      {status === "thinking" && (
-        <ol className="nb-log nb-mono" aria-live="polite">
-          {THINKING_LINES.slice(0, Math.min(THINKING_LINES.length, 1 + Math.floor(tick / 1))).map((line, i, shown) => (
-            <li key={line} data-live={i === shown.length - 1}>
-              {line}
-              {i === shown.length - 1 ? <span className="nb-caret" /> : " ... ok"}
-            </li>
-          ))}
-        </ol>
-      )}
-
-      {status === "error" && <p className="nb-error nb-mono">{error}</p>}
-
       {status === "done" && result && (
-        <div ref={resultRef}>{result.rejected ? <Rejected which={result.rejected} /> : <Verdict result={result} />}</div>
+        <div id="verdict-details" ref={resultRef} aria-live="polite">{result.rejected ? <Rejected which={result.rejected} /> : <Verdict result={result} />}</div>
       )}
     </div>
   );

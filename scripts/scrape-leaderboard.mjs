@@ -109,6 +109,7 @@ function normalizeLanguage(modelObjects, leaderboardObjects) {
     (value) => value.id,
   );
 
+  const richById = new Map(rich.map((value) => [value.id, value]));
   const richBySlug = new Map(rich.map((value) => [value.slug, value]));
   const richByName = new Map();
   for (const value of rich) {
@@ -119,17 +120,20 @@ function normalizeLanguage(modelObjects, leaderboardObjects) {
   const raw = unique(
     leaderboardObjects,
     (value) =>
-      typeof value.slug === "string" &&
+      (typeof value.slug === "string" || typeof value.id === "string") &&
       typeof value.intelligenceIndex === "number" &&
       (typeof value.outputSpeed === "number" || typeof value.medianOutputTokensPerSecond === "number") &&
       typeof value.modelCreatorName === "string",
-    (value) => value.slug,
+    (value) => value.slug || value.id,
   );
 
   return raw
     .filter((value) => !value.deprecated)
     .map((value) => {
-      const detail = richBySlug.get(value.slug) ?? richByName.get((value.shortName || value.name).trim().toLowerCase());
+      // The current leaderboard exposes UUIDs. Older rows may only have a slug.
+      const legacyName = (value.shortName || value.name || "").trim().toLowerCase();
+      const detail = richById.get(value.id)
+        ?? (value.slug ? richBySlug.get(value.slug) ?? richByName.get(legacyName) : undefined);
       const inputPrice = positive(detail?.price1mInputTokens ?? value.price1mInputTokens);
       const outputPrice = positive(detail?.price1mOutputTokens ?? value.price1mOutputTokens);
       const values = {
@@ -157,7 +161,7 @@ function normalizeLanguage(modelObjects, leaderboardObjects) {
         context: round(positive(detail?.contextWindowTokens ?? value.contextWindowTokens)),
       };
       return {
-        id: value.slug,
+        id: value.slug || value.id,
         name: value.shortName || detail?.shortName || value.name,
         fullName: value.name || detail?.name,
         creator: creator(value.modelCreatorName, detail?.creator?.slug),

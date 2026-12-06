@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import type { AxisScale } from "../metrics";
-import { PAPER } from "./theme";
+import { PAPER, type PlotPalette } from "./theme";
 
 // Two candidate walls per horizontal axis. Only the pair behind the data (away
 // from the camera) is shown, like the back panels of a printed 3D figure.
@@ -10,6 +10,10 @@ export class Walls {
   private zWalls: THREE.Group[] = [];
   private gridMaterial = new THREE.LineBasicMaterial({ color: PAPER.hairline });
   private frameMaterial = new THREE.LineBasicMaterial({ color: PAPER.axis });
+  setPalette(palette: PlotPalette) {
+    this.gridMaterial.color.set(palette.hairline);
+    this.frameMaterial.color.set(palette.axis);
+  }
   private wallMaterial: THREE.MeshBasicMaterial;
 
   constructor(private half: number, wallTexture: THREE.Texture) {

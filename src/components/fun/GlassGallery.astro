@@ -1,0 +1,103 @@
+<glass-gallery><slot /></glass-gallery>
+
+<script>
+  class GlassGallery extends HTMLElement {
+    private events?: AbortController;
+    private frame = 0;
+    private surface?: HTMLElement;
+    private lens?: HTMLElement;
+    private copy?: HTMLElement;
+    private x = 0;
+    private y = 0;
+    private lensX = 0;
+    private lensY = 0;
+    private lastFrame = 0;
+    private reduced = matchMedia("(prefers-reduced-motion: reduce)");
+
+    connectedCallback() {
+      this.events = new AbortController();
+      const { signal } = this.events;
+      const track = (event: PointerEvent) => {
+        if (event.pointerType === "touch" && event.type === "pointermove") return;
+        const art = event.target instanceof Element ? event.target.closest<HTMLElement>(".exhibit-art") : null;
+        if (!art || this.reduced.matches) { this.clear(); return; }
+        const rect = art.getBoundingClientRect();
+        this.show(art, event.clientX - rect.left, event.clientY - rect.top);
+      };
+      this.addEventListener("pointermove", track, { signal, passive:true });
+      this.addEventListener("pointerdown", track, { signal, passive:true });
+      this.addEventListener("pointerleave", this.clear, { signal });
+      this.addEventListener("pointercancel", this.clear, { signal });
+      this.addEventListener("pointerup", event => { if (event.pointerType === "touch") this.clear(); }, { signal });
+      this.addEventListener("focusin", event => {
+        const link = event.target;
+        if (this.reduced.matches || !(link instanceof HTMLElement) || !link.matches(".exhibit:focus-visible")) return;
+        const art = link.querySelector<HTMLElement>(".exhibit-art");
+        if (art) this.show(art, art.clientWidth * .6, art.clientHeight * .45);
+      }, { signal });
+      this.addEventListener("focusout", this.clear, { signal });
+      this.reduced.addEventListener("change", this.clear, { signal });
+      document.addEventListener("portfolio:viewchange", this.clear, { signal });
+      window.addEventListener("resize", this.clear, { signal });
+    }
+
+    private show(art: HTMLElement, x: number, y: number) {
+      if (art !== this.surface) {
+        this.clear();
+        const subject = art.firstElementChild;
+        if (!subject) return;
+        this.surface = art;
+        this.lensX = x;
+        this.lensY = y;
+        this.lens = document.createElement("span");
+        this.lens.className = "glass-lens";
+        this.lens.setAttribute("aria-hidden", "true");
+        this.copy = document.createElement("span");
+        this.copy.className = "glass-copy";
+        this.copy.style.width = art.clientWidth + "px";
+        this.copy.style.height = art.clientHeight + "px";
+        this.copy.append(subject.cloneNode(true));
+        this.lens.append(this.copy);
+        art.append(this.lens);
+      }
+      this.x = x;
+      this.y = y;
+      if (!this.frame) {
+        this.lastFrame = performance.now();
+        this.frame = requestAnimationFrame(this.follow);
+      }
+    }
+
+    private follow = (now: number) => {
+      this.frame = 0;
+      if (!this.lens || !this.copy) return;
+      const dx = this.x - this.lensX;
+      const dy = this.y - this.lensY;
+      const moving = Math.hypot(dx, dy) > .3;
+      const step = moving ? 1 - Math.exp(-(now - this.lastFrame) / 36) : 1;
+      this.lastFrame = now;
+      this.lensX += dx * step;
+      this.lensY += dy * step;
+      const stretch = moving ? Math.max(-.12, Math.min(.12, (Math.abs(dx) - Math.abs(dy)) / 180)) : 0;
+      this.lens.style.setProperty("--lens-w", String(1 + stretch));
+      this.lens.style.setProperty("--lens-h", String(1 / (1 + stretch)));
+      this.lens.style.left = this.lensX + "px";
+      this.lens.style.top = this.lensY + "px";
+      this.copy.style.transformOrigin = `${this.lensX}px ${this.lensY}px`;
+      this.copy.style.transform = `translate(${-this.lensX}px,${-this.lensY}px) scale(1.32)`;
+      if (moving) this.frame = requestAnimationFrame(this.follow);
+    };
+
+    private clear = () => {
+      cancelAnimationFrame(this.frame);
+      this.frame = 0;
+      this.lens?.remove();
+      this.surface = this.copy = this.lens = undefined;
+    };
+    disconnectedCallback() {
+      this.events?.abort();
+      this.clear();
+    }
+  }
+  if (!customElements.get("glass-gallery")) customElements.define("glass-gallery", GlassGallery);
+</script>
