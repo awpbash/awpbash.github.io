@@ -1,15 +1,59 @@
-<figure class="journey-clocks not-prose" aria-label="Journey time includes both time before boarding and time riding">
-  <div class="journey-stages">
-    <div><strong>Enter the approach</strong><span>Find a lane. Queue. Board.</span></div>
-    <div><strong>Step onto the escalator</strong><span>Stand or walk upstairs.</span></div>
-    <div><strong>Reach the top</strong><span>The journey ends here.</span></div>
+<figure class="journey-clocks not-prose" aria-labelledby="journey-clock-title" aria-describedby="journey-clock-description">
+  <figcaption>
+    <strong id="journey-clock-title">Total journey time</strong>
+    <span>Illustration · no time scale</span>
+  </figcaption>
+  <p id="journey-clock-description" class="sr-only">The clock starts on arrival, runs through the wait to board, and stops at the top after the ride.</p>
+  <div class="journey-diagram" aria-hidden="true">
+    <div class="journey-phases"><span>Before boarding</span><span>Ride time</span></div>
+    <div class="journey-stops"><span>Arrive</span><span>Step on</span><span>Reach the top</span></div>
   </div>
-  <div class="journey-bars" aria-hidden="true"><span>Before boarding</span><span>Ride time</span></div>
-  <figcaption>Entrance-to-top time includes both. Bar lengths are schematic, not measured durations.</figcaption>
 </figure>
+
 <style>
-  .journey-clocks{margin:2rem 0;padding:22px 0;border-block:1px solid #cdd8ce;color:#243e30;font-size:14px;line-height:1.6}
-  .journey-stages{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px}.journey-stages>div:nth-child(2){text-align:center}.journey-stages>div:last-child{text-align:right}.journey-stages strong{display:block;font-weight:600}.journey-stages span{display:block;font-size:12px;color:#53675a;margin-top:4px}
-  .journey-bars{display:grid;grid-template-columns:1fr 1fr;gap:3px;margin:20px 0 12px;max-width:calc(100% - 20px)}.journey-bars span{background:#dce8da;padding:8px 12px;font-size:13px}.journey-bars span+span{background:#e9dfd2}.journey-clocks figcaption{font-size:12px;color:#53675a}
-  @media(max-width:600px){.journey-stages{grid-template-columns:1fr;gap:12px}.journey-stages>div{display:flex;flex-wrap:wrap;gap:0 10px;text-align:left!important}.journey-stages span{margin:0}.journey-bars{max-width:100%}}
+  .journey-clocks {
+    margin:2rem 0;
+    padding:clamp(1rem,3vw,1.6rem);
+    border:1px solid #cdd8ce;
+    border-radius:14px;
+    background:#f4f6f1;
+    color:#243e30;
+    font-size:.87rem;
+    line-height:1.4;
+  }
+
+  figcaption {
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    gap:.2rem 1rem;
+    flex-wrap:wrap;
+  }
+  figcaption strong { font-size:1rem; font-weight:650; }
+  figcaption span { color:#53675a; font-size:.76rem; }
+
+  .journey-diagram { margin-top:1rem; }
+  .journey-phases { display:grid; grid-template-columns:1fr 1fr; border-radius:8px 8px 0 0; overflow:hidden; }
+  .journey-phases span { padding:.52rem .25rem; text-align:center; background:#e1ecdf; border-bottom:3px solid #66876d; }
+  .journey-phases span + span { background:#eee3d8; border-color:#a17355; color:#503826; }
+
+  .journey-stops { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); font-weight:620; }
+  .journey-stops span { position:relative; padding-top:.72rem; }
+  .journey-stops span:nth-child(2) { text-align:center; }
+  .journey-stops span:last-child { text-align:right; }
+  .journey-stops span::before {
+    content:"";
+    position:absolute;
+    top:-1.5px;
+    left:0;
+    width:9px;
+    aspect-ratio:1;
+    transform:translateY(-50%);
+    border:2px solid #f4f6f1;
+    border-radius:50%;
+    background:#345b43;
+    box-shadow:0 0 0 1px #345b43;
+  }
+  .journey-stops span:nth-child(2)::before { left:50%; transform:translate(-50%,-50%); }
+  .journey-stops span:last-child::before { left:auto; right:0; background:#78553d; box-shadow:0 0 0 1px #78553d; }
 </style>
