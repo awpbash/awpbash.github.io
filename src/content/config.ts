@@ -15,6 +15,7 @@ const blogSchema = z.object({
     pubDate: z.coerce.date(),
     updatedDate: z.string().optional(),
     heroImage: z.string().optional(),
+    jumpTo: z.object({ label: z.string(), id: z.string() }).optional(),
     badge: z.string().optional(),
     kind: blogKindEnum.optional(),
     relatedProject: z.string().optional(),

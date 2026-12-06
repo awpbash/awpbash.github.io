@@ -75,6 +75,9 @@ reading-tools progress::-moz-progress-bar {background:var(--accent);}
 .reader-intro .reader-meta:not(:first-child) {margin-top:.65rem;}
 .reader-cover {margin:0;padding:10px;border-radius:9px;background:#d9e4c6;transform:rotate(1.1deg);box-shadow:0 3px #95a184,0 12px 30px #0004;}
 .reader-cover img {width:100%;aspect-ratio:1.65;object-fit:contain;background:#eef0e9;border-radius:2px;}
+.reader-hero:has(.reader-jump) .reader-cover {padding:0;border-radius:14px;transform:none;box-shadow:none;overflow:hidden;}
+.reader-hero:has(.reader-jump) .reader-cover img {aspect-ratio:auto;border-radius:0;}
+.reader-actions a.reader-jump {border-radius:99px;}
 html[data-view="editorial"] .reader-cover {padding:0;transform:none;box-shadow:none;background:none;}
 .reader-actions {display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;}
 .reader-actions:empty {display:none;}

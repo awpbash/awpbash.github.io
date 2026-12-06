@@ -11,6 +11,7 @@ interface Props {
   pubDate: Date;
   updatedDate?: string;
   heroImage?: string;
+  jumpTo?: { label: string; id: string };
   badge?: string;
   relatedProjectUrl?: string | null;
   relatedProjectTitle?: string | null;
@@ -24,7 +25,7 @@ const {
   description,
   pubDate,
   updatedDate,
-  heroImage,
+  heroImage, jumpTo,
   badge,
   relatedProjectUrl,
   relatedProjectTitle,
@@ -62,6 +63,7 @@ const displayDate = dayjs(pubDate).format("ll");
 <PortfolioReader kind="writing" {title} {description} {pubDate} {updatedDate} {heroImage} {badge} {headings} {next} {noindex}>
   <script slot="metadata" type="application/ld+json" set:html={JSON.stringify(blogPostingLd)} />
   {relatedProjectUrl && <a slot="actions" href={relatedProjectUrl}>See the project · {relatedProjectTitle} ↗</a>}
+  {jumpTo && <a slot="actions" class="reader-jump" href={`#${jumpTo.id}`}>{jumpTo.label} <span aria-hidden="true">↓</span></a>}
   <header slot="classic-intro" class="prose prose-lg max-w-none">
       {heroImage && (
         <Image width={750} height={422} format="webp" src={heroImage} alt={title} class="w-full mb-6" />
@@ -82,6 +84,7 @@ const displayDate = dayjs(pubDate).format("ll");
           </a>
         </div>
       )}
+      {jumpTo && <div class="mt-3 not-prose"><a class="btn btn-sm btn-primary" href={`#${jumpTo.id}`}>{jumpTo.label} ↓</a></div>}
       <div class="divider my-2"></div>
   </header>
   <slot />

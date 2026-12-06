@@ -1,10 +1,13 @@
 ---
 title: "Should We Stand on Both Sides of the Escalator?"
 description: "SMRT tried standing on both sides. Use a crowd simulation to see what happens to queues, journey times and empty steps."
-pubDate: "Nov 20, 2026"
+pubDate: "2026-11-20"
 updatedDate: "Dec 6, 2026"
 heroImage: "/blog/escalator/entrance.webp"
 kind: "reflection"
+jumpTo:
+  label: "Play with the escalator"
+  id: "escalator-simulator"
 ---
 
 import EscalatorSimulator from '../../components/escalator/EscalatorSimulator';
@@ -12,11 +15,9 @@ import RouteChoice from '../../components/escalator/RouteChoice';
 import StepLoading from '../../components/escalator/StepLoading';
 import JourneyClocks from '../../components/escalator/JourneyClocks.astro';
 
-When SMRT asked commuters at City Hall and Raffles Place to stand on either side, it sounded like a small change. Then I read CNA's account of people crossing into the left-hand queue and briefly blocking the right. The two lanes were getting in each other's way before anyone stepped on.[^cna]
+After years of keeping left, standing on the right of an escalator still feels like I've missed a memo. Then I read about SMRT asking people at City Hall and Raffles Place to stand on either side. CNA spotted people crossing into the left-hand queue and briefly blocking the way for walkers. The two lanes were already getting in each other's way before anyone stepped on.[^cna]
 
-The month-long trial began on 29 October, and SMRT announced its end on 1 December. Safety was the main reason for the trial.[^trial] It left me with a narrower question. **What happens to the queue when both sides are for standing?**
-
-[Play with the escalator](#escalator-simulator)
+SMRT announced the end of the month-long trial on 1 December and said safety was the main reason for it.[^trial] I got curious about the bit at the bottom. **What happens to the queue when both sides are for standing?**
 
 <noscript>Enable JavaScript to run the simulation and change the diagrams.</noscript>
 
@@ -28,7 +29,7 @@ An empty place matters only if someone can reach it before the step moves on. In
 
 <EscalatorSimulator client:visible />
 
-Set the crowd to **Busy** and the number who want to walk to **Few**. Switch the boarding rule and let the readings settle. Watch for gaps at the bottom. Then try **Most** and compare again. The simulator uses an imaginary entrance and simplified boarding rules.
+Open **Crowd and walking settings**. Try **Busy** with **Few** people who want to walk, then switch the rule. Watch for gaps at the bottom as the readings settle. Try **Most** next and see what changes. The simulator uses an imaginary entrance and simplified boarding rules.
 
 The graph counts people reaching the top. The journey timer starts at the entrance, so it includes the queue. On a quiet escalator, either rule may carry people as fast as they arrive. After a train unloads, a queue can change the picture.[^fu]
 
@@ -38,7 +39,7 @@ The average updates as people finish their trips. Look at the queue as well as t
 
 ## One commuter and the whole crowd
 
-This took me back to traffic engineering. At **user equilibrium**, nobody can save time by switching routes on their own. A **system optimum** minimises everyone's combined travel time. Try both on the same roads below and see who gets the faster trip.[^wardrop]
+Somewhere in my brain, a traffic engineering lecture started loading. At **user equilibrium**, nobody can save time by switching routes on their own. A **system optimum** minimises everyone's combined travel time. Try both on the same roads below and see who gets the faster trip.[^wardrop]
 
 <RouteChoice client:visible />
 

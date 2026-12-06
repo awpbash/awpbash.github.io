@@ -34,6 +34,6 @@ export default function FlowTrace({ counts }: { counts: SceneCounts }) {
       {points.length > 0 && <circle cx={points.at(-1)!.x} cy={points.at(-1)!.y} r="3" fill="var(--es-green)" />}
       <text x="48" y="153">0s</text><text x="548" y="153" textAnchor="end">60s simulated</text>
     </svg>
-    <p>Actual top exits over the most recent simulated minute, including people already aboard. Each window starts at zero, with the same axes for either rule. Changing a setting restarts the graph.</p>
+    <p>Same axes for both rules. Counts include people already aboard when you switch.</p>
   </figure>;
 }
