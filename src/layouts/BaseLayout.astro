@@ -42,7 +42,7 @@ const custom = Astro.slots.has("page");
       });
     </script>}
     <div class:list={[custom ? "custom-frame" : "standard-page"]}>
-      <PortfolioHeader {includeSidebar} />
+      <div class="site-masthead"><PortfolioHeader {includeSidebar} /></div>
       <div class="bg-base-100 drawer lg:drawer-open">
         <input id="my-drawer" type="checkbox" class="drawer-toggle" />
         <div class="drawer-content bg-base-100">
