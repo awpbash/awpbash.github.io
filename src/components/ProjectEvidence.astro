@@ -1,0 +1,35 @@
+---
+import WorkspaceStudy from "./WorkspaceStudy";
+import CitationStudy from "./CitationStudy";
+interface Props { slug: string; title: string; image?: string; }
+const {slug,title,image} = Astro.props;
+const clip = ["product-interaction","clearplate"].includes(slug);
+---
+<div class="project-evidence" data-evidence={slug}>
+  {slug === "govsuite" ? <WorkspaceStudy client:visible /> : slug === "diva" ? <CitationStudy client:visible remember /> : slug === "geo-safe-filter" ? (
+    <photo-comparison style="--reveal:48%">
+      <img src="/projects/geo-safe-filter/blurred.jpg" alt="Street scene with location clues obscured" loading="lazy" />
+      <img class="original" src="/projects/geo-safe-filter/unblurred.jpg" alt="" loading="lazy" />
+      <span class="photo-label">Original</span><span class="photo-label redacted">Redacted</span>
+      <span class="photo-divider" aria-hidden="true"><b>↔</b></span>
+      <input type="range" value="48" min="0" max="100" aria-label="Reveal original street scene" aria-valuetext="48% original" />
+    </photo-comparison>
+  ) : clip ? (
+    <video controls playsinline preload="none" poster={`/projects/${slug}/preview.webp`} aria-label={`${title} recorded demo`}>
+      <source src={`/projects/${slug}/preview.webm`} type="video/webm" />
+      <source src={`/projects/${slug}/preview.mp4`} type="video/mp4" />
+    </video>
+  ) : image ? <img class="project-still" src={slug === "retailmind" ? "/projects/cs5224/results.png" : image} alt={title + " project preview"} loading="lazy" /> : null}
+</div>
+<script>
+  class PhotoComparison extends HTMLElement {
+    private change = () => {
+      const input = this.querySelector("input")!;
+      this.style.setProperty("--reveal", input.value + "%");
+      input.setAttribute("aria-valuetext", input.value + "% original");
+    };
+    connectedCallback() { this.addEventListener("input", this.change); }
+    disconnectedCallback() { this.removeEventListener("input", this.change); }
+  }
+  if (!customElements.get("photo-comparison")) customElements.define("photo-comparison", PhotoComparison);
+</script>

@@ -28,8 +28,8 @@ const photos = [
             {photos.map(photo => <figure><img src={`/projects/about/${photo.src}.png`} alt={photo.alt} /><figcaption>{photo.caption}</figcaption></figure>)}
           </div>
           <div class="photo-controls" hidden><span data-position aria-live="polite">1 / {photos.length}</span>
-            <button type="button" aria-label="Previous photo" data-step="-1">←</button>
-            <button type="button" aria-label="Next photo" data-step="1">→</button>
+            <button class="glass-control" type="button" aria-label="Previous photo" data-step="-1">←</button>
+            <button class="glass-control" type="button" aria-label="Next photo" data-step="1">→</button>
           </div>
         </about-photos>
       </header>

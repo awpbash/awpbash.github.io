@@ -3,7 +3,13 @@ import { EscalatorScene } from './EscalatorScene';
 import type { SceneOptions, SceneCounts } from './EscalatorScene';
 import { liveMetrics } from '../../lib/escalator/liveMetrics';
 import FlowTrace from './FlowTrace';
+import { GlassTabs, type GlassTabOption } from '../liquid-glass/glass-tabs';
 import './simulator.css';
+
+const policies: readonly GlassTabOption<SceneOptions['policy']>[] = [
+  { value: 'split', label: 'Stand left, walk right' },
+  { value: 'stand', label: 'Stand on both sides' },
+];
 
 const initial: SceneOptions = { policy: 'split', crowd: 110, walkers: .35, pace: .55 };
 
@@ -44,10 +50,15 @@ export default function EscalatorSimulator() {
   return <section id="escalator-simulator" className="es-simulator not-prose" aria-label="Animated 3D escalator playground">
     <div className="es-heading"><h2>Watch the entrance</h2><p>Switch the rule and watch what happens at the foot of the escalator.</p></div>
     <div className="es-toolbar">
-      <div className="es-policy" role="group" aria-label="Escalator rule">
-        <button type="button" aria-pressed={options.policy === 'split'} onClick={() => setOptions(o => ({ ...o, policy: 'split' }))}>Stand left, walk right</button>
-        <button type="button" aria-pressed={options.policy === 'stand'} onClick={() => setOptions(o => ({ ...o, policy: 'stand' }))}>Stand on both sides</button>
-      </div>
+      <GlassTabs
+        aria-label="Escalator rule"
+        options={policies}
+        value={options.policy}
+        onValueChange={policy => setOptions(current => ({ ...current, policy }))}
+        className="liquid-segments"
+        highlightClassName="liquid-selection"
+        size="lg"
+      />
     </div>
     <div className="es-stage">
       <canvas ref={canvas} aria-label="Side-angle 3D view of a shared crowd at the entrance, people riding the escalator, then walking away across the upper landing." role="img">A 3D escalator crowd animation. Use the controls to change the rule, crowd size, and walking behaviour.</canvas>

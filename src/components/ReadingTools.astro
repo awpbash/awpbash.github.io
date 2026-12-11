@@ -2,26 +2,24 @@
 import type { MarkdownHeading } from "astro";
 interface Props { kind: "writing" | "projects"; headings: MarkdownHeading[]; }
 const {kind, headings} = Astro.props;
-const sections = headings.filter(h => h.depth === 2);
+const depth = Math.min(...headings.filter(h => h.depth > 1).map(h => h.depth));
+const sections = headings.filter(h => h.depth === depth);
 ---
 <reading-tools>
-  <div class="read-tools-inner">
+  <div class="read-tools-inner glass-control">
     <nav aria-label="Return navigation">
-      {kind === "writing" ? <a href="/#writing">← <span data-skin="playground">Writing shelf</span><span data-skin="editorial">Writing</span></a> : <>
-        <a data-skin="playground" href={`/#work/${Astro.params.slug}`}>← Project reel</a>
-        <a data-skin="editorial" href="/#work">← Selected work</a>
-      </>}
-      <a href={kind === "writing" ? "/blog" : "/projects"}>{kind === "writing" ? "All writing" : "All projects"}</a>
+      <a data-collection-back data-kind={kind} href={kind === "writing" ? "/blog" : "/projects"}>← {kind === "writing" ? "Writing" : "Projects"}</a>
     </nav>
     <div class="read-tools-right">
-      {sections.length > 0 && <details class="section-menu"><summary>Sections <span aria-hidden="true">⌄</span></summary>
-        <nav aria-label="On this page">{sections.map(h=><a href={`#${h.slug}`}>{h.text}</a>)}</nav></details>}
+      {sections.length > 0 && <details class="section-menu"><summary class="glass-disclosure">Sections</summary>
+        <nav class="glass-popover" aria-label="On this page">{sections.map(h=><a href={`#${h.slug}`}>{h.text}</a>)}</nav></details>}
       <span data-percent hidden aria-hidden="true">0%</span>
     </div>
   </div>
   <progress aria-label="Reading progress" value="0" max="100" hidden></progress>
 </reading-tools>
 <script>
+  import { collectionReturn } from "../lib/project-navigation";
   class ReadingTools extends HTMLElement {
     private events?: AbortController;
     private observer?: ResizeObserver;
@@ -31,6 +29,30 @@ const sections = headings.filter(h => h.depth === 2);
       if (!article) return;
       this.events = new AbortController();
       const {signal} = this.events;
+      const updateReturn = () => {
+        const url = new URL(location.href);
+        const slug = url.pathname.split("/").filter(Boolean).pop()!;
+        const project = url.pathname.startsWith("/projects/") || url.searchParams.get("from") === "projects";
+        for (const back of this.closest("main")!.querySelectorAll<HTMLAnchorElement>("[data-collection-back]")) {
+          back.href = project ? collectionReturn(url,slug) : "/blog?article="+encodeURIComponent(slug);
+          back.textContent = project ? "← Projects" : "← Writing";
+        }
+      };
+      this.closest("main")!.addEventListener("click", event => {
+        if (!(event instanceof MouseEvent) || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>("[data-collection-back]") : null;
+        if (!link || !history.state?.projectOrigin) return;
+        const target = new URL(link.href);
+        target.searchParams.sort();
+        if (target.href === history.state.projectOrigin) {
+          event.preventDefault();
+          history.back();
+        }
+      }, {signal});
+      updateReturn();
+      document.addEventListener("astro:after-swap", updateReturn, {signal});
+      document.addEventListener("astro:page-load", updateReturn, {signal});
+      document.addEventListener("portfolio:evidence", updateReturn, {signal});
       const bar = this.querySelector("progress")!;
       const label = this.querySelector<HTMLElement>("[data-percent]")!;
       const menu = this.querySelector("details");

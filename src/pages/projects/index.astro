@@ -1,4 +1,5 @@
 ---
+import ProjectsGallery from "../../components/ProjectsGallery.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { getCollection } from "astro:content";
 import { Image } from "astro:assets";
@@ -27,7 +28,9 @@ const presentContexts = Array.from(contextCounts.keys());
 ---
 
 <BaseLayout sideBarActiveItemID="projects" title="Projects">
-  <div class="pb-8 mt-5">
+  <Fragment slot="page">
+  <ProjectsGallery {projects} />
+  <main data-skin="editorial" class="pb-8 mt-5">
     <div class="text-4xl font-bold mb-2">Projects</div>
     <p class="text-base-content/70 mb-4">
       Filter by what was built and why.
@@ -123,7 +126,8 @@ const presentContexts = Array.from(contextCounts.keys());
       <p>No projects match these filters.</p>
       <button class="btn btn-sm btn-ghost mt-2" id="clear-filters">Clear filters</button>
     </div>
-  </div>
+  </main>
+  </Fragment>
 </BaseLayout>
 
 <style>
@@ -177,7 +181,8 @@ const presentContexts = Array.from(contextCounts.keys());
     const summary = document.getElementById("filter-summary");
     const emptyState = document.getElementById("empty-state");
     const clearBtn = document.getElementById("clear-filters");
-    if (!stackContainer || !contextContainer) return;
+    if (!stackContainer || !contextContainer || stackContainer.dataset.ready) return;
+    stackContainer.dataset.ready = "true";
 
     const stackChips = stackContainer.querySelectorAll<HTMLButtonElement>("button");
     const contextChips = contextContainer.querySelectorAll<HTMLButtonElement>("button");
@@ -206,7 +211,7 @@ const presentContexts = Array.from(contextCounts.keys());
       if (activeContext !== "all") params.set("context", activeContext);
       const query = params.toString();
       const newUrl = window.location.pathname + (query ? "?" + query : "");
-      window.history.replaceState(null, "", newUrl);
+      window.history.replaceState(history.state, "", newUrl);
     }
 
     function applyFilter() {
@@ -233,9 +238,18 @@ const presentContexts = Array.from(contextCounts.keys());
       }
     }
 
-    setActive(stackChips, activeStack);
-    setActive(contextChips, activeContext);
-    applyFilter();
+    function syncMode() {
+      if (document.documentElement.dataset.view !== "editorial") return;
+      const current = new URLSearchParams(location.search);
+      activeStack = current.get("stack") || "all";
+      activeContext = current.get("context") || "all";
+      setActive(stackChips, activeStack);
+      setActive(contextChips, activeContext);
+      applyFilter();
+    }
+    syncMode();
+    document.addEventListener("portfolio:viewchange",syncMode);
+    document.addEventListener("astro:before-swap",()=>document.removeEventListener("portfolio:viewchange",syncMode),{once:true});
 
     stackChips.forEach((chip) => {
       chip.addEventListener("click", () => {

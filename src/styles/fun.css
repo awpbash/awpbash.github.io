@@ -219,11 +219,11 @@ html[data-view="playground"] .bench-lab :is(.fx-frontier,.fx-explainer,.fx-notes
   .exhibit-art .receipt-brand { font-size:1.25rem; }
   .exhibit-art :is(.receipt-subject,.receipt-status) { font-size:.49rem; }
   html[data-view="playground"] .hire-lab .nb-hire,html[data-view="playground"] .map-lab .sg { grid-template-columns:minmax(0,1fr); }
-  html[data-view="playground"] .hire-output { min-height:10rem; padding:1.3rem 1rem 2.2rem; grid-row:1; }
+  html[data-view="playground"] .hire-output { min-height:10rem; padding:1.3rem 1rem 2.2rem; grid-row:auto; }
   .hire-output .output-caption { inset:.8rem auto auto .9rem; padding:0; border:0; font-size:.68rem; }
   .hire-output .receipt-printer { width:min(48%,10rem); margin-left:18%; }
   html[data-view="playground"] .map-lab .sg { grid-template-rows:auto; }
-  html[data-view="playground"] .map-lab .sg-map { grid-column:1; grid-row:1; }
+  html[data-view="playground"] .map-lab .sg-map { grid-column:1; grid-row:2; }
   html[data-view="playground"] .sg-map .sg-hovered { display:none; }
   html[data-view="playground"] .sg-map svg { max-height:27vh; margin:.6rem auto; }
   html[data-view="playground"] .bench-lab .fx-settings-body { padding:.6rem; }
@@ -256,7 +256,7 @@ glass-gallery { display:block; }
   background:linear-gradient(145deg,#fff9 0%,#fff1 10%,transparent 40%,#fff1 82%,#fffc);
   box-shadow:inset 1px 2px 2px #fff9,inset -1px -1px 1px #fffc,inset 0 0 8px #fff3;
 }
-.exhibit-link,.bench-settings,html[data-view="playground"] .map-instrument-head select {
+html[data-view="playground"] .map-instrument-head select {
   background:linear-gradient(155deg,#595b53ed,#393b35ea 65%,#44463ee6);
   color:#f7f4ed; border:1px solid #c8cbb652;
   box-shadow:inset 0 1px 1px #ffffff35,inset 0 -1px 1px #ffffff12,0 2px 5px #0a0b092b;
@@ -298,4 +298,11 @@ html[data-view="playground"] .bench-lab .fx-controls {
 }
 @media(prefers-reduced-motion:reduce) {
   html[data-view="playground"] :is(.exhibit:active .exhibit-link,.bench-settings:active,.nb-btn:active) { transform:none; }
+}
+.settings-sheet-head {display:none}
+@media(max-width:680px) {
+  html[data-view="playground"] .bench-lab .fx-controls {position:relative;z-index:2}
+  html[data-view="playground"] .bench-lab .fx-settings-body[data-open="true"] {position:absolute;top:100%;left:0;right:0;z-index:5;max-height:min(58svh,32rem);overflow:auto;overscroll-behavior:contain;border:1px solid var(--glass-rim);box-shadow:0 16px 30px #090a0780}
+  html[data-view="playground"] .settings-sheet-head {display:flex;align-items:center;justify-content:space-between;position:sticky;top:-.6rem;z-index:2;margin:-.6rem -.6rem 0;padding:.35rem .8rem;background:#f6f6ef;color:#292c28;border-bottom:1px solid #c5c9bb}
+  .settings-sheet-head button {min-height:44px;padding:0 .65rem;text-decoration:underline}
 }

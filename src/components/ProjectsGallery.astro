@@ -1,0 +1,62 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { STACK_LABELS, CONTEXT_LABELS } from "../lib/tags";
+import WorkspaceStudy from "./WorkspaceStudy";
+import ProjectEvidence from "./ProjectEvidence.astro";
+import "../styles/projects.css";
+
+interface Props { projects: CollectionEntry<"projects">[] }
+const {projects} = Astro.props;
+const features = [
+  {slug:"govsuite", title:"GovSuite", kind:"Forward deployed engineering", caption:"I build and run shared AI editors with the government teams who use them.", url:"/projects/govsuite", image:"/projects/govsuite/workspace.webp", alt:"GovSuite’s document, spreadsheet and slide editors"},
+  {slug:"wildlife", title:"Roadside wildlife", kind:"Data science", caption:"I trained a roadside detector and investigated the animals it missed in Singapore’s forests.", url:"/blog/how-do-you-detect-an-animal-youve-never-seen", image:"/projects/wildlife-edge/macaques-on-road.jpg", alt:"Macaques on a forest road in Singapore"},
+];
+const thumbnails: Record<string,string> = { diva:"/projects/diva/chat-citation.png", "geo-safe-filter":"/projects/geo-safe-filter/unblurred.jpg", "product-interaction":"/projects/product-interaction/preview.webp", clearplate:"/projects/clearplate/preview.webp" };
+const captions: Record<string,string> = {
+  diva:"Trace a contract answer back to the exact clause", govsuite:"Write, edit and collaborate with AI in a shared workspace",
+  "geo-safe-filter":"Reveal the clues that give away a location", "product-interaction":"See which products shoppers pick up on camera",
+  clearplate:"Estimate food waste from a photo", "cloud-code":"Practice cloud architecture with a system-design challenge",
+  silvergait:"Assess frailty using a phone camera", retailmind:"Turn a retailer’s question into a trained model",
+  tinyworld:"Explore the connections between people", "pocket-missy":"Help caregivers follow a senior’s daily care", "construction-bot":"Find answers inside construction documents"
+};
+const stacks = [...new Set(projects.flatMap(p=>p.data.stack))];
+const contexts = [...new Set(projects.map(p=>p.data.context))];
+---
+<project-gallery data-skin="playground" class="portfolio-page">
+  <main class="projects-inner">
+    <header class="projects-heading"><h1>Projects</h1><a href="#project-index">Browse all {projects.length} <span aria-hidden="true">↓</span></a></header>
+    <div class="project-features">
+      {features.map(f=><article class={`project-feature feature-${f.slug}`} id={`feature-${f.slug}`} >
+        <div class="feature-art" data-transition-art>{f.slug==="govsuite" ? <WorkspaceStudy client:load /> : <img src={f.image} alt={f.alt} />}</div>
+        <div class="feature-copy"><small>{f.kind}</small><h2><a class="feature-link" href={f.url} data-case={f.url}>{f.title}</a></h2><p>{f.caption}</p></div>
+        <span class="feature-go glass-control" aria-hidden="true">→</span>
+      </article>)}
+    </div>
+    <section id="project-index" aria-labelledby="index-heading">
+      <div class="project-index-head"><h2 id="index-heading">Project index</h2>
+        <details class="project-filters"><summary class="glass-control glass-disclosure">Filters<span data-filter-count></span></summary>
+          <div class="project-filter-panel glass-popover">
+            <label>Stack<select name="stack"><option value="">All stacks</option>{stacks.map(v=><option value={v}>{STACK_LABELS[v]}</option>)}</select></label>
+            <label>Context<select name="context"><option value="">All contexts</option>{contexts.map(v=><option value={v}>{CONTEXT_LABELS[v]}</option>)}</select></label>
+            <button type="button" data-clear>Clear filters</button>
+          </div>
+        </details>
+      </div>
+      <p class="project-result" role="status" aria-live="polite"></p>
+      <div class="project-rows">
+        {projects.map(({slug,data})=><details class="project-row" id={`project-${slug}`} data-slug={slug} data-stack={data.stack.join(" ")} data-context={data.context}>
+          <summary><span class="row-thumb">{(thumbnails[slug] || data.heroImage) && <img src={thumbnails[slug] || data.heroImage} loading="lazy" alt="" />}</span>
+            <span class="row-copy"><strong>{data.title}</strong><span>{captions[slug] ?? data.description}</span></span>
+            <span class="row-category">{CONTEXT_LABELS[data.context]}</span><span class="row-plus" aria-hidden="true"></span>
+          </summary>
+          <div class="row-detail">
+            <div data-transition-art><ProjectEvidence {slug} title={data.title} image={data.heroImage} /></div>
+            <div class="row-notes"><p>{data.description}</p><a class="case-action glass-primary" href={`/projects/${slug}`} data-case={`/projects/${slug}`}>Read case study <span aria-hidden="true">→</span></a></div>
+          </div>
+        </details>)}
+      </div>
+      <button class="case-action glass-control" type="button" data-clear hidden>Show all projects</button>
+    </section>
+  </main>
+</project-gallery>
+<script>import "./project-gallery";</script>

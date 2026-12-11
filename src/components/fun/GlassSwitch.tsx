@@ -1,4 +1,5 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { GlassLens } from "../liquid-glass/glass-lens";
 
 interface Props {
   className: string;
@@ -10,6 +11,13 @@ interface Props {
 
 export default function GlassSwitch({ className, role, label, value, children }: Props) {
   const group = useRef<HTMLDivElement>(null);
+  const [showLens, setShowLens] = useState(false);
+  useEffect(() => {
+    const update = () => setShowLens(role === "tablist" && document.documentElement.dataset.view === "playground");
+    update();
+    document.addEventListener("portfolio:viewchange", update);
+    return () => document.removeEventListener("portfolio:viewchange", update);
+  }, [role]);
   useEffect(() => {
     const bar = group.current;
     const selected = bar?.querySelector<HTMLButtonElement>('[aria-pressed="true"],[aria-selected="true"]');
@@ -36,5 +44,23 @@ export default function GlassSwitch({ className, role, label, value, children }:
     };
   }, [value]);
 
-  return <div ref={group} className={className + " glass-switch"} role={role} aria-label={label}>{children}</div>;
+  const handleKeys = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (role !== "tablist" || !["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+    const tabs = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]:enabled'));
+    const current = tabs.indexOf(event.target as HTMLButtonElement);
+    if (current < 0) return;
+    const next = event.key === "Home" ? 0 : event.key === "End" ? tabs.length - 1 :
+      (current + (event.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length;
+    event.preventDefault();
+    tabs[next].focus();
+    tabs[next].click();
+  };
+
+  return (
+    <div ref={group} className={className + " glass-switch"} role={role} aria-label={label}
+      data-refraction={showLens ? "" : undefined} onKeyDown={handleKeys}>
+      {showLens && <GlassLens value={value} />}
+      {children}
+    </div>
+  );
 }

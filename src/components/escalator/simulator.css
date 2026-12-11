@@ -21,16 +21,12 @@
 .es-heading p { margin-top:.35rem; color:var(--es-muted); }
 
 .es-toolbar { margin:1rem var(--es-gutter) 0; }
-.es-policy {
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  width:min(100%,28rem);
-  gap:3px;
-  padding:3px;
-  border-radius:10px;
-  background:#e4ebe1;
+.es-simulator .liquid-segments {
+  --segments-background:#e5ebe1;
+  --segments-ink:#294634;
+  --segments-selection:#bdd5c0;
 }
-.es-simulator button {
+.es-simulator button:not([role="radio"]) {
   min-height:42px;
   padding:5px 9px;
   border:1px solid transparent;
@@ -42,8 +38,7 @@
   line-height:1.22;
   cursor:pointer;
 }
-.es-policy button[aria-pressed="true"] { background:var(--es-green); color:white; }
-.es-simulator button:hover:not([aria-pressed="true"]) { background:#d5e3d4; }
+.es-simulator button:hover:not([aria-pressed="true"],[role="radio"]) { background:#d5e3d4; }
 .es-simulator :is(button,summary):focus-visible { outline:2px solid #355f8e; outline-offset:2px; }
 
 .es-stage { position:relative; width:100%; height:clamp(205px,48vw,390px); }

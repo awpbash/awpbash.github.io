@@ -1,0 +1,104 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import BenchmarkPreview from "../components/leaderboard/BenchmarkPreview.astro";
+import CitationStudy from "../components/CitationStudy";
+
+const examples = [
+  {
+    image:"/blog/escalator/entrance.webp",
+    title: "Motion that marks a change",
+    description: "In the escalator simulation, the lens follows the selected rule. The queue and timing readouts show what that choice changes.",
+    href: "/blog/should-we-stand-on-both-sides-of-the-escalator#escalator-simulator",
+    label: "Switch boarding rules",
+  },
+  {
+    image:undefined,
+    title: "Keep the chart in view",
+    description: "Change the model category directly above the plot. Open Chart settings when you need to adjust the axes or filter the models.",
+    href: "/fun/benchmarks#charts",
+    label: "Explore the benchmark controls",
+  },
+  {
+    image:"/projects/diva/robot-logo.png",
+    title: "Make play discoverable",
+    description: "The desk previews a piece on selection. Each piece has a short caption and opens with a tap or Enter. You can also drag and throw it.",
+    href: "/#desk",
+    label: "Try the interactive desk",
+  },
+];
+---
+<BaseLayout
+  title="Design notes | Jun Wei Ng"
+  description="A collection of interface decisions from Playground, with working examples you can try."
+>
+  <main class="design-notes portfolio-page" slot="page">
+    <div class="design-inner">
+      <header class="design-head">
+        <h1>Design notes</h1>
+        <p>A collection of interface decisions from Playground. Try the interactions and see what each one helps you do.</p>
+      </header>
+
+      <section class="design-feature" aria-labelledby="evidence-title">
+        <div class="design-feature-copy">
+          <h2 id="evidence-title">Keep the evidence close</h2>
+          <p>In DIVA, readers can check the exact clause behind an answer. Switch between Answer and Source to see how a small transition keeps the two connected.</p>
+          <a href="/projects/diva">Read the DIVA case study <span aria-hidden="true">→</span></a>
+        </div>
+        <CitationStudy client:visible />
+      </section>
+
+      <section class="design-examples" aria-labelledby="examples-title">
+        <h2 id="examples-title">Across Playground</h2>
+        <ul>
+          {examples.map(example => (
+            <li>
+              <a class="study-sample" href={example.href} aria-label={example.label} tabindex="-1" aria-hidden="true">
+                {example.image ? <img loading="lazy" src={example.image} alt="" /> : <BenchmarkPreview />}
+              </a>
+              <h3>{example.title}</h3>
+              <p>{example.description}</p>
+              <a href={example.href}>{example.label} <span aria-hidden="true">→</span></a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
+  </main>
+</BaseLayout>
+
+<style>
+  .design-inner { width:min(1200px,calc(100% - clamp(32px,9vw,132px))); margin-inline:auto; padding:clamp(2.2rem,6vw,6rem) 0 5rem; }
+  .design-head { margin-bottom:clamp(1.7rem,3.8vw,3.8rem); }
+  .design-head h1 { font-size:clamp(3.45rem,9vw,8.3rem); letter-spacing:-.079em; font-weight:620; line-height:.95; margin:0; }
+  .design-head p { max-width:42ch; color:var(--muted); font-size:clamp(1rem,1.7vw,1.24rem); line-height:1.48; margin:.8rem 0 0; text-wrap:pretty; }
+  .design-feature {
+    display:grid;
+    grid-template-columns:minmax(0,.88fr) minmax(0,1.2fr);
+    align-items:center;
+    gap:clamp(1.3rem,4vw,4rem);
+    padding:clamp(1.1rem,4vw,3.6rem);
+    border:1px solid var(--line);
+    border-radius:1.25rem;
+    background:var(--panel);
+  }
+  .design-feature h2 { font-size:clamp(2.3rem,5vw,5.3rem); line-height:.97; letter-spacing:-.069em; font-weight:620; text-wrap:balance; }
+  .design-feature p { color:var(--muted); max-width:43ch; margin:.9rem 0 .65rem; font-size:clamp(.98rem,1.5vw,1.13rem); line-height:1.5; }
+  .design-notes a { display:inline-flex; gap:.75rem; align-items:center; min-height:44px; color:var(--accent); font-weight:620; text-underline-offset:.2em; }
+  .design-notes a:where(:hover,:focus-visible) { text-decoration:underline; }
+
+  .design-examples { margin-top:clamp(2.15rem,5.5vw,5rem); }
+  .design-examples h2 { font-size:clamp(1.35rem,2.65vw,2rem); font-weight:620; letter-spacing:-.04em; margin-bottom:.65rem; }
+  .design-examples ul { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(1.05rem,3vw,2.8rem); margin:0; padding:0; list-style:none; }
+  .design-examples li { display:flex; flex-direction:column; align-items:flex-start; border-top:1px solid var(--line); padding-top:1rem; }
+  .design-examples h3 { font-size:1.12rem; font-weight:650; letter-spacing:-.025em; }
+  .design-examples p { margin:.55rem 0 .4rem; color:var(--muted); line-height:1.5; flex:1; }
+  .design-examples a { font-size:.92rem; }
+
+  .design-examples .study-sample { display:flex; width:100%; height:clamp(8rem,13vw,11rem); overflow:hidden; justify-content:center; background:#292d26; border:1px solid var(--line); border-radius:12px; margin-bottom:.9rem; }
+  .study-sample img { width:100%; height:100%; object-fit:contain; }
+  .design-examples li:last-child .study-sample img { width:4.5rem; height:4.5rem; border-radius:14px; transform:rotate(-7deg); box-shadow:0 5px 14px #08090765; }
+  @media(max-width:700px) {
+    .design-feature,.design-examples ul { grid-template-columns:minmax(0,1fr); }
+    .design-examples ul { gap:.75rem; }
+  }
+</style>

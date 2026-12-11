@@ -8,7 +8,7 @@ const date = new Intl.DateTimeFormat("en-GB", { day:"numeric", month:"short", ye
 <writing-shelf>
   <div class="story-tray">
     {posts.map((post, index) => (
-      <article class="shelf-story" data-selected={index === 0 ? "" : undefined}>
+      <article class="shelf-story" data-article={createSlug(post.data.title,post.slug)} data-selected={index === 0 ? "" : undefined}>
         <div class="story-cover" aria-hidden="true">
           {post.data.heroImage ? <img src={post.data.heroImage} alt="" decoding="async" loading={index === 0 ? "eager" : "lazy"} /> : <span>{post.data.title.slice(0,1)}</span>}
         </div>
@@ -16,7 +16,7 @@ const date = new Intl.DateTimeFormat("en-GB", { day:"numeric", month:"short", ye
           <time datetime={post.data.pubDate.toISOString().slice(0,10)}>{date.format(post.data.pubDate)}</time>
           <h2><a href={`/blog/${createSlug(post.data.title, post.slug)}`}>{post.data.title}</a></h2>
           <p>{post.data.description}</p>
-          <a class="read-action" href={`/blog/${createSlug(post.data.title, post.slug)}`}>Read article <span aria-hidden="true">↗</span></a>
+          <a class="read-action glass-primary" href={`/blog/${createSlug(post.data.title, post.slug)}`}>Read article <span aria-hidden="true">↗</span></a>
         </div>
       </article>
     ))}
@@ -43,16 +43,21 @@ const date = new Intl.DateTimeFormat("en-GB", { day:"numeric", month:"short", ye
       if (!stories.length) return;
       let current = Math.max(0, stories.findIndex(story => story.hasAttribute("data-selected")));
       const quiet = matchMedia("(prefers-reduced-motion: reduce)");
-      const select = (next: number) => {
+      const select = (next: number, remember = true) => {
         if (next === current || stories.length < 2) return;
         const direction = next > current ? 1 : -1;
         const previous = stories[current].querySelector(".story-cover > img");
         current = (next + stories.length) % stories.length;
+        if (remember) {
+          const url = new URL(location.href);
+          url.searchParams.set("article",stories[current].dataset.article!);
+          history.replaceState(history.state,"",url);
+        }
         stories.forEach((story,i) => story.toggleAttribute("data-selected", i === current));
         picks.forEach((p,i) => p.setAttribute("aria-pressed", String(i === current)));
         const status = this.querySelector(".reader-sr");
         if (status) status.textContent = stories[current].querySelector("h2")!.textContent;
-        if (!quiet.matches) {
+        if (remember && !quiet.matches) {
           const cover = stories[current].querySelector<HTMLElement>(".story-cover")!;
           const film = cover.querySelector<HTMLElement>("img,span")!;
           cover.querySelector(".outgoing-cover")?.remove();
@@ -66,6 +71,15 @@ const date = new Intl.DateTimeFormat("en-GB", { day:"numeric", month:"short", ye
           }
         }
       };
+      const restore = () => {
+        const selected = new URLSearchParams(location.search).get("article");
+        const index = stories.findIndex(story => story.dataset.article === selected);
+        select(Math.max(0,index),false);
+      };
+      restore();
+      document.addEventListener("astro:after-swap",restore,{signal});
+      document.addEventListener("astro:page-load",restore,{signal});
+      window.addEventListener("popstate",restore,{signal});
       this.addEventListener("click", event => {
         const button = (event.target as Element).closest<HTMLButtonElement>("button");
         if (button?.dataset.pick !== undefined) select(Number(button.dataset.pick));

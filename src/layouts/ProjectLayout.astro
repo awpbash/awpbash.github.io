@@ -41,7 +41,7 @@ const displayDate = dayjs(updatedDate || pubDate).format("ll");
 <PortfolioReader kind="projects" {title} {description} {pubDate} {updatedDate} {heroImage} {badge} {headings} {tools}>
   <Fragment slot="actions">
     {demo && <a href={demo} target="_blank" rel="noopener">Live demo ↗</a>}
-    {repo && <a href={repo} target="_blank" rel="noopener">GitHub ↗</a>}
+    {repo && <a class="case-source glass-control" href={repo} target="_blank" rel="noopener">GitHub ↗</a>}
     {relatedPostUrl && <a href={relatedPostUrl}>Read the story · {relatedPostTitle} ↗</a>}
   </Fragment>
   <header slot="classic-intro" class="prose prose-lg max-w-none">

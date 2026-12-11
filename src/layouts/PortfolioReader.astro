@@ -1,6 +1,8 @@
 ---
 import type { MarkdownHeading } from "astro";
 import BaseLayout from "./BaseLayout.astro";
+import ProjectEvidence from "../components/ProjectEvidence.astro";
+import "../styles/projects.css";
 import ReadingTools from "../components/ReadingTools.astro";
 import "../styles/reading.css";
 interface Props {
@@ -9,6 +11,7 @@ interface Props {
   noindex?: boolean; next?: { title:string; url:string }; tools?:string[];
 }
 const {kind,title,description,pubDate,heroImage,updatedDate,badge,headings=[],noindex=false,next,tools} = Astro.props;
+const wildlife = Astro.params.slug === "how-do-you-detect-an-animal-youve-never-seen";
 const date = new Intl.DateTimeFormat("en-GB", {day:"numeric",month:"long",year:"numeric",timeZone:"UTC"});
 ---
 <BaseLayout sideBarActiveItemID={kind === "writing" ? "blog" : "projects"} title={title} description={description} image={heroImage} ogType={kind === "writing" ? "article" : undefined} noindex={noindex}>
@@ -24,13 +27,13 @@ const date = new Intl.DateTimeFormat("en-GB", {day:"numeric",month:"long",year:"
             {(badge || tools?.length) && <p class="reader-meta">{[badge,...(tools ?? [])].filter(Boolean).join(" · ")}</p>}
             {Astro.slots.has("actions") && <div class="reader-actions"><slot name="actions" /></div>}
           </div>
-          {heroImage && <figure class="reader-cover"><img src={heroImage} alt="" decoding="async" /></figure>}
+          {kind === "projects" ? <div class="reader-project-art"><ProjectEvidence slug={Astro.params.slug!} {title} image={heroImage} /></div> : wildlife ? <figure class="reader-project-art wildlife-cover"><img src="/projects/wildlife-edge/macaques-on-road.jpg" alt="Macaques along the forest edge on a Singapore road" /></figure> : heroImage && <figure class="reader-cover"><img src={heroImage} alt="" decoding="async" /></figure>}
         </header>
         <div class="reader-copy prose prose-lg"><slot /></div>
       </article>
       <footer class="reader-end" data-skin="playground">
         {next && <a class="next-story" href={next.url}><small>Read next</small><strong>{next.title} <span aria-hidden="true">↗</span></strong></a>}
-        <a href={kind === "writing" ? "/blog" : "/projects"}>← {kind === "writing" ? "All writing" : "All projects"}</a>
+        <a data-collection-back href={kind === "writing" ? "/blog" : "/projects"}>← {kind === "writing" ? "All writing" : "All projects"}</a>
       </footer>
     </main>
     <slot name="metadata" />

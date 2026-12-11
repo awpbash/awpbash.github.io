@@ -23,6 +23,8 @@ export default defineConfig({
     imageService: false,
   }),
   redirects: {
+    '/fitsensei': '/blog',
+    '/fitsensei/[slug]': '/blog/[slug]',
     '/benchmarks': '/fun/benchmarks',
   },
   base: '/',

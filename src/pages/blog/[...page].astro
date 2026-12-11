@@ -22,9 +22,8 @@ const postDate = new Intl.DateTimeFormat("en-GB", { day:"numeric", month:"short"
   <Fragment slot="page">
   <div class="portfolio-page" data-skin="playground">
     <main class="writing-archive">
-      <a class="archive-back" href="/">← Desk</a>
-      <header><h1>Writing</h1><p>Sharing my thoughts and opinions to prevent myself from brainrotting, no AI slop I promise.</p></header>
-      {featured && <WritingShelf posts={[featured]} />}
+      <header><h1>Writing</h1><p>Things I got curious enough about to investigate.</p></header>
+      {featured && <WritingShelf posts={page.data} />}
       {listedPosts.length > 0 && <section class="archive-list">
         <h2>{featured ? "Earlier posts" : "Posts"}</h2>
         <ul>{listedPosts.map(post => <li>

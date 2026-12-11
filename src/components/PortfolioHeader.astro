@@ -10,14 +10,15 @@ const { includeSidebar = true } = Astro.props;
   </a>
   <Header {includeSidebar} />
   <nav data-skin="playground" aria-label="Site navigation">
-    <a href="/projects" aria-current={Astro.url.pathname.replace(/\/$/, "") === "/projects" ? "page" : undefined}>Projects</a>
-    <a href="/blog" aria-current={Astro.url.pathname.replace(/\/$/, "") === "/blog" ? "page" : undefined}>Writing</a>
-    <a href="/fun" aria-current={Astro.url.pathname.replace(/\/$/, "") === "/fun" ? "page" : Astro.url.pathname.startsWith("/fun/") ? "location" : undefined}>Fun stuff</a>
+    <a href="/projects" aria-current={Astro.url.pathname.replace(/\/$/, "") === "/projects" ? "page" : Astro.url.pathname.startsWith("/projects/") ? "location" : undefined}>Projects</a>
+    <a href="/blog" aria-current={Astro.url.pathname.replace(/\/$/, "") === "/blog" ? "page" : Astro.url.pathname.startsWith("/blog/") ? "location" : undefined}>Writing</a>
+    <a href="/fun" aria-label="Fun stuff" aria-current={Astro.url.pathname.replace(/\/$/, "") === "/fun" ? "page" : Astro.url.pathname.startsWith("/fun/") ? "location" : undefined}><span>Fun<span class="fun-link-extra"> stuff</span></span></a>
+    <a href="/design" aria-current={Astro.url.pathname.replace(/\/$/, "") === "/design" ? "page" : undefined}>Design</a>
     <a href="/aboutme" aria-current={Astro.url.pathname.replace(/\/$/, "") === "/aboutme" ? "page" : undefined}>About</a>
     <a href="/cv" aria-current={Astro.url.pathname.replace(/\/$/, "") === "/cv" ? "page" : undefined}>CV</a>
     <details class="link-menu">
-      <summary>Contact</summary>
-      <div>
+      <summary class="glass-disclosure">Contact</summary>
+      <div class="glass-popover">
         <a class="contact-link" href="mailto:e0957730@u.nus.edu">Email Jun Wei</a>
         <a href="https://github.com/awpbash">GitHub <span aria-hidden="true">↗</span></a>
         <a href="https://www.linkedin.com/in/jun-wei-ng-2b06b6251/">LinkedIn <span aria-hidden="true">↗</span></a>

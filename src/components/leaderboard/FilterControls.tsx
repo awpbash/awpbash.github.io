@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { configFor, type AxisScale, type DatasetConfig } from "../../lib/leaderboard/metrics";
 import GlassSwitch from "../fun/GlassSwitch";
 import { FEATURED_INKS } from "../../lib/leaderboard/scene/theme";
@@ -137,6 +137,17 @@ export default function FilterControls({
   reset,
 }: Props) {
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const settingsButton = useRef<HTMLButtonElement>(null);
+  function closeSettings() {
+    setSettingsOpen(false);
+    settingsButton.current?.focus({preventScroll:true});
+  }
+  useEffect(() => {
+    if (!settingsOpen) return;
+    const escape = (event: KeyboardEvent) => { if (event.key === "Escape") closeSettings(); };
+    document.addEventListener("keydown",escape);
+    return () => document.removeEventListener("keydown",escape);
+  },[settingsOpen]);
   const [showAllLabs, setShowAllLabs] = useState(false);
 
   const creators = useMemo(() => {
@@ -192,9 +203,11 @@ export default function FilterControls({
             type="button"
             role="tab"
             aria-selected={state.datasetId === dataset.id}
+            tabIndex={state.datasetId === dataset.id ? 0 : -1}
             className={state.datasetId === dataset.id ? "is-on" : ""}
             onClick={() => update({ datasetId: dataset.id as DatasetId })}
           >
+            {state.datasetId === dataset.id && <span className="dataset-selection" aria-hidden="true" data-glass-highlight="" />}
             <UiIcon name={dataset.id} className="fx-dataset-icon" />
             <span className="fx-dataset-name">{dataset.label}</span>
             <span className="fx-dataset-short" aria-hidden="true">{configFor(dataset.id).shortLabel}</span>
@@ -203,10 +216,11 @@ export default function FilterControls({
         ))}
       </GlassSwitch>
 
-      <button type="button" className="bench-settings" data-skin="playground" aria-controls="chart-settings" aria-expanded={settingsOpen} onClick={() => setSettingsOpen(open => !open)}>
+      <button ref={settingsButton} type="button" className="bench-settings glass-control" data-skin="playground" aria-controls="chart-settings" aria-expanded={settingsOpen} onClick={() => setSettingsOpen(open => !open)}>
         Chart settings <span aria-hidden="true">{settingsOpen ? "−" : "+"}</span>
       </button>
       <div className="fx-settings-body" id="chart-settings" data-open={settingsOpen}>
+        <div className="settings-sheet-head" data-skin="playground"><strong>Chart settings</strong><button type="button" onClick={closeSettings}>Done</button></div>
         <div className="fx-config-panel">
           <div className="fx-config-head">
             <label className="fx-preset">
