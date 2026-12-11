@@ -36,6 +36,16 @@ const custom = Astro.slots.has("page");
       if (!window.projectChoiceCapture) {
         window.projectChoiceCapture = true;
         document.addEventListener("click", event => {
+          const back = event.target.closest?.("a[data-collection-back]");
+          if (back && !back.dataset.ready) {
+            const state = new URLSearchParams(location.search);
+            const card = state.get("card") || "";
+            if (state.get("from") === "projects" && /^(feature|project)-[a-z0-9-]+$/.test(card)) {
+              state.delete("card");
+              state.delete("from");
+              back.href = "/projects" + (state.size ? "?" + state : "") + "#" + card;
+            }
+          }
           const earlyLink = event.target.closest?.("project-gallery:not([data-ready]) a[data-case]");
           if (earlyLink) {
             const destination = new URL(earlyLink.href);

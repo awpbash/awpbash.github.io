@@ -1,4 +1,5 @@
 ---
+import { readerReturn } from "../lib/project-navigation";
 import type { MarkdownHeading } from "astro";
 import BaseLayout from "./BaseLayout.astro";
 import ProjectEvidence from "../components/ProjectEvidence.astro";
@@ -33,7 +34,7 @@ const date = new Intl.DateTimeFormat("en-GB", {day:"numeric",month:"long",year:"
       </article>
       <footer class="reader-end" data-skin="playground">
         {next && <a class="next-story" href={next.url}><small>Read next</small><strong>{next.title} <span aria-hidden="true">↗</span></strong></a>}
-        <a data-collection-back href={kind === "writing" ? "/blog" : "/projects"}>← {kind === "writing" ? "All writing" : "All projects"}</a>
+        <a data-collection-back href={readerReturn(kind,Astro.params.slug!)}>← {kind === "writing" ? "All writing" : "All projects"}</a>
       </footer>
     </main>
     <slot name="metadata" />

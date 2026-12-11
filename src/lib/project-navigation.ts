@@ -16,6 +16,10 @@ export function caseUrl(path: string, card: string, search: URLSearchParams) {
   return path + "?" + params;
 }
 
+export function readerReturn(kind: "writing" | "projects", slug: string) {
+  return kind === "writing" ? "/blog?article=" + encodeURIComponent(slug) : "/projects#project-" + encodeURIComponent(slug);
+}
+
 export function collectionReturn(url: URL, slug: string) {
   const params = collectionParams(url.searchParams);
   const card = url.searchParams.get("card") ?? "";
