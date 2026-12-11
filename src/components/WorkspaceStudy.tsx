@@ -6,7 +6,7 @@ const options = tools.map((value,i)=>({value,label:["Docs","Sheets","Slides"][i]
 
 export default function WorkspaceStudy() {
   const [tool,select] = useProjectChoice("tool", tools, true);
-  return <div className="workspace-study">
+  return <div className="workspace-study" data-project-choice="tool" data-choices={tools.join(" ")}>
     <div className="workspace-paper" aria-live="polite">
       <div className="paper-head"><span>GovSuite</span><span>Workflow example</span></div>
       <div className="paper-body" key={tool}>

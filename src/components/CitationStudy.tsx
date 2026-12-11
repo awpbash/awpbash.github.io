@@ -13,7 +13,7 @@ const views: readonly GlassTabOption<View>[] = [
 export default function CitationStudy({ remember = false }: { remember?: boolean }) {
   const [view, choose] = useProjectChoice("side", sides, remember);
   return (
-    <div className="citation-study">
+    <div className="citation-study" data-project-choice={remember ? "side" : undefined} data-choices={sides.join(" ")}>
       <GlassTabs
         aria-label="Citation preview"
         options={views}

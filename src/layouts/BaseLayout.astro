@@ -31,6 +31,25 @@ const custom = Astro.slots.has("page");
       try {
         if (sessionStorage.getItem("junwei.site-view") === "editorial") document.documentElement.dataset.view = "editorial";
       } catch { /* Storage is optional. */ }
+      // Glass controls render before React loads. Keep an early selection in the
+      // same URL state the component reads when it becomes interactive.
+      if (!window.projectChoiceCapture) {
+        window.projectChoiceCapture = true;
+        document.addEventListener("click", event => {
+          const radio = event.target.closest?.('[role="radio"]');
+          const preview = radio?.closest("[data-project-choice]");
+          if (!preview?.closest("astro-island[ssr]")) return;
+          const group = radio.closest('[role="radiogroup"]');
+          const index = [...group.querySelectorAll('[role="radio"]')].indexOf(radio);
+          const choice = preview.dataset.choices.split(" ")[index];
+          if (!choice) return;
+          const url = new URL(location.href);
+          if (index === 0) url.searchParams.delete(preview.dataset.projectChoice);
+          else url.searchParams.set(preview.dataset.projectChoice,choice);
+          history.replaceState(history.state,"",url);
+          document.dispatchEvent(new Event("portfolio:evidence"));
+        },true);
+      }
     </script>
     <BaseHead title={title} description={description} image={image} ogType={ogType} noindex={noindex} />
     {TRANSITION_API && <ViewTransitions />}
