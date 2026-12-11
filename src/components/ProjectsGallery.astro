@@ -1,5 +1,6 @@
 ---
 import type { CollectionEntry } from "astro:content";
+import { caseUrl } from "../lib/project-navigation";
 import { STACK_LABELS, CONTEXT_LABELS } from "../lib/tags";
 import WorkspaceStudy from "./WorkspaceStudy";
 import ProjectEvidence from "./ProjectEvidence.astro";
@@ -28,7 +29,7 @@ const contexts = [...new Set(projects.map(p=>p.data.context))];
     <div class="project-features">
       {features.map(f=><article class={`project-feature feature-${f.slug}`} id={`feature-${f.slug}`} >
         <div class="feature-art" data-transition-art>{f.slug==="govsuite" ? <WorkspaceStudy client:load /> : <img src={f.image} alt={f.alt} />}</div>
-        <div class="feature-copy"><small>{f.kind}</small><h2><a class="feature-link" href={f.url} data-case={f.url}>{f.title}</a></h2><p>{f.caption}</p></div>
+        <div class="feature-copy"><small>{f.kind}</small><h2><a class="feature-link" href={caseUrl(f.url,`feature-${f.slug}`,Astro.url.searchParams)} data-case={f.url}>{f.title}</a></h2><p>{f.caption}</p></div>
         <span class="feature-go glass-control" aria-hidden="true">→</span>
       </article>)}
     </div>
@@ -51,7 +52,7 @@ const contexts = [...new Set(projects.map(p=>p.data.context))];
           </summary>
           <div class="row-detail">
             <div data-transition-art><ProjectEvidence {slug} title={data.title} image={data.heroImage} /></div>
-            <div class="row-notes"><p>{data.description}</p><a class="case-action glass-primary" href={`/projects/${slug}`} data-case={`/projects/${slug}`}>Read case study <span aria-hidden="true">→</span></a></div>
+            <div class="row-notes"><p>{data.description}</p><a class="case-action glass-primary" href={caseUrl(`/projects/${slug}`,`project-${slug}`,Astro.url.searchParams)} data-case={`/projects/${slug}`}>Read case study <span aria-hidden="true">→</span></a></div>
           </div>
         </details>)}
       </div>

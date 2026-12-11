@@ -36,6 +36,20 @@ const custom = Astro.slots.has("page");
       if (!window.projectChoiceCapture) {
         window.projectChoiceCapture = true;
         document.addEventListener("click", event => {
+          const earlyLink = event.target.closest?.("project-gallery:not([data-ready]) a[data-case]");
+          if (earlyLink) {
+            const destination = new URL(earlyLink.href);
+            const origin = new URL(location.href);
+            for (const [key,value] of origin.searchParams) {
+              if (key !== "from" && key !== "card") destination.searchParams.set(key,value);
+            }
+            earlyLink.href = destination.href;
+            if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+              origin.hash = destination.searchParams.get("card");
+              history.replaceState(history.state,"",origin);
+            }
+            return;
+          }
           const radio = event.target.closest?.('[role="radio"]');
           const preview = radio?.closest("[data-project-choice]");
           if (!preview?.closest("astro-island[ssr]")) return;

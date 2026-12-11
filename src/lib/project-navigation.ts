@@ -9,8 +9,8 @@ function collectionParams(search: URLSearchParams) {
   return params;
 }
 
-export function caseUrl(path: string, card: string) {
-  const params = collectionParams(new URLSearchParams(location.search));
+export function caseUrl(path: string, card: string, search: URLSearchParams) {
+  const params = collectionParams(search);
   params.set("from", "projects");
   params.set("card", card);
   return path + "?" + params;

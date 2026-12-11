@@ -15,7 +15,8 @@ class ProjectGallery extends HTMLElement {
     const reset = this.querySelector<HTMLButtonElement>("button[data-clear][hidden]")!;
     const cardFor = (link: HTMLElement) => link.closest<HTMLElement>(".project-row,.project-feature")!;
     const refreshLinks = () => {
-      for (const link of links) link.href = caseUrl(link.dataset.case!, cardFor(link).id);
+      const search = new URLSearchParams(location.search);
+      for (const link of links) link.href = caseUrl(link.dataset.case!, cardFor(link).id, search);
     };
     const applyFilters = () => {
       let count = 0;
@@ -116,6 +117,7 @@ class ProjectGallery extends HTMLElement {
     document.addEventListener("astro:page-load", () => {restore();restoreAnchor();},{signal});
     window.addEventListener("popstate",restore,{signal});
     restore();
+    this.dataset.ready = "";
   }
   disconnectedCallback(){this.events?.abort();}
 }
