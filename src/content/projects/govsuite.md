@@ -1,7 +1,7 @@
 ---
 title: "GovSuite"
-description: "A shared workspace where government teams can write documents, work with spreadsheets and prepare slides together, with AI tools in each editor."
-pubDate: "Dec 6 2026"
+description: "I’m the sole product owner and engineer behind GovSuite, a collaborative AI workspace I built with government teams at GovTech Singapore."
+pubDate: "2026-12-06"
 heroImage: "/projects/govsuite/workspace.webp"
 badge: "GovTech Singapore"
 stack: ["llm", "cloud"]
@@ -10,10 +10,14 @@ tools: ["Google Cloud"]
 featured: true
 ---
 
-I built GovSuite at GovTech Singapore’s Giant Robots Labs. A team can draft a document, work through figures in a sheet or put a presentation together. The editors support collaboration and make AI tools available while the team works.
+Say you’re organising a walk in Bishan. You’re writing up where to meet, someone else is checking whether the route fits into half an hour, and at some point you need one slide to show everybody the plan.
 
-## Building with the people who use it
+I made up the walk. The three editors are what I built for GovSuite. People can work together on the same document, spreadsheet or slide deck, with AI tools in each editor.
 
-As the sole product owner and engineer, I interview government users and run usability studies to decide which parts of the editing workflow need attention. I design the changes, implement them and operate the service on Google Cloud.
+## What I do between releases
+
+At Giant Robots Labs, I get to sit down with the people who use GovSuite and watch them work. I interview them and run usability studies to find out where they get stuck.
+
+Then I swap hats. I decide what to change, design the interaction and write the code. Once it ships, I’m also the one keeping the service running on Google Cloud.
 
 [More about my work at Giant Robots Labs](/cv#giant-robots-labs).

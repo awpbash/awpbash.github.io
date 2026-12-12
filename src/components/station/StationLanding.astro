@@ -1,0 +1,67 @@
+---
+const article = "/blog/should-we-stand-on-both-sides-of-the-escalator";
+---
+<section class="station-landing" aria-labelledby="poster-name">
+  <div class="intro">
+    <h1 id="poster-name" aria-label="Jun Wei Ng">
+      Jun Wei<br/>
+      <span class="surname">Ng</span><a href="/aboutme" class="portrait" aria-label="About Jun Wei">
+        <img src="/assets/profile.png" width="422" height="422" alt="" fetchpriority="high" />
+      </a>
+    </h1>
+    <div class="bio">
+      <p class="role">Data Scientist at GovTech Singapore</p>
+      <p class="description">I’m the sole engineer behind <a href="/projects/govsuite">GovSuite</a>, an AI workspace for government teams. I also made tiny people to see if we’ve been queuing wrong.</p>
+    </div>
+    <div class="intro-actions">
+      <a class="work" href="#desk">Explore my work
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="1.8"><path d="M10 2v15m-6-6 6 6 6-6"/></svg>
+      </a>
+      <a class="resume" href="/cv">My CV <span aria-hidden="true">↗</span></a>
+    </div>
+  </div>
+
+  <station-model role="region" aria-label="Escalator simulation">
+    <div class="model-frame">
+      <img class="model-poster" src="/blog/escalator/entrance.webp" width="1200" height="637" alt="A model of commuters boarding an escalator." />
+      <canvas aria-label="A miniature of City Hall MRT. Follow the orange commuter as people queue, board and exit." role="img"></canvas>
+      <i class="follow" aria-hidden="true" hidden></i>
+    </div>
+    <div class="control-strip">
+      <div class="selector" role="group" aria-label="Choose the escalator boarding rule">
+        <button type="button" aria-pressed="true" data-rule="split" title="Stand on the left, walk on the right">
+          <svg viewBox="0 0 31 23" fill="currentColor" aria-hidden="true">
+            <g id="standing"><circle cx="6" cy="3" r="2.25"/><path d="M2 8q0-2 2-2h4q2 0 2 2v6H8V9h-.6v13H5.9v-7h-.4v7H4V9h-.5v5H2Z"/></g>
+            <path d="M15 2v19" stroke="currentColor" stroke-dasharray="2 2"/>
+            <circle cx="25.7" cy="3" r="2.25"/><path d="m19 12 1-4 4-2.3 2 .6 1.6 3.3 3 .9-.6 1.7-4-1.1-1.1-2-1 4 3.5 2.7.8 5.6-2.3.3-.7-4.7-3.6-2.3-.6 3.8-3.5 3.2-1.4-1.6 3-3.1 2.2-8-1.1.7-.6 2.6z"/>
+          </svg>
+          Keep left
+        </button>
+        <button type="button" aria-pressed="false" data-rule="stand" title="Stand on both sides">
+          <svg viewBox="0 0 31 23" fill="currentColor" aria-hidden="true">
+            <use href="#standing"/><use href="#standing" x="18"/>
+            <path d="M15 2v19" stroke="currentColor" stroke-dasharray="2 2"/>
+          </svg>
+          Both sides
+        </button>
+      </div>
+      <div class="readout"><strong data-count>00</strong> <span>waiting</span></div>
+      <button type="button" class="play-pause" data-pause aria-label="Pause simulation">
+        <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h3.5v12H3zm6.5 0H13v12H9.5Z"/><path d="M3 1 15 8 3 15Z"/></svg>
+      </button>
+    </div>
+    <div class="model-footer">
+      <button type="button" data-rotate title="Drag the model or click to change view">
+        <svg width="22" height="20" fill="none" viewBox="0 0 22 20" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 13C3 12.3 1 11 1 9c0-5.5 20-5.5 20 0 0 2.6-4.5 4.5-11.5 4.5M13 10l-3.5 3.5L13 17"/></svg>
+        Rotate model
+      </button>
+      <a href={article}>Which queue is faster? <span aria-hidden="true">↗</span></a>
+    </div>
+  </station-model>
+</section>
+<script>
+  import "./controller";
+</script>
+<style>
+  @import "./landing.css";
+</style>

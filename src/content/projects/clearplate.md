@@ -1,7 +1,7 @@
 ---
 title: "ClearPlate"
-description: "A computer vision pipeline that estimates food waste weight and composition from a single plate image, helping dining halls track post-consumption waste at scale."
-pubDate: "Aug 8 2025"
+description: "How much rice, veg and chicken curry did we throw away at lunch? We built ClearPlate to estimate the leftovers from a single tray photo."
+pubDate: "2025-08-08"
 heroImage: "/projects/clearplate/header.png"
 badge: "EIC 2025 Merit"
 stack: ["vision"]
@@ -10,17 +10,11 @@ featured: true
 repo: "https://github.com/awpbash/ClearPlate"
 ---
 
-ClearPlate estimates how much food was wasted on a plate, and what kind of food it was, from a single photo. No scale, no labelling, no special hardware. You point a phone at a tray, the system segments the food, estimates the depth, infers the weight per food type, and logs it.
-
-Built for the Engineering Innovation Challenge 2025, where it picked up a Merit award.
-
 ## Why we built it
 
-We were RC4 students at the time, and the dining hall was the obvious target. There's a tray return point. There's a queue. There's a non-trivial amount of food being scraped into a bin every single meal, and the only existing data on it lives in someone's vague intuition about "this menu was unpopular."
+We were RC4 students. At the dining hall tray return, you could watch lunch disappearing into the bin and still have no idea which part of the menu people were leaving behind.
 
-Most existing food-waste tooling tracks waste at production or prep, before anyone has eaten anything. The bit nobody had a clean answer for was the post-consumption bin: what got served but didn't get eaten. That's the signal a dining hall actually wants, because that's the one that tells you whether the menu landed.
-
-A weighing scale at the tray return point gives you total weight. Useful, but uninformative. You don't know if it was the rice, the vegetables, or the chicken curry. ClearPlate's goal was to get to "people are wasting 30% of the rice and 5% of the chicken on Mondays" rather than just "people threw away 12kg of stuff today."
+A scale would give us the total weight. We wanted to know whether it was the rice, the vegetables or the chicken curry. That’s what we tried to get from a phone camera.
 
 ## How it works
 

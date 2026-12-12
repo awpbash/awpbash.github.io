@@ -1,0 +1,60 @@
+---
+// Controlled QEVD results, first prediction vs always refining it with pose.
+const metrics = [
+  ["All labels","Macro F1",0.327,0.270],
+  ["90° depth","F1 for the 90° label",0.575,0.077],
+  ["Hold","F1 for the hold label",0,0.232],
+  ["Narrow stance","F1 for narrow stance",0.4,0.447],
+] as const;
+---
+<squat-study class="not-prose">
+  <header>413 clips · Controlled test</header>
+  <div class="tabs-row" role="group" aria-label="Select a squat classification result">
+    {metrics.map(([label],i)=><button type="button" aria-pressed={String(i===0)}>{label}</button>)}
+  </div>
+  <div aria-live="polite" aria-atomic="true">
+    {metrics.map(([,name,before,after],i)=><section hidden={i!==0}>
+      <h3>{name}</h3>
+      {[[before,"Video only"],[after,"Video + pose"]].map(([value,label])=>
+        <div class="measure">
+          <div>{label}<b>{Number(value).toFixed(3)}</b></div>
+          <div class="bar"><span style={`width:${Number(value)*100}%`}></span></div>
+        </div>
+      )}
+      <footer>Change in F1 <strong>{after>before?"+":"−"}{Math.abs(after-before).toFixed(3)}</strong><span>Scale 0–1</span></footer>
+    </section>)}
+  </div>
+</squat-study>
+<script>
+  class SquatStudy extends HTMLElement {
+    private choose = (event:MouseEvent) => {
+      if (!(event.target instanceof HTMLButtonElement)) return;
+      const buttons = [...this.querySelectorAll("button")];
+      const index = buttons.indexOf(event.target);
+      buttons.forEach((b,i)=>b.setAttribute("aria-pressed",String(i===index)));
+      this.querySelectorAll("section").forEach((s,i)=>s.hidden=i!==index);
+    };
+    connectedCallback(){this.addEventListener("click",this.choose)}
+    disconnectedCallback(){this.removeEventListener("click",this.choose)}
+  }
+  if(!customElements.get("squat-study")) customElements.define("squat-study",SquatStudy);
+</script>
+<style>
+  squat-study {display:block;color:#f4f1e8;background:#202839;padding:5% 6%;font:550 .92rem/1.35 "Instrument Sans",sans-serif;font-variant-numeric:tabular-nums}
+  header {font-size:.8rem;color:#bdc9db;letter-spacing:.03em}
+  .tabs-row,footer,.measure>div:first-child{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .tabs-row {margin-top:12px}
+  button {flex:auto;padding:9px 8px;border-radius:8px;font:inherit;font-size:.81rem;background:#333f54;color:#fbfaf1;cursor:pointer}
+  button:hover {background:#4b556c}
+  button:focus-visible {outline:2px solid #f4f1e8;outline-offset:2px}
+  button[aria-pressed="true"] {background:#c6f582;color:#101f28}
+  h3 {margin:20px 0 14px;font-size:1.35rem;letter-spacing:-.025em;color:inherit;line-height:1.2}
+  .measure>div:first-child{justify-content:space-between}
+  .measure {margin:12px 0}
+  .bar {background:#404b5f;margin-top:4px;border-radius:4px;overflow:hidden}
+  .bar span {display:block;border-radius:4px;height:14px;background:#c1cfee}
+  .measure+.measure .bar span {background:#feb481}
+  footer {margin-top:20px;font-size:.87rem}
+  footer span {margin-left:auto;font-size:.8rem;color:#bdc9db}
+  [hidden]{display:none}
+</style>

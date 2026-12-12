@@ -1,7 +1,7 @@
 ---
 title: "How to Beat Onana at Penalties"
 description: "My personal take and recommendation to Southampton FC"
-pubDate: "Aug 19, 2025"
+pubDate: "2025-08-19"
 heroImage: "/projects/onana/image.png"
 ---
 

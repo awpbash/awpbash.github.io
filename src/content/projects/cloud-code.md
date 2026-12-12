@@ -1,7 +1,7 @@
 ---
 title: "Cloud Code"
-description: "A LeetCode-style learning platform for cloud architecture featuring drag-and-drop challenges, real-time cost optimization, and AI-powered evaluation. Built during HackNRoll 2026."
-pubDate: "Jan 18 2026"
+description: "In 24 hours we built a way to practise cloud architecture. Wire up a design, check the cost against your budget and get feedback on what you picked."
+pubDate: "2026-01-18"
 heroImage: "/projects/cloud-code/demo_archi.png"
 badge: "HackNRoll 2026"
 stack: ["agents", "llm"]
@@ -14,9 +14,9 @@ tools: ["openai", "firebase"]
 
 ### The pitch
 
-Cloud Code is LeetCode but for cloud architecture. You get a brief ("design a system for X with budget Y"), drag AWS/Azure/GCP services onto a canvas, wire them up, and submit. GPT-4 reads the architecture and grades it. We built it in 24 hours at HackNRoll 2026.
+We’d learnt what S3 did. We’d learnt what Lambda did. Then we’d stare at a blank diagram wondering which combination was sane and how much it would cost.
 
-The problem we kept hitting in our own learning: every cloud course teaches you what the services do, but nothing teaches you how to put them together. You learn S3 in a vacuum, Lambda in a vacuum, then stare at a blank diagram tool wondering which combination is sane and how much it'll cost.
+That became our HackNRoll project. You get a brief and a budget, drag services from AWS, Azure or Google Cloud onto a canvas and wire them together. GPT-4 grades the design when you submit it.
 
 ![Comic Strip](/projects/cloud-code/comic_strip.jpg)
 

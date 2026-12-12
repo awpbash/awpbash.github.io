@@ -20,6 +20,14 @@ export function readerReturn(kind: "writing" | "projects", slug: string) {
   return kind === "writing" ? "/blog?article=" + encodeURIComponent(slug) : "/projects#project-" + encodeURIComponent(slug);
 }
 
+export function deskReturn(url: URL, slug: string) {
+  const params = new URLSearchParams({ desk: slug });
+  const tool = url.searchParams.get("tool");
+  if (slug === "govsuite" && (tool === "sheets" || tool === "slides")) params.set("tool", tool);
+  if (slug === "diva" && url.searchParams.get("side") === "source") params.set("side", "source");
+  return "/?" + params + "#desk";
+}
+
 export function collectionReturn(url: URL, slug: string) {
   const params = collectionParams(url.searchParams);
   const card = url.searchParams.get("card") ?? "";

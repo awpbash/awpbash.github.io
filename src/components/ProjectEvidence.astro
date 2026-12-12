@@ -1,12 +1,18 @@
 ---
 import WorkspaceStudy from "./WorkspaceStudy";
 import CitationStudy from "./CitationStudy";
+import ResaleStudy from "./projects/ResaleStudy.astro";
+import VibinStudy from "./projects/VibinStudy.astro";
+import SquatStudy from "./projects/SquatStudy.astro";
 interface Props { slug: string; title: string; image?: string; }
 const {slug,title,image} = Astro.props;
 const clip = ["product-interaction","clearplate"].includes(slug);
 ---
 <div class="project-evidence" data-evidence={slug}>
-  {slug === "govsuite" ? <WorkspaceStudy client:visible /> : slug === "diva" ? <CitationStudy client:visible remember /> : slug === "geo-safe-filter" ? (
+  {slug === "opends" ? <ResaleStudy /> :
+    slug === "vibin" ? <VibinStudy /> :
+    slug === "qwen-squat-coach" ? <SquatStudy /> :
+    slug === "govsuite" ? <WorkspaceStudy client:visible /> : slug === "diva" ? <CitationStudy client:visible remember /> : slug === "geo-safe-filter" ? (
     <photo-comparison style="--reveal:48%">
       <img src="/projects/geo-safe-filter/blurred.jpg" alt="Street scene with location clues obscured" loading="lazy" />
       <img class="original" src="/projects/geo-safe-filter/unblurred.jpg" alt="" loading="lazy" />

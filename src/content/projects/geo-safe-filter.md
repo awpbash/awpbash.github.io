@@ -1,7 +1,7 @@
 ---
 title: "Geo-Safe-Filter"
-description: "A mobile app that detects and redacts location-revealing elements in photos before sharing, protecting users from unintentional geolocation exposure. Built for TikTok TechJam 2025."
-pubDate: "Jul 12 2025"
+description: "GeoGuessr taught me how much a bus stop can give away. At TikTok TechJam we built a mobile app to spot and blur location clues before you share a photo."
+pubDate: "2025-07-12"
 heroImage: "/projects/geo-safe-filter/image.png"
 badge: "TikTok TechJam 2025"
 stack: ["vision", "multimodal"]
@@ -11,29 +11,17 @@ repo: "https://github.com/awpbash/Geo-Safe-Filter"
 tools: ["gemini"]
 ---
 
-### Overview
+I play GeoGuessr for fun. A half-visible street sign, an HDB block number or even a flag in the corner can be enough to narrow down where someone took a photo.
 
-**Geo-Safe-Filter** is a privacy-focused mobile application that automatically detects and blurs location-revealing elements in photos before they are shared online. Built during **TikTok TechJam 2025**, the project addresses a growing concern: AI-powered geolocation can deduce someone's exact location from seemingly innocuous visual clues.
+The awkward part of building a filter for that is deciding how much to hide. Miss one useful clue and you’ve left the location in plain sight. Blur everything and you’ve ruined the photo.
 
----
+![Examples of clues in GeoGuessr](/projects/geo-safe-filter/geoguessr.png)
 
-### The Problem
+## How it works
 
-A single image can reveal more than you think. A distinctive flag in the corner, an HDB block number, a street sign with just enough detail — these are all clues that geolocation models and determined individuals can exploit to pinpoint where a photo was taken.
+The React Native app sends the image to a Python and FastAPI backend. Gemini 2.5 Flash suggests which objects might give the location away. Grounding DINO finds their positions. OpenCV applies blur, mosaic or noise masking to those regions.
 
-While platforms like GeoGuessr treat this as entertainment, the real-world consequences can be severe. In 2023, a Pakistani TikTok creator was located and killed by someone who pieced together her address from her content. Geo-Safe-Filter uses the same AI technology that enables location identification to instead *conceal* those identifying features before images go public.
-
-![GeoGuessr clues](/projects/geo-safe-filter/geoguessr.png)
-
----
-
-### How It Works
-
-1. **Upload** a photo through the React Native mobile app.
-2. **Gemini 2.5 Flash** analyses the image and identifies location-revealing objects (street signs, flags, landmarks, building numbers, etc.).
-3. **Grounding DINO** localises the detected objects with bounding boxes.
-4. **OpenCV** applies the user's chosen redaction method — blur, mosaic, or noise masking.
-5. **Preview** the before/after comparison and download the safe version.
+We also used GeoCLIP to show what a model could infer from the original image. The user can compare both versions and decide whether they’re happy to share the result.
 
 #### Before & After
 
@@ -48,32 +36,6 @@ While platforms like GeoGuessr treat this as entertainment, the real-world conse
   </figure>
 </div>
 
----
-
-### Technical Architecture
-
-#### Frontend
-- **React Native** for cross-platform iOS and Android support, providing a native mobile experience for capturing and filtering photos on the go.
-
-#### Backend
-- **Python + FastAPI** with GPU acceleration (NVIDIA 4060Ti) for real-time image processing and model inference.
-
-#### AI Models
-- **Gemini 2.5 Flash** — Vision-language model for identifying location-revealing objects via API.
-- **Grounding DINO** — Open-set object detection for precise localisation of sensitive elements.
-- **GeoCLIP** — Geolocation inference model used to demonstrate the risk (showing users *what* AI can deduce from their photos).
-
-#### Image Processing
-- **OpenCV** — Blur, mosaic, and noise masking operations applied to detected regions.
-
----
-
-### Reflections
-
-This project sits at a fun intersection of my interests — GeoGuessr taught me just how much location information hides in plain sight, and building computer vision systems at Tictag and GovTech gave me the tools to do something about it. The core challenge was balancing detection sensitivity (catching subtle clues like partial street signs) with usability (not over-redacting and ruining the photo).
-
----
-
-### Project Links
+## Project links
 
 - **[GitHub Repository](https://github.com/awpbash/Geo-Safe-Filter)**

@@ -2,120 +2,54 @@
 import { getCollection } from "astro:content";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import "../styles/reading.css";
-import PortraitLanding from "../components/PortraitLanding.astro";
+import StationLanding from "../components/station/StationLanding.astro";
+import Workbench from "../components/Workbench.astro";
 import EditorialHome from "../components/EditorialHome.astro";
+import { TRAVELS_URL } from "../config";
 import createSlug from "../lib/createSlug";
 import "../styles/home.css";
 
 const projects = await getCollection("projects");
 const posts = (await getCollection("blog")).sort((a,b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
-const artwork: Record<string, { shell: string; image?: string; output?: string; clip?: string; label?: string; caption: string }> = {
-  diva: { shell: "robot", image: "/projects/diva/robot-logo.png", output: "/projects/diva/chat-citation.png", caption: "Trace answers to a PDF page" },
-  silvergait: { shell: "phone", image: "/projects/silvergait/voice.png", output: "/projects/silvergait/cv.png", caption: "Assess frailty by phone" },
-  govsuite: { shell: "window", caption: "Edit together" },
-  "should-we-stand-on-both-sides-of-the-escalator": { shell: "slide", label: "Escalator queues", caption: "Try both boarding rules" },
-  "how-do-you-detect-an-animal-youve-never-seen": { shell: "slide", image: "/projects/wildlife-edge/macaques-on-road.jpg", clip: "/projects/wildlife-edge/hot-cold.mp4", label: "Roadside wildlife", caption: "Spot unfamiliar animals" },
-  stradej: { shell: "tape", image: "/projects/anakin/supper.jpg", label: "Stradej & AI", caption: "Why AI misses our in-jokes" },
-};
-const date = new Intl.DateTimeFormat("en-GB", { month: "short", year: "numeric", timeZone: "UTC" });
-const entries = [...projects, ...posts].map((entry) => {
-  const writing = entry.collection === "blog";
-  const art = artwork[entry.slug];
+// Pin the desk to specific stories even when a newer article is published.
+const pieces = [
+  { slug:"govsuite", shell:"window" },
+  { slug:"how-do-you-detect-an-animal-youve-never-seen", shell:"slide", label:"Roadside wildlife",
+    image:"/projects/wildlife-edge/macaques-on-road.jpg", clip:"/projects/wildlife-edge/hot-cold.mp4" },
+  { slug:"diva", shell:"robot" },
+  { slug:"silvergait", shell:"phone", image:"/projects/silvergait/voice.png" },
+];
+const mix = pieces.map(piece => {
+  const entry = [...projects, ...posts].find(item => item.slug === piece.slug);
+  if (!entry) throw new Error("Missing featured work " + piece.slug);
+  const project = entry.collection === "projects" ? entry.data : undefined;
   return {
-    slug: entry.slug, type: writing ? "writing" : "projects",
-    url: writing ? `/blog/${createSlug(entry.data.title, entry.slug)}` : `/projects/${entry.slug}`,
-    title: entry.data.title, description: entry.data.description, time: entry.data.pubDate.valueOf(),
-    date: date.format(entry.data.pubDate), label: art?.label ?? entry.data.title,
-    caption: art?.caption ?? entry.data.description,
-    output: art?.output ?? art?.image ?? entry.data.heroImage,
-    clip: art?.clip,
-    image: art?.image ?? entry.data.heroImage, shell: art?.shell ?? (writing ? "slide" : "window"),
-    demo: entry.collection === "projects" ? entry.data.demo : undefined,
-    repo: entry.collection === "projects" ? entry.data.repo : undefined,
+    ...piece,
+    label: piece.label ?? entry.data.title,
+    url: project ? "/projects/" + entry.slug : "/blog/" + createSlug(entry.data.title, entry.slug),
+    demo: project?.demo,
+    repo: project?.repo,
   };
-}).sort((a, b) => b.time - a.time);
-const work = entries.filter(e => e.type === "projects");
-const writing = entries.filter(e => e.type === "writing");
-const favorites = ["diva", "silvergait", "govsuite"].flatMap(slug => work.filter(e => e.slug === slug));
-const mix = [favorites[0], writing[0], favorites[1], writing[1], favorites[2]].filter(Boolean);
-const initial = mix[0];
+});
 ---
 
 <BaseLayout sideBarActiveItemID="home">
   <Fragment slot="page">
     <div class="desk-page" data-skin="playground">
-      <a href="#pieces" class="desk-skip">Skip to the collection</a>
+      <a href="#desk" class="desk-skip">Skip to selected work</a>
       <main>
-        <div class="home-studio">
-          <PortraitLanding />
-          <div id="desk">
-          <kinetic-desk>
-            {initial && <section class="desk-monitor" aria-label="Selected work preview">
-              <div class="monitor-head"><h2>On my desk</h2><a href="/cv">My CV <span aria-hidden="true">↗</span></a></div>
-              <a class="monitor-screen" href={initial.url} aria-label={`Open ${initial.title}`}>
-                {mix.map(item => <div class="monitor-frame" hidden={item !== initial} data-kind={item.type} data-shell={item.shell}>
-                  {item.output ? <img src={item.output} alt="" loading={item === initial ? "eager" : "lazy"} decoding="async" /> : <b>{item.label}</b>}
-                  {item.clip && <video src={item.clip} muted playsinline preload="none" hidden></video>}
-                </div>)}
-                <span class="screen-flag" data-kind-label>{initial.type === "writing" ? "Writing" : "Project"}</span>
-                <span class="screen-link" aria-hidden="true">↗</span>
-              </a>
-              <button class="monitor-play" type="button" hidden aria-label="Play demo"><span aria-hidden="true">▶</span> Demo</button>
-              <div class="monitor-deck">
-                <div class="monitor-selection">
-                  <a class="monitor-title" href={initial.url}>{initial.label}</a>
-                  <p class="monitor-caption">{initial.caption}</p>
-                </div>
-                <div class="monitor-controls" hidden>
-                  <button data-tune="-1" aria-label="Previous desk piece" type="button">←</button>
-                  <label class="monitor-dial"><i aria-hidden="true"></i><input type="range" min="1" max={mix.length} value={mix.indexOf(initial)+1} aria-label="Select a desk piece" aria-valuetext={initial.label} /></label>
-                  <button data-tune="1" aria-label="Next desk piece" type="button">→</button>
-                </div>
-              </div>
-              <span class="reader-sr" data-tune-status aria-live="polite"></span>
-            </section>}
-            <div class="desk-bed">
-            <div class="desk-tools">
-              <span class="drag-hint">Drag to throw</span>
-              <div class="play-controls" hidden>
-                <button type="button" class="glass-control" data-action="gravity" aria-pressed="false"><span class="gravity-lamp" aria-hidden="true"></span>Gravity</button>
-                <button type="button" class="glass-control" data-action="shuffle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h3c4 0 6 12 10 12h4m-4-4 4 4-4 4M3 18h3c1.6 0 3-2 4.4-4.4M13.6 9C15 7 16 6 17 6h3m-4-4 4 4-4 4"/></svg>Shuffle</button>
-              </div>
-            </div>
-
-            <div class="field" id="pieces" role="region" tabindex="-1" aria-label="Jun Wei’s work and writing">
-              <div class="field-surface" aria-hidden="true"></div>
-              <canvas class="desk-trace" aria-hidden="true"></canvas>
-              {mix.map((entry, index) => (
-                <a href={entry.url} class="piece" data-group={entry.type} data-shell={entry.shell}
-                  data-slot={index} data-tuned={entry === initial ? "" : undefined}
-                  data-example={entry.slug === "diva" ? "/projects?open=diva#project-diva" : entry.demo ?? entry.repo}
-                  data-example-label={entry.slug === "diva" ? "Try the citation" : entry.demo ? "Try live demo" : entry.repo ? "View source" : undefined}
-                  aria-label={entry.title} aria-describedby={`desk-caption-${index}`}>
-                  <div class="object">
-                    {entry.shell === "terminal" || entry.shell === "window" ? <span class="window-bar" aria-hidden="true"><i></i><i></i><i></i></span> : null}
-                    <div class="object-image">
-                      {entry.image ? <img src={entry.image} alt="" draggable="false" loading={index < 5 ? "eager" : "lazy"} /> : <b aria-hidden="true">{entry.title.slice(0, 1)}</b>}
-                    </div>
-                    {entry.shell === "tape" && <div class="tape-spool" aria-hidden="true"><i></i><i></i></div>}
-                    <span class="object-label">{entry.label}</span>
-                  </div>
-                  <span class="piece-caption" id={`desk-caption-${index}`}>{entry.caption}</span>
-                  <template><span data-title>{entry.title}</span><span data-description>{entry.caption}</span><span data-date>{entry.date}</span></template>
-                </a>
-              ))}
-            </div>
-            </div>
-
-            <dialog class="piece-dialog" aria-labelledby="piece-title">
-              <div class="peek-image"><img alt="" /><button class="dismiss" aria-label="Close preview" type="button">×</button></div>
-              <div class="peek-copy"><small class="peek-meta"></small><h2 id="piece-title"></h2><p></p>
-                <div class="peek-actions"><a class="open-piece glass-primary"></a><a class="example-link" data-astro-reload hidden></a></div>
-              </div>
-            </dialog>
-          </kinetic-desk>
-        </div>
-        </div>
+        <StationLanding />
+        <Workbench mix={mix} />
+        <p class="side-projects">
+          After hours, I write data science lessons for <a href="/projects/opends">OpenDS</a>
+          and pin my photos to a map on <a href={TRAVELS_URL}>Joon’s Travels ↗</a>.
+        </p>
+        <footer class="desk-signoff">
+          <span>© {new Date().getFullYear()} Jun Wei Ng</span>
+          <a href="mailto:e0957730@u.nus.edu">Email me ↗</a>
+          <a href="https://www.linkedin.com/in/jun-wei-ng-2b06b6251/">LinkedIn ↗</a>
+          <a href="https://github.com/awpbash">GitHub ↗</a>
+        </footer>
       </main>
     </div>
     <EditorialHome {projects} {posts} />
@@ -123,7 +57,6 @@ const initial = mix[0];
 </BaseLayout>
 
 <script>
-  import "../components/kinetic-desk";
   import { navigate } from "astro:transitions/client";
   function legacyCollection() {
     if (location.pathname !== "/" || document.documentElement.dataset.view !== "playground") return;
@@ -136,3 +69,45 @@ const initial = mix[0];
   window.addEventListener("hashchange",legacyCollection);
   legacyCollection();
 </script>
+
+<style>
+  .desk-page {
+    --home-pad: clamp(20px, 4vw, 76px);
+    --shell: #f7f5ee;
+    --ink: #171918;
+    --muted: #55574f;
+    --accent: #ff531e;
+    --on-accent: #171918;
+    min-height: 100svh;
+    color: var(--ink);
+    background: var(--shell);
+    font: 470 1rem/1.4 "Instrument Sans", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .desk-page main { max-width: 1680px; margin-inline: auto; }
+  .desk-page ::selection { color: white; background: #2146c9; }
+  .desk-page :global([hidden]) { display: none !important; }
+  .side-projects {
+    margin: 0 var(--home-pad) clamp(2rem,4vw,4rem);
+    max-width: 49ch;
+    font-size: clamp(1.2rem,2.1vw,2rem);
+    letter-spacing: -.024em;
+    text-wrap: balance;
+  }
+  .side-projects a { font-weight: 650; white-space: nowrap; text-decoration: underline var(--accent) 2px; text-underline-offset: .18em; }
+  .side-projects a:hover { text-decoration-thickness: 4px; }
+  .desk-signoff {
+    margin-inline: var(--home-pad);
+    padding: 1.5rem 0 2rem;
+    border-top: 1px solid #17191842;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .25rem 1.5rem;
+    font-size: .9rem;
+  }
+  .desk-signoff span { margin-right: auto; }
+  .desk-signoff a { display:inline-flex; min-height:44px; align-items:center; font-weight:630; }
+  .desk-signoff a:hover { text-decoration:underline; }
+  @media (max-width: 520px) { .desk-signoff span { width:100%; } }
+</style>

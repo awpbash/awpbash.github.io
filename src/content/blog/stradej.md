@@ -1,7 +1,7 @@
 ---
 title: 'The Problem With Explaining "Stradej" to AI'
 description: "Why the chatbots I build never sound like me, and why it's my friends' fault"
-pubDate: "May 17, 2026"
+pubDate: "2026-05-17"
 heroImage: "/projects/anakin/stradej.jpg"
 kind: "reflection"
 ---

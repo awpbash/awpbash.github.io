@@ -1,348 +1,377 @@
-import Matter from "matter-js";
+import type Matter from "matter-js";
 
-const { Bodies, Body, Composite, Constraint, Engine, Sleeping, Vector } = Matter;
 const step = 1000 / 60;
 type Point = { x: number; y: number };
-type Token = { link: HTMLAnchorElement; body: Matter.Body; home: Point; angle: number; trail: Point[] };
+type Token = { link: HTMLAnchorElement; body: Matter.Body; home: Point; angle: number };
 type Drag = { id: number; token: Token; start: Point; last: Point; at: number; speed: Point; joint?: Matter.Constraint };
-
-function positions(count: number, narrow: boolean): number[][] {
-  if (count === 1) return [[.5, .51]];
-  if (count === 2) return narrow ? [[.35,.32],[.65,.71]] : [[.34,.44],[.66,.59]];
-  if (count === 3) return narrow ? [[.29,.25],[.72,.51],[.32,.77]] : [[.24,.40],[.51,.68],[.77,.37]];
-  if (count === 4) return [[.26,.31],[.74,.31],[.29,.75],[.72,.73]];
-  return narrow ? [[.50,.49],[.24,.24],[.77,.25],[.25,.77],[.75,.76]]
-    : [[.50,.48],[.20,.30],[.79,.29],[.26,.77],[.76,.76]];
-}
-const angles = [-.084, -.132, .115, .10, -.066];
 const limit = (n: number, low: number, high: number) => Math.max(low, Math.min(high, n));
 
+// A side view of a chair stand. The foot is fixed and the leg segments keep their lengths.
+function connectGait(container: HTMLElement, signal: AbortSignal) {
+  const slider = container.querySelector("input")!;
+  const joints = container.querySelectorAll("[data-joint]");
+  const draw = () => {
+    const t = slider.valueAsNumber / 100;
+    const shin = .2 * Math.sin(Math.PI * t);
+    const thigh = Math.PI / 2 * (1 - t);
+    const lean = .14 * (1 - t) + .57 * Math.sin(Math.PI * t);
+    const knee = [140 + 53 * Math.sin(shin), 195 - 53 * Math.cos(shin)];
+    const hip = [knee[0] - 57 * Math.sin(thigh), knee[1] - 57 * Math.cos(thigh)];
+    const shoulder = [hip[0] + 51 * Math.sin(lean), hip[1] - 51 * Math.cos(lean)];
+    const elbow = [shoulder[0] + 22, shoulder[1] + 13];
+    const wrist = [shoulder[0] + 37, shoulder[1] - 6];
+    const points = [shoulder, hip, knee, [140, 195], elbow, wrist];
+    points.forEach(([x, y], i) => joints[i].setAttribute("transform", 'translate(' + x + ' ' + y + ')'));
+    container.querySelector("[data-head]")!.setAttribute("cx", String(shoulder[0] + 17 * Math.sin(lean)));
+    container.querySelector("[data-head]")!.setAttribute("cy", String(shoulder[1] - 18 * Math.cos(lean)));
+    container.querySelector("[data-pose]")!.setAttribute("d",
+      'M' + [shoulder, hip, knee, [140, 195], [158, 195]].join(' ') + ' M' + [shoulder, elbow, wrist].join(' '));
+  };
+  slider.addEventListener("input", draw, {signal});
+  draw();
+}
+
 class KineticDesk extends HTMLElement {
-  private engine = Engine.create({ enableSleeping: true });
-  private field!: HTMLElement;
-  private trace: CanvasRenderingContext2D | null = null;
-  private dialog!: HTMLDialogElement;
-  private source?: HTMLAnchorElement;
-  private closing?: Animation;
   private links: HTMLAnchorElement[] = [];
-  private tokens: Token[] = [];
+  private field!: HTMLElement;
   private events?: AbortController;
   private observer?: ResizeObserver;
+  private visibility?: IntersectionObserver;
+  private motion = matchMedia("(min-width: 851px) and (prefers-reduced-motion: no-preference)");
+  private nearby = false;
+  private physics?: typeof Matter;
+  private engine?: Matter.Engine;
+  private tokens: Token[] = [];
   private drag?: Drag;
-  private suppress?: HTMLAnchorElement;
-  private gravity = false;
-  private returning = 0;
   private width = 0;
   private height = 0;
   private request = 0;
   private lastFrame = 0;
   private accumulated = 0;
-  private quiet = window.matchMedia("(prefers-reduced-motion: reduce)");
+  private settling = 0;
+  private current = 0;
+  private select!: (index:number) => void;
 
   connectedCallback() {
     this.events = new AbortController();
-    const { signal } = this.events;
-    this.field = this.querySelector(".field")!;
-    this.dialog = this.querySelector("dialog")!;
+    const {signal} = this.events;
+    this.field = this.querySelector(".desk-field")!;
     this.links = [...this.field.querySelectorAll<HTMLAnchorElement>(".piece")];
-    this.trace = this.field.querySelector("canvas")?.getContext("2d") ?? null;
+    if (!this.links.length) return;
     this.connectMonitor(signal);
-    this.engine.gravity.y = 0;
-    this.querySelector<HTMLElement>(".play-controls")!.hidden = false;
+    const gait = this.querySelector<HTMLElement>(".gait-study");
+    if (gait) connectGait(gait, signal);
+    this.field.addEventListener("pointerdown", this.down, {signal});
+    this.field.addEventListener("pointermove", this.move, {signal});
+    this.field.addEventListener("pointerup", this.up, {signal});
+    this.field.addEventListener("pointercancel", this.cancel, {signal});
+    this.field.addEventListener("lostpointercapture", this.cancel, {signal});
+    this.querySelector("[data-action=gravity]")!.addEventListener("click", () => {
+      if (!this.engine) return;
+      const on = !this.engine.gravity.y;
+      this.engine.gravity.y = on ? 1 : 0;
+      this.querySelector("[data-action=gravity]")!.setAttribute("aria-pressed", String(on));
+      this.release();
+    }, {signal});
+    this.querySelector("[data-action=reset]")!.addEventListener("click", () => {
+      this.drop();
+      this.resetGravity();
+      this.settling = 55;
+      this.wake();
+    }, {signal});
 
-    this.addEventListener("click", this.onClick, { signal });
-    this.field.addEventListener("pointerdown", this.down, { signal });
-    this.field.addEventListener("pointermove", this.move, { signal });
-    this.field.addEventListener("pointerup", this.up, { signal });
-    this.field.addEventListener("pointercancel", this.cancel, { signal });
-    this.field.addEventListener("lostpointercapture", this.cancel, { signal });
-    this.field.addEventListener("dragstart", event => event.preventDefault(), { signal });
-    this.field.addEventListener("keydown", this.key, { signal });
-    this.dialog.addEventListener("close", () => this.wake(), { signal });
-    this.dialog.addEventListener("cancel", event => { event.preventDefault(); this.closePreview(); }, { signal });
-    document.addEventListener("visibilitychange", () => {
-      if (document.hidden) this.stop(); else this.wake();
-    }, { signal });
-    const visibility = () => {
-      if (!this.field.clientWidth) {
-        this.drop();
+    // Load physics only when the wide tray is near the viewport. All project
+    // selection and storytelling still work with regular links or touch controls.
+    const sync = async (): Promise<void> => {
+      if (signal.aborted) return;
+      if (!this.nearby || !this.field.clientWidth || document.hidden) {
         this.stop();
-        if (this.dialog.open) this.dialog.close();
-      } else if (this.field.clientWidth !== this.width || this.field.clientHeight !== this.height) {
-        this.arrange(false);
-      } else this.wake();
+        this.querySelector("video")?.pause();
+        return;
+      }
+      if (!this.motion.matches) { this.clearPhysics(); return; }
+      if (!this.physics) {
+        try {
+          const module = await import("matter-js");
+          if (signal.aborted) return;
+          this.physics = module.default;
+          return void sync();
+        } catch { return; }
+      }
+      if (!this.engine || this.field.clientWidth !== this.width || this.field.clientHeight !== this.height) this.arrange();
+      this.wake();
     };
-    document.addEventListener("portfolio:viewchange", visibility, { signal });
-    document.addEventListener("portfolio:workspacechange", visibility, { signal });
-    visibility();
-    this.observer = new ResizeObserver(visibility);
+    this.motion.addEventListener("change", sync, {signal});
+    document.addEventListener("visibilitychange", sync, {signal});
+    this.visibility = new IntersectionObserver(([entry]) => {
+      this.nearby = entry.isIntersecting;
+      if (!this.nearby) this.querySelector("video")?.pause();
+      void sync();
+    }, {rootMargin:"180px"});
+    this.visibility.observe(this);
+    this.observer = new ResizeObserver(sync);
     this.observer.observe(this.field);
+    this.setAttribute("data-ready", "");
   }
 
   disconnectedCallback() {
     this.events?.abort();
-    this.closing?.cancel();
-    this.closing = undefined;
+    this.visibility?.disconnect();
     this.observer?.disconnect();
-    this.stop();
-    this.drop();
-    Composite.clear(this.engine.world, false);
-    Engine.clear(this.engine);
-    this.tokens = [];
-  }
-
-  private arrange(animate: boolean, shuffle = false) {
-    this.drop();
-    this.width = this.field.clientWidth;
-    this.height = this.field.clientHeight;
-    if (!this.width || !this.height) return;
-    if (this.trace) {
-      const ratio = Math.min(window.devicePixelRatio || 1, 2);
-      this.trace.canvas.width = Math.round(this.width * ratio);
-      this.trace.canvas.height = Math.round(this.height * ratio);
-      this.trace.setTransform(ratio, 0, 0, ratio, 0, 0);
-    }
-    const previous = new Map(this.tokens.map(token => [token.link, token.body]));
-    Composite.clear(this.engine.world, false);
-    Engine.clear(this.engine);
-    const w = this.width, h = this.height, ceiling = w <= 570 ? 51 : 59;
-    const wall = { isStatic: true, restitution: .47, friction: .29 };
-    Composite.add(this.engine.world, [
-      Bodies.rectangle(w / 2, ceiling - 100, w + 400, 200, wall),
-      Bodies.rectangle(w / 2, h + 94, w + 400, 200, wall),
-      Bodies.rectangle(-96, h / 2, 200, h + 400, wall),
-      Bodies.rectangle(w + 96, h / 2, 200, h + 400, wall),
-    ]);
-    const places = positions(this.links.length, w <= 555);
-    const shift = shuffle && this.links.length > 1 ? 1 + Math.floor(Math.random() * (this.links.length - 1)) : 0;
-    this.tokens = this.links.map((link, i) => {
-      const slot = (i + shift) % this.links.length;
-      const [nx, ny] = places[slot];
-      const bw = link.offsetWidth, bh = link.offsetHeight;
-      const home = { x: limit(w * nx, bw / 2 + 12, w - bw / 2 - 12), y: limit(h * ny, ceiling + bh / 2 + 8, h - bh / 2 - 14) };
-      const angle = angles[slot] * (shuffle ? -1 : 1);
-      const old = previous.get(link);
-      const start = !animate ? home : old?.position ?? { x: home.x * .64 + w * .18, y: home.y * .69 + h * .14 };
-      const body = Bodies.rectangle(start.x, start.y, bw, bh, {
-        chamfer: { radius: Math.min(15, bw * .09) }, restitution: .59, friction: .25, frictionAir: .027, sleepThreshold: 42,
-      });
-      Body.setAngle(body, animate ? old?.angle ?? angle * 3.3 : angle);
-      Composite.add(this.engine.world, body);
-      return { link, body, home, angle, trail: [] };
-    });
-    this.returning = animate && !this.quiet.matches ? 62 : 0;
-    this.engine.gravity.y = this.returning ? 0 : Number(this.gravity);
-    if (!this.returning && !this.gravity) this.tokens.forEach(token => Sleeping.set(token.body, true));
-    this.paint();
-    this.wake();
-  }
-
-  private paint() {
-    const ctx = this.trace;
-    ctx?.clearRect(0, 0, this.width, this.height);
-    for (const { body, link, trail } of this.tokens) {
-      link.style.transform = `translate3d(${body.position.x.toFixed(2)}px,${body.position.y.toFixed(2)}px,0) translate(-50%,-50%) rotate(${body.angle.toFixed(4)}rad)`;
-      if (!ctx) continue;
-      const {x,y} = body.position;
-      if (link.hasAttribute("data-tuned")) {
-        const edge = this.height * .52;
-        ctx.strokeStyle = "#e48f55"; ctx.lineWidth = 1.5;
-        ctx.beginPath(); ctx.moveTo(0, edge);
-        ctx.bezierCurveTo(x*.46, edge, x*.42, y, x, y); ctx.stroke();
-      }
-      if (this.quiet.matches || body.isSleeping) { trail.length = 0; continue; }
-      trail.push({x,y});
-      if (trail.length > 16) trail.shift();
-      if (body.speed < 1.6) continue;
-      ctx.strokeStyle = "#ffad58"; ctx.lineCap = "round";
-      for (let i=1; i<trail.length; i++) {
-        ctx.lineWidth = i * .36; ctx.globalAlpha = i / trail.length * .68;
-        ctx.beginPath(); ctx.moveTo(trail[i-1].x,trail[i-1].y); ctx.lineTo(trail[i].x,trail[i].y); ctx.stroke();
-      }
-      ctx.globalAlpha = 1;
-    }
+    this.querySelector("video")?.pause();
+    this.clearPhysics();
   }
 
   private connectMonitor(signal: AbortSignal) {
-    const monitor = this.querySelector<HTMLElement>(".desk-monitor");
-    if (!monitor || !this.links.length) return;
-    const frames = [...monitor.querySelectorAll<HTMLElement>(".monitor-frame")];
-    const screen = monitor.querySelector<HTMLAnchorElement>(".monitor-screen")!;
-    const title = monitor.querySelector<HTMLAnchorElement>(".monitor-title")!;
-    const caption = monitor.querySelector<HTMLElement>(".monitor-caption")!;
-    const flag = monitor.querySelector<HTMLElement>("[data-kind-label]")!;
-    const dial = monitor.querySelector<HTMLElement>(".monitor-dial i")!;
-    const range = monitor.querySelector<HTMLInputElement>(".monitor-dial input")!;
-    const status = monitor.querySelector<HTMLElement>("[data-tune-status]")!;
-    const controls = monitor.querySelector<HTMLElement>(".monitor-controls")!;
-    const play = monitor.querySelector<HTMLButtonElement>(".monitor-play")!;
-    let current = Math.max(0, this.links.findIndex(link => link.hasAttribute("data-tuned")));
-    const currentClip = () => frames[current].querySelector("video");
-    const updatePlay = () => {
-      const clip = currentClip();
-      play.hidden = !clip || !clip.canPlayType("video/mp4");
-      const playing = clip && !clip.paused;
-      play.setAttribute("aria-label", playing ? "Pause demo" : "Play demo");
-      play.querySelector("span")!.textContent = playing ? "Ⅱ" : "▶";
+    const frames = [...this.querySelectorAll<HTMLElement>(".monitor-frame")];
+    const notes = [...this.querySelectorAll<HTMLElement>(".monitor-selection")];
+    const controls = this.querySelector<HTMLElement>(".monitor-controls")!;
+    const dial = controls.querySelector<HTMLElement>("i")!;
+    const range = controls.querySelector<HTMLInputElement>("input")!;
+    const status = this.querySelector<HTMLElement>("[data-tune-status]")!;
+    const updateLinks = () => {
+      const search = new URLSearchParams(location.search);
+      for (const [index, link] of this.links.entries()) {
+        const key = link.dataset.shell === "window" ? "tool" : "side";
+        const destination = new URL(link.href);
+        destination.searchParams.set("from", "desk");
+        const value = search.get(key);
+        if (value && (link.dataset.shell === "window" || link.dataset.shell === "robot")) destination.searchParams.set(key, value);
+        notes[index].querySelector<HTMLAnchorElement>(".desk-story")!.href = destination.href;
+      }
     };
-    play.addEventListener("click", () => {
-      const clip = currentClip();
-      if (!clip) return;
-      if (!clip.paused) { clip.pause(); return; }
-      clip.hidden = false;
-      clip.play().catch(() => { clip.hidden = true; updatePlay(); });
-    }, {signal});
-    monitor.querySelectorAll("video").forEach(clip => {
-      clip.addEventListener("play", updatePlay, {signal});
-      clip.addEventListener("pause", updatePlay, {signal});
-      clip.addEventListener("ended", () => { clip.hidden = true; updatePlay(); }, {signal});
-    });
-    const stopHiddenClip = () => {
-      if (document.hidden || !monitor.getClientRects().length) currentClip()?.pause();
-    };
-    document.addEventListener("visibilitychange", stopHiddenClip, {signal});
-    document.addEventListener("portfolio:workspacechange", stopHiddenClip, {signal});
-    document.addEventListener("portfolio:viewchange", stopHiddenClip, {signal});
-    signal.addEventListener("abort", () => currentClip()?.pause(), {once:true});
-    updatePlay();
-    let angle = current * 360 / frames.length;
-    dial.style.transform = `rotate(${angle}deg)`;
-    const select = (next: number, announce = false) => {
+    let angle = 0;
+    const select = (next: number, record = true) => {
       const index = (next + frames.length) % frames.length;
-      if (index === current) return;
       const link = this.links[index];
-      const clip = currentClip();
-      if (clip) { clip.pause(); clip.hidden = true; clip.currentTime = 0; }
-      frames[current].hidden = true;
-      this.links[current].removeAttribute("data-tuned");
-      angle += (next-current) * 360 / frames.length;
-      current = index;
-      frames[index].hidden = false;
-      updatePlay();
-      link.setAttribute("data-tuned", "");
-      title.href = screen.href = link.href;
-      title.textContent = link.querySelector(".object-label")!.textContent;
-      caption.textContent = link.querySelector(".piece-caption")!.textContent;
-      flag.textContent = link.dataset.group === "writing" ? "Writing" : "Project";
-      screen.setAttribute("aria-label", "Open " + link.getAttribute("aria-label"));
-      dial.style.transform = `rotate(${angle}deg)`;
-      range.value = String(index+1);
-      range.setAttribute("aria-valuetext", title.textContent ?? "");
-      if (announce) status.textContent = `${index+1} of ${frames.length}. ${title.textContent}. ${caption.textContent}`;
-      if (!this.quiet.matches) {
-        frames[index].getAnimations().forEach(animation => animation.cancel());
-        frames[index].animate([
-          {clipPath:"inset(47% 0 47%)", transform:"scale(1.04)"},
-          {clipPath:"inset(0)", transform:"scale(1)"}
-        ], {duration:300, easing:"cubic-bezier(.16,.85,.2,1)"});
+      const name = link.getAttribute("aria-label")!;
+      const clip = frames[index].querySelector("video");
+      if (clip?.dataset.poster && !clip.poster) clip.poster = clip.dataset.poster;
+      if (index !== this.current) {
+        frames[this.current].querySelector("video")?.pause();
+        if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          frames[index].animate([{opacity:.3,transform:"translateY(6px)"},{opacity:1,transform:"none"}],
+            {duration:220, easing:"ease-out"});
+        }
+      }
+      angle += (next - this.current) * 360 / frames.length;
+      this.current = index;
+      this.links.forEach((item, i) => {
+        const active = index === i;
+        item.toggleAttribute("data-tuned", active);
+        item.setAttribute("aria-pressed", String(active));
+        frames[i].hidden = !active;
+        notes[i].inert = !active;
+      });
+      dial.style.transform = 'rotate(' + angle + 'deg)';
+      range.value = String(index + 1);
+      range.setAttribute("aria-valuetext", name);
+      if (record) {
+        status.textContent = name + '. ' + notes[index].querySelector("p")!.textContent;
+        const url = new URL(location.href);
+        if (index === 0) url.searchParams.delete("desk");
+        else url.searchParams.set("desk", link.dataset.slug!);
+        if (url.href !== location.href) history.replaceState(history.state, "", url);
       }
       this.paint();
     };
-    this.links.forEach((link, index) => {
-      link.addEventListener("pointerdown", () => select(index), {signal});
-      link.addEventListener("focus", () => select(index), {signal});
+    this.links.forEach((link, i) => {
+      link.setAttribute("role", "button");
+      link.setAttribute("aria-controls", "desk-display");
+      link.addEventListener("click", event => {
+        if (event.ctrlKey || event.altKey || event.metaKey || event.shiftKey || event.button !== 0) return;
+        event.preventDefault();
+        if (i !== this.current) select(i);
+      }, {signal});
+      link.addEventListener("keydown", event => {
+        if (event.key === " ") { event.preventDefault(); select(i); }
+      }, {signal});
     });
-    controls.hidden = frames.length <= 1;
-    range.addEventListener("input", () => select(Number(range.value)-1), {signal});
+    controls.hidden = frames.length < 2;
+    range.addEventListener("input", () => select(range.valueAsNumber-1), {signal});
     controls.querySelectorAll<HTMLButtonElement>("button").forEach(button =>
-      button.addEventListener("click", () => select(current + Number(button.dataset.tune), true), {signal}));
+      button.addEventListener("click", () => select(this.current + Number(button.dataset.tune)), {signal}));
+    this.select = select;
+    const restore = () => {
+      const slug = new URLSearchParams(location.search).get("desk");
+      select(Math.max(0, this.links.findIndex(link => link.dataset.slug === slug)), false);
+      updateLinks();
+    };
+    document.addEventListener("portfolio:evidence", updateLinks, {signal});
+    document.addEventListener("astro:page-load", restore, {signal});
+    window.addEventListener("popstate", restore, {signal});
+    restore();
+  }
+
+  private clearPhysics() {
+    this.drop();
+    this.stop();
+    if (!this.engine) return;
+    this.resetGravity();
+    this.physics!.Composite.clear(this.engine.world, false);
+    this.physics!.Engine.clear(this.engine);
+    this.engine = undefined;
+    this.tokens = [];
+    for (const link of this.links) link.style.removeProperty("transform");
+    this.removeAttribute("data-placed");
+    this.removeAttribute("data-physics");
+  }
+
+  private resetGravity() {
+    if (this.engine) this.engine.gravity.y = 0;
+    this.querySelector("[data-action=gravity]")?.setAttribute("aria-pressed", "false");
+  }
+
+  private arrange() {
+    this.clearPhysics();
+    this.setAttribute("data-physics","");
+    const {Engine, Bodies, Composite, Body, Sleeping} = this.physics!;
+    const engine = this.engine = Engine.create({enableSleeping:true});
+    engine.gravity.y = 0;
+    const w = this.width = this.field.clientWidth;
+    const h = this.height = this.field.clientHeight;
+    const canvas = this.querySelector("canvas.desk-trace") as HTMLCanvasElement;
+    canvas.width = 2*w;
+    canvas.height = 2*h;
+    canvas.getContext("2d")?.scale(2,2);
+    const wall = { isStatic:true, restitution:.45, friction:.3 };
+    Composite.add(engine.world, [
+      Bodies.rectangle(w / 2, -88, w + 400, 200, wall),
+      Bodies.rectangle(w / 2, h + 88, w + 400, 200, wall),
+      Bodies.rectangle(-88, h / 2, 200, h + 400, wall),
+      Bodies.rectangle(w + 88, h / 2, 200, h + 400, wall),
+    ]);
+    // Measure the same grid used before JS loads instead of hard-coding centers.
+    const slots = this.links.map(link => ({
+      x:link.offsetLeft + link.offsetWidth/2, y:link.offsetTop + link.offsetHeight/2,
+      angle:parseFloat(getComputedStyle(link).getPropertyValue("--tilt")) * Math.PI/180,
+    }));
+    this.tokens = this.links.map((link,index) => {
+      const {x,y,angle} = slots[index];
+      const body = Bodies.rectangle(x,y,link.offsetWidth,link.offsetHeight,{
+        chamfer:{radius:10}, restitution:.55, friction:.26, frictionAir:.032, sleepThreshold:36,
+      });
+      Body.setAngle(body, angle);
+      Composite.add(engine.world, body);
+      Sleeping.set(body, true);
+      return {link,body,home:{x,y},angle};
+    });
+    this.settling = 0;
+    this.setAttribute("data-placed","");
+    this.paint();
+  }
+
+  private paint() {
+    if (!this.engine) return;
+    const canvas = this.querySelector<HTMLCanvasElement>(".desk-trace")!;
+    const ctx = canvas.getContext("2d");
+    ctx?.clearRect(0,0,this.width,this.height);
+    for (const {body, link} of this.tokens) {
+      const {x,y} = body.position;
+      if (this.drag?.token.link === link && this.drag.joint && this.drag.last.x < 0) {
+        // Carry the actual object onto the neighbouring display while its
+        // physical body stays inside the tray, ready for the release gesture.
+        link.style.transform = 'translate3d(' + this.drag.last.x + 'px,' + this.drag.last.y + 'px,0) translate(-50%,-50%) rotate(-5deg)';
+      } else {
+        link.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0) translate(-50%,-50%) rotate(' + body.angle + 'rad)';
+      }
+      if (ctx && link.hasAttribute("data-tuned")) {
+        ctx.strokeStyle = "#ff723d";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(0, this.height / 2);
+        ctx.bezierCurveTo(x*.42, this.height / 2, x*.48, y, x, y);
+        ctx.stroke();
+      }
+    }
   }
 
   private stop() {
     cancelAnimationFrame(this.request);
-    this.request = 0;
-    this.lastFrame = 0;
-    this.accumulated = 0;
+    this.request = this.lastFrame = this.accumulated = 0;
   }
 
   private wake() {
-    if (!this.request && !document.hidden && !this.dialog.open && this.field.clientWidth) this.request = requestAnimationFrame(this.frame);
+    if (!this.request && this.engine && !document.hidden && this.nearby) this.request = requestAnimationFrame(this.frame);
   }
 
   private frame = (time: number) => {
     this.request = 0;
-    if (document.hidden || this.dialog.open) { this.stop(); return; }
-    this.accumulated += this.lastFrame ? Math.min(50, time - this.lastFrame) : step;
+    const {Sleeping, Body, Engine} = this.physics!;
+    this.accumulated += this.lastFrame ? Math.min(50, time-this.lastFrame) : step;
     this.lastFrame = time;
     while (this.accumulated >= step) {
-      if (this.returning > 0) {
-        for (const { body, home, angle } of this.tokens) {
-          Sleeping.set(body, false);
+      for (const {body, home, angle} of this.tokens) {
+        if (this.settling) {
+          Sleeping.set(body,false);
           Body.setVelocity(body, {
-            x: body.velocity.x * .74 + (home.x - body.position.x) * .065,
-            y: body.velocity.y * .74 + (home.y - body.position.y) * .065,
+            x:body.velocity.x*.74 + (home.x-body.position.x)*.065,
+            y:body.velocity.y*.74 + (home.y-body.position.y)*.065,
           });
-          Body.setAngularVelocity(body, body.angularVelocity * .66 + (angle - body.angle) * .075);
-        }
-        if (--this.returning === 0) this.engine.gravity.y = Number(this.gravity);
-      }
-      Engine.update(this.engine, step);
-      if (this.gravity) {
-        for (const {body} of this.tokens) {
-          if (body.isSleeping || body === this.drag?.token.body) continue;
-          const tilt = limit(body.angle, -.24, .24);
-          if (body.angle !== tilt) {
-            Body.setAngle(body, tilt);
-            Body.setAngularVelocity(body, 0);
-          }
+          Body.setAngularVelocity(body, body.angularVelocity*.66 + (angle-body.angle)*.075);
+        } else if (body !== this.drag?.token.body && Math.abs(body.angle) > .26) {
+          Body.setAngle(body, limit(body.angle,-.26,.26));
+          Body.setAngularVelocity(body,0);
         }
       }
+      if (this.settling) this.settling--;
+      Engine.update(this.engine!,step);
       this.accumulated -= step;
     }
     this.paint();
-    if (this.returning || this.drag?.joint || this.tokens.some(t => !t.body.isSleeping)) this.wake();
+    if (this.settling || this.drag?.joint || this.tokens.some(t => !t.body.isSleeping)) this.wake();
     else this.stop();
   };
 
-  private free() {
-    this.returning = 0;
-    this.engine.gravity.y = Number(this.gravity);
-    this.tokens.forEach(token => Sleeping.set(token.body, false));
+  private release() {
+    this.settling = 0;
+    this.tokens.forEach(token => this.physics!.Sleeping.set(token.body, false));
     this.wake();
   }
 
-  private point(event: PointerEvent | MouseEvent): Point {
+  private point(event: PointerEvent): Point {
     const rect = this.field.getBoundingClientRect();
-    return { x: event.clientX - rect.left, y: event.clientY - rect.top };
+    return { x:event.clientX - rect.left, y:event.clientY - rect.top };
   }
 
   private down = (event: PointerEvent) => {
-    if (this.drag || !event.isPrimary || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    if (!this.engine || this.drag || !event.isPrimary || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     const link = (event.target as Element).closest<HTMLAnchorElement>(".piece");
     const token = this.tokens.find(t => t.link === link);
     if (!token) return;
-    this.suppress = undefined;
     const p = this.point(event);
-    this.drag = { id: event.pointerId, token, start: p, last: p, at: performance.now(), speed: { x: 0, y: 0 } };
+    this.drag = {id:event.pointerId, token, start:p, last:p, at:performance.now(), speed:{x:0,y:0}};
     token.link.setPointerCapture(event.pointerId);
   };
 
   private move = (event: PointerEvent) => {
     const d = this.drag;
     if (!d || event.pointerId !== d.id) return;
+    const {Vector, Composite, Constraint} = this.physics!;
     const p = this.point(event);
     if (!d.joint) {
-      if (Vector.magnitude(Vector.sub(p, d.start)) < 6) return;
-      this.free();
-      d.joint = Constraint.create({ pointA: p, bodyB: d.token.body, pointB: Vector.sub(d.start, d.token.body.position), length: 0, stiffness: .22, damping: .16 });
-      Composite.add(this.engine.world, d.joint);
-      d.token.link.setAttribute("data-held", "");
+      if (Vector.magnitude(Vector.sub(p,d.start)) < 6) return;
+      this.release();
+      d.joint = Constraint.create({pointA:p, bodyB:d.token.body, pointB:Vector.sub(d.start,d.token.body.position), length:0, stiffness:.22, damping:.16});
+      Composite.add(this.engine!.world,d.joint);
+      d.token.link.setAttribute("data-held","");
     }
-    const now = performance.now(), dt = Math.max(8, now - d.at);
-    d.speed = Vector.add(Vector.mult(d.speed, .35), Vector.mult(Vector.sub(p, d.last), .65 * step / dt));
-    d.joint.pointA = { x: limit(p.x, 4, this.width - 4), y: limit(p.y, 54, this.height - 6) };
+    const now = performance.now(), dt = Math.max(8,now-d.at);
+    d.speed = Vector.add(Vector.mult(d.speed,.35), Vector.mult(Vector.sub(p,d.last),.65*step/dt));
+    d.joint.pointA = {x:limit(p.x,8,this.width-8), y:limit(p.y,8,this.height-8)};
     d.last = p;
     d.at = now;
+    this.toggleAttribute("data-receiving",p.x < 0);
   };
 
   private up = (event: PointerEvent) => {
     const d = this.drag;
     if (!d || event.pointerId !== d.id) return;
     if (d.joint) {
+      const index = this.links.indexOf(d.token.link);
+      if (index !== this.current) this.select(index);
       const factor = performance.now() - d.at > 90 ? 0 : 1;
-      Body.setVelocity(d.token.body, { x: limit(d.speed.x * factor, -22, 22), y: limit(d.speed.y * factor, -22, 22) });
-      Body.setAngularVelocity(d.token.body, limit(d.token.body.angularVelocity, -.13, .13));
-      this.suppress = d.token.link;
+      this.physics!.Body.setVelocity(d.token.body,{x:limit(d.speed.x*factor,-18,18),y:limit(d.speed.y*factor,-18,18)});
     }
     this.drop();
   };
@@ -352,102 +381,10 @@ class KineticDesk extends HTMLElement {
     const d = this.drag;
     if (!d) return;
     this.drag = undefined;
-    if (d.joint) Composite.remove(this.engine.world, d.joint);
+    if (d.joint) this.physics!.Composite.remove(this.engine!.world,d.joint);
     d.token.link.removeAttribute("data-held");
+    this.removeAttribute("data-receiving");
     if (d.token.link.hasPointerCapture(d.id)) d.token.link.releasePointerCapture(d.id);
-  }
-
-  private push(point: Point) {
-    this.free();
-    for (const { body } of this.tokens) {
-      const delta = Vector.sub(body.position, point);
-      const distance = Math.max(1, Vector.magnitude(delta));
-      const power = Math.max(0, 1 - distance / (this.width * .55)) * 17;
-      Body.setVelocity(body, Vector.add(body.velocity, Vector.mult(delta, power / distance)));
-    }
-    if (this.quiet.matches) return;
-    const ring = document.createElement("i");
-    ring.className = "shock";
-    ring.style.left = point.x + "px"; ring.style.top = point.y + "px";
-    this.field.append(ring);
-    const wave = ring.animate([{ transform: "scale(.2)", opacity: .85 }, { transform: "scale(3.5)", opacity: 0 }], { duration: 440, easing: "ease-out" });
-    wave.onfinish = () => ring.remove();
-  }
-
-  private key = (event: KeyboardEvent) => {
-    const link = (event.target as Element).closest<HTMLAnchorElement>(".piece");
-    const t = this.tokens.find(t => t.link === link);
-    if (!t || event.metaKey || event.ctrlKey || event.altKey) return;
-    if (event.key === " ") { event.preventDefault(); this.preview(t.link); return; }
-    const arrows: Record<string, Point> = { ArrowLeft:{x:-8,y:0}, ArrowRight:{x:8,y:0}, ArrowUp:{x:0,y:-8}, ArrowDown:{x:0,y:8} };
-    const direction = arrows[event.key];
-    if (direction) { event.preventDefault(); this.free(); Body.setVelocity(t.body, direction); }
-  };
-
-  private onClick = (event: MouseEvent) => {
-    const target = event.target as Element;
-    if (this.dialog.open) {
-      const rect = this.dialog.getBoundingClientRect();
-      if (target.closest(".dismiss") || (target === this.dialog && (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom))) this.closePreview();
-      return;
-    }
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
-    const link = target.closest<HTMLAnchorElement>(".piece");
-    if (link) {
-      event.preventDefault();
-      if (this.suppress !== link || event.detail === 0) this.preview(link);
-      this.suppress = undefined;
-      return;
-    }
-    const button = target.closest<HTMLButtonElement>("button");
-    if (button?.dataset.action === "gravity") {
-      this.gravity = !this.gravity;
-      button.setAttribute("aria-pressed", String(this.gravity));
-      if (this.gravity) this.free(); else this.arrange(!this.quiet.matches);
-    } else if (button?.dataset.action === "shuffle") this.arrange(!this.quiet.matches, true);
-    else if (target === this.field) this.push(this.point(event));
-  };
-
-  private preview(link: HTMLAnchorElement) {
-    this.stop();
-    this.querySelector<HTMLVideoElement>(".monitor-frame:not([hidden]) video")?.pause();
-    this.source = link;
-    const data = link.querySelector("template")!.content;
-    const photo = link.querySelector("img");
-    const img = this.dialog.querySelector("img")!;
-    if (photo) img.src = photo.src; else img.removeAttribute("src");
-    const story = link.dataset.group === "writing";
-    this.dialog.querySelector(".peek-meta")!.textContent = (story ? "Writing" : "Project") + " · " + data.querySelector("[data-date]")!.textContent;
-    this.dialog.querySelector("h2")!.textContent = data.querySelector("[data-title]")!.textContent;
-    this.dialog.querySelector("p")!.textContent = data.querySelector("[data-description]")!.textContent;
-    const open = this.dialog.querySelector<HTMLAnchorElement>(".open-piece")!;
-    open.href = link.href;
-    open.textContent = story ? "Read article ↗" : "Read case study ↗";
-    const example = this.dialog.querySelector<HTMLAnchorElement>(".example-link")!;
-    example.hidden = !link.dataset.example;
-    if (link.dataset.example) {
-      example.href = link.dataset.example;
-      example.textContent = link.dataset.exampleLabel + " ↗";
-    } else example.removeAttribute("href");
-    this.dialog.showModal();
-    if (!this.quiet.matches) {
-      this.dialog.animate([this.folded(link), {transform:"none",opacity:1}], {duration:300,easing:"cubic-bezier(.18,.8,.23,1)"});
-    }
-  }
-
-  private folded(link: HTMLAnchorElement): Keyframe {
-    const from = link.getBoundingClientRect(), to = this.dialog.getBoundingClientRect();
-    const x = from.x + from.width / 2 - to.x - to.width / 2;
-    const y = from.y + from.height / 2 - to.y - to.height / 2;
-    return { transform: `translate(${x}px,${y}px) scale(.49)`, opacity: .1 };
-  }
-
-  private closePreview() {
-    if (this.closing) return;
-    if (this.quiet.matches || !this.source) { this.dialog.close(); return; }
-    this.dialog.getAnimations().forEach(animation => animation.cancel());
-    this.closing = this.dialog.animate([{transform:"none",opacity:1}, this.folded(this.source)], {duration:190,easing:"ease-in"});
-    this.closing.onfinish = () => { this.closing = undefined; this.dialog.close(); };
   }
 }
 if (!customElements.get("kinetic-desk")) customElements.define("kinetic-desk", KineticDesk);

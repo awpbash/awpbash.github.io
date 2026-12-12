@@ -1,7 +1,7 @@
 ---
 title: "How Do You Detect an Animal You've Never Seen?"
 description: "A roadside wildlife detector has to react quickly, even when Singapore's forests produce something outside its training data"
-pubDate: "Sep 29, 2026"
+pubDate: "2026-09-29"
 heroImage: "/projects/wildlife-edge/hero.jpg"
 kind: "reflection"
 ---

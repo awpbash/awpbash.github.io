@@ -1,0 +1,132 @@
+---
+import { categories, choices, type ChoiceId } from "./choices";
+import Glyph from "./Glyph.astro";
+const initial = categories[0].items[0];
+---
+<div class="finder">
+  <div class="categories" role="group" aria-label="Service category">
+    {categories.map((group,i) =>
+      <button type="button" data-category={group.id} data-pick={group.items[0]} data-color={group.color}
+        aria-pressed={String(i===0)} aria-controls="cloud-tasks">
+        <Glyph name={group.icon} /><span>{group.label}</span>
+      </button>
+    )}
+  </div>
+  <div class="workloads">
+    <div id="cloud-tasks">
+      <strong>I need to…</strong>
+      {categories.map((group,i) =>
+        <div data-tasks={group.id} data-color={group.color} hidden={i!==0} role="group" aria-label={group.label+" scenarios"}>
+          {group.items.map(id =>
+            <button type="button" class="task" data-pick={id} aria-pressed={String(id===initial)} aria-controls="cloud-answer">
+              <span>{choices[id].task}<b>{choices[id].title}</b></span>
+              <span class="check" aria-hidden="true">✓</span>
+            </button>
+          )}
+        </div>
+      )}
+    </div>
+    <div id="cloud-answer" aria-live="polite" aria-atomic="true">
+      {categories.map(group => group.items.map(id => {
+        const item = choices[id];
+        const storageClass = group.id==="classes";
+        const related = id==="storage" ? "Storage classes" : choices[item.related as ChoiceId].title;
+        return (
+          <div data-answer={id} data-color={group.color} hidden={id!==initial}>
+            <div class:list={["mini",{"is-class":storageClass}]}>
+              <span>{storageClass && <small>Workload</small>}{item.from}</span>
+              <i aria-hidden="true"></i>
+              <strong><Glyph name={group.icon}/>{item.title}</strong>
+              <i aria-hidden="true"></i>
+              <span>{storageClass && <small>Minimum duration</small>}{item.to}</span>
+            </div>
+            <p>{item.why}</p>
+            <div class="compare">
+              <p>{item.contrast}</p>
+              <button type="button" data-pick={item.related}>{related} →</button>
+            </div>
+            <div class="links">
+              {"map" in item && <button type="button" data-return={item.map.view} data-focus-stop={item.map.node}>
+                {item.map.view==="overview" ? "Find in Big picture" : "Find in Model lifecycle"} ↑
+              </button>}
+              <a href={"https://docs.cloud.google.com/"+item.docs}>Google Cloud docs ↗</a>
+            </div>
+          </div>
+        );
+      }))}
+    </div>
+  </div>
+</div>
+<style>
+  [hidden] {display:none !important}
+  button {font:inherit;cursor:pointer;text-align:left}
+  button:focus-visible,a:focus-visible {outline:3px solid #db6817;outline-offset:3px}
+  .categories {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px}
+  .categories button,.task {background:#fffef7;border:1px solid #acb9b7;border-radius:10px;box-shadow:0 2px #b3c0bb;color:#17292c}
+  .categories button {display:flex;flex-direction:column;align-items:center;text-align:center;justify-content:center;gap:7px;padding:10px 3px;font-size:clamp(.8rem,1.49cqw,.95rem);font-weight:660;line-height:1.14;letter-spacing:-.02em}
+  .categories button :global(svg) {color:var(--route);width:26px;height:26px}
+  .categories button:hover,.task:hover {border-color:var(--route);box-shadow:0 2px var(--route)}
+  .categories button[aria-pressed=true] {background:var(--route);color:white;box-shadow:0 2px #162936;border-color:var(--route)}
+  .categories button[aria-pressed=true] :global(svg) {color:inherit}
+  .workloads {display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:2cqw;margin-top:2.4cqw}
+  #cloud-tasks {display:flex;flex-direction:column;gap:10px}
+  #cloud-tasks strong {font-size:1.16rem;font-weight:710;letter-spacing:-.03em}
+  [data-tasks] {display:grid;gap:11px;flex:1;grid-auto-rows:1fr}
+  .task {padding:11px 4.5%;display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:clamp(.91rem,1.67cqw,1.05rem);font-weight:620;line-height:1.2}
+  .task b {display:block;color:var(--route);font-weight:670;font-size:.88em;margin-top:4px}
+  .task .check {display:grid;place-items:center;width:21px;height:21px;border:1.5px solid #9ba8a6;border-radius:50%;color:transparent;flex:none;font-size:.84rem}
+  .task[aria-pressed=true] {border-color:var(--route);box-shadow:0 0 0 1px var(--route),0 3px var(--route);background:color-mix(in srgb,var(--route) 9%,#fffef7)}
+  .task[aria-pressed=true] .check {background:var(--route);border-color:var(--route);color:white}
+  #cloud-answer {display:grid;min-width:0;scroll-margin-bottom:12px}
+  [data-answer] {display:flex;flex-direction:column;background:#fffef6;border-radius:14px;border:1px solid #bfc7be;overflow:hidden;font-size:clamp(.94rem,1.62cqw,1.04rem);line-height:1.42}
+  .mini {display:grid;grid-template-columns:minmax(0,1fr) 7% minmax(0,1.4fr) 7% minmax(0,1fr);align-items:center;justify-items:stretch;text-align:center;padding:18px 3%;background:#142e37;color:white;line-height:1.18}
+  .mini span {font-size:.89em;font-weight:600}
+  .mini small {display:block;color:#bbd1d3;font-size:.87em;margin-bottom:5px}
+  .mini strong {display:flex;flex-direction:column;align-items:center;color:#163335;background:#d8f390;border-radius:10px;gap:6px;padding:11px 3px;box-shadow:0 3px #8eaa51;letter-spacing:-.025em;font-size:1.08em;overflow-wrap:anywhere}
+  .mini strong :global(svg) {width:26px;height:26px}
+  .mini i {position:relative;height:2px;background:#d8f390;margin:0 5px}
+  .mini:not(.is-class) i::after {content:"";position:absolute;top:-3px;right:0;border:solid #d8f390;border-width:2px 2px 0 0;transform:rotate(45deg);width:8px;height:8px}
+  .is-class i {background:none;border-top:2px dotted #d8f390}
+  @media (prefers-reduced-motion:no-preference) {
+    .mini:not(.is-class) i::before {content:"";position:absolute;width:8px;height:8px;background:#d8f390;border-radius:50%;top:-3px;animation:pass .65s ease-in-out both}
+    .mini:not(.is-class) i:last-of-type::before {animation-delay:.67s}
+    @keyframes pass {0%{opacity:0;left:-3px} 30%,75%{opacity:1} 100%{opacity:0;left:95%}}
+  }
+  [data-answer]>p {margin:16px 5%}
+  .compare {margin:0 5% 14px;border-left:3px solid var(--route);padding-left:12px;font-size:.92em;color:#385056}
+  .compare p {margin:0 0 3px}
+  .compare button,.links button {font-weight:700;color:var(--route);padding:6px 0}
+  .links {margin:auto 5% 0;border-top:1px solid #d6dcd3;padding:10px 0;display:flex;align-items:center;gap:4px 15px;flex-wrap:wrap;font-size:.85rem}
+  .links a {margin-left:auto;color:#174fa5;padding:6px 0;text-decoration:underline;text-underline-offset:3px}
+  .links button:hover,.compare button:hover {text-decoration:underline;text-underline-offset:3px}
+  @container (max-width:800px) {
+    .categories {grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+    .categories button {flex-direction:row;gap:6px}
+    .categories button :global(svg) {width:20px;height:20px;flex:none}
+    .mini {padding-inline:2%}
+    .mini span {font-size:.82em}
+    .mini strong {font-size:.98em}
+  }
+  @container (max-width:675px) {
+    .workloads {grid-template-columns:1fr;gap:15px;margin-top:13px}
+    .categories button {font-size:clamp(.73rem,3cqw,.86rem);padding:7px 4px;min-height:46px}
+    #cloud-tasks {gap:7px}
+    #cloud-tasks strong {font-size:1rem}
+    [data-tasks] {gap:8px;grid-auto-rows:auto}
+    .task {padding:8px 3%;font-size:.87rem;min-height:46px}
+    .task span:first-child {display:grid;grid-template-columns:1.8fr 1fr;gap:8px;width:100%;align-items:center}
+    .task b {margin:0;font-size:.94em}
+    .task .check {width:17px;height:17px;font-size:.7rem}
+    .mini {padding-block:13px}
+    .mini strong {font-size:clamp(.76rem,3.5cqw,.96rem)}
+    .mini strong :global(svg) {height:20px;width:20px}
+    .mini i {margin:0 2px}
+    .mini span {font-size:clamp(.73rem,3.25cqw,.87rem)}
+    .links {padding:6px 0}
+  }
+  @container (max-width:425px) {
+    .categories button {flex-direction:column;gap:4px;padding-block:6px}
+    .categories button :global(svg) {width:17px;height:17px}
+    .task {font-size:.82rem}
+  }
+</style>

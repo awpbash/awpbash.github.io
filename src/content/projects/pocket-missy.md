@@ -1,7 +1,7 @@
 ---
 title: "Pocket Missy"
-description: "An AI healthcare companion for Singapore seniors that unifies vitals, prescriptions, and records, with a multilingual chatbot powered by vector search and RAG. Winner of HealthHack 2025 Intersystems Challenge."
-pubDate: "July 2025"
+description: "We built a multilingual chat app so seniors and caregivers could look up prescriptions, vitals and care history together. Pocket Missy won the InterSystems Challenge at HealthHack 2025."
+pubDate: "2025-07-01"
 heroImage: "/projects/pocket-missy/pocketmissy1.png"
 badge: "HealthHack 2025"
 stack: ["rag", "llm"]
@@ -11,17 +11,11 @@ repo: "https://github.com/awpbash/healthhack"
 tools: ["azure-openai", "intersystems-iris"]
 ---
 
-Pocket Missy is an AI healthcare companion for Singapore seniors. The pitch is simple: an elderly user opens one app instead of five, gets their vitals, prescriptions, and care history in one view, and asks questions in plain language. Underneath it's RAG over the user's own data with InterSystems IRIS vector search and Azure OpenAI for the chat.
+One of the judges worked in elderly care. They tried the chatbot and went straight into questions about deployment. That’s the bit of HealthHack I remember best.
 
-Built at HealthHack 2025, where it won the InterSystems Challenge.
+## Why we built it
 
-## Why this exists
-
-Healthcare for seniors in Singapore is fragmented in a frustratingly avoidable way. Vitals from one app, appointments from another, prescriptions from a third, records from the hospital portal that an 80-year-old is realistically never going to log into. The result is that symptoms get underreported, prescriptions get missed, and the clinician on the other end has no continuous picture of what's going on between visits.
-
-On the clinician side, the data exists. It's just buried in different systems with different schemas, and a doctor with twelve minutes per consultation isn't going to surface useful patterns from a stream of wearable data.
-
-We wanted one surface that worked for both: simple enough for a senior to use without a tutorial, and rich enough that a clinician could ask "how was this person sleeping last week" and get a real answer.
+A senior might have their prescriptions in one app, appointments in another and hospital records in a portal they rarely open. We wanted a caregiver to be able to ask a simple question like “How was this person sleeping last week?” without having to piece the answer together by hand.
 
 ## What's in it
 
@@ -69,7 +63,7 @@ This was my first real run at LLMs and prompt engineering, and the lessons came 
 - **IRIS locally was a setup story of its own.** Running the database on our hackathon laptops took non-trivial effort, and the embedding pipeline plus the RAG plus the Azure OpenAI call needed custom glue we had to write under time pressure.
 - **Multilingual broke our prompt structure.** Switching languages didn't just mean translating output, it meant rethinking which medical terms to keep in English (drug names) and which to localise (symptom descriptions). Each language we added doubled the testing surface.
 
-Despite all that, we came out with a working multilingual RAG pipeline and a real demo. The InterSystems Challenge win was nice; the part that stuck with me was watching one of the judges, who works in elderly care, try the chatbot and immediately ask follow-up questions about deployment.
+
 
 ## The Team
 

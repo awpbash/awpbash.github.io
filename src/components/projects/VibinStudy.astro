@@ -1,0 +1,59 @@
+---
+const cuts = [
+  ["gingham", "Gingham", "Lime drink on red and white gingham"],
+  ["pastry", "Pastry", "A Danish and a green drink under a yellow umbrella"],
+  ["toast", "Toast", "Toast and a green drink on a white table"],
+];
+---
+<vibin-study class="not-prose">
+  <video controls playsinline preload="none" loop muted poster="/projects/vibin/gingham.webp" aria-label={cuts[0][2]+", silent generated video"}>
+    <source src="/projects/vibin/gingham.webm" type="video/webm" />
+    <source src="/projects/vibin/gingham.mp4" type="video/mp4" />
+  </video>
+  <div role="group" aria-label="Choose a generated clip">
+    {cuts.map(([id,name,alt],i)=><button type="button" data-cut={id} data-description={alt} aria-pressed={String(i===0)}>
+      <img loading="lazy" src={"/projects/vibin/"+id+".webp"} alt="" />{name}
+    </button>)}
+  </div>
+  <small>Generated clips · 8 seconds each · No audio</small>
+</vibin-study>
+<script>
+  class VibinStudy extends HTMLElement {
+    private pause = () => this.querySelector("video")?.pause();
+    private choose = (event:MouseEvent) => {
+      const button = event.target instanceof Element ? event.target.closest("button") : null;
+      if (!button) return;
+      const video = this.querySelector("video")!;
+      if (button.getAttribute("aria-pressed")!=="true") {
+        this.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b===button)));
+        const base = "/projects/vibin/"+button.dataset.cut;
+        video.poster = base+".webp";
+        video.setAttribute("aria-label",button.dataset.description+", silent generated video");
+        video.querySelectorAll("source").forEach(source=>source.src=base+"."+source.type.split("/")[1]);
+        video.load();
+      }
+      void video.play().catch(()=>{ /* The native play button remains available. */ });
+    };
+    connectedCallback(){
+      this.addEventListener("click",this.choose);
+      document.addEventListener("portfolio:viewchange",this.pause);
+    }
+    disconnectedCallback(){
+      this.removeEventListener("click",this.choose);
+      document.removeEventListener("portfolio:viewchange",this.pause);
+    }
+  }
+  if(!customElements.get("vibin-study")) customElements.define("vibin-study",VibinStudy);
+</script>
+<style>
+  vibin-study {display:block;min-width:0;background:#282a20;color:#fffbe8;font:570 .87rem/1.3 "Instrument Sans",sans-serif;container-type:inline-size}
+  video {display:block;aspect-ratio:16/9;background:#161610}
+  div,button {display:flex;align-items:center;gap:6px}
+  div {padding:12px 12px 0}
+  button {border-radius:9px;padding:6px;min-height:44px;flex:1;justify-content:center;color:inherit;background:#424536;cursor:pointer;font:inherit}
+  button[aria-pressed="true"] {background:#f2e396;color:#241f0d}
+  button:focus-visible {outline:2px solid white;outline-offset:2px}
+  img {width:clamp(32px,9cqw,52px);height:32px;border-radius:5px;object-fit:cover}
+  small {display:block;font-size:.78rem;color:#dedbc5;padding:10px 14px 12px}
+  @container(max-width:360px) {button{flex-direction:column} img{width:100%}}
+</style>

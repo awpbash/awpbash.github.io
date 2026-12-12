@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 470" width="800" height="470">
+  <title>A red train crossing a mountain lake</title>
+  <defs>
+    <g id="car">
+      <rect width="144" height="46" rx="7" fill="#c7392d"/>
+      <path d="M3 6H141M0 36H144" stroke="#fff1ce" stroke-width="5"/>
+      <path d="M9 14h16v14H9zm22 0h16v14H31zm22 0h16v14H53zm22 0h16v14H75zm22 0h16v14H97zm22 0h16v14h-16z" fill="#203552"/>
+    </g>
+    <path id="pine" d="M0 0l-22 56h10l-20 37h13l-27 45h92L19 93h13L12 56h10z"/>
+  </defs>
+  <path fill="#91c6dc" d="M0 0h800v470H0z"/>
+  <circle cx="282" cy="119" r="84" fill="#ffc56f"/>
+  <path fill="#fff0ce" d="M0 86h119l74 11H0zm633-30h167v19H521zM266 149h153l-34-11h-66z"/>
+  <path fill="#6388ab" d="M0 205 119 113l98 84L320 94l44 36 81-92 114 113 85-68 156 141v78H0Z"/>
+  <path fill="#fdf1d6" d="m257 157 63-63 44 36 81-92 94 94-75-45 19 54-52-45-17 32-8-13-37 51-49-45-14 21-14-7z"/>
+  <path fill="#365577" d="M0 139 78 168l72 34 32-8 89 56 122-41 67 7 128-56 41 14 89-77 82 35v170H0Z"/>
+  <path fill="#254a5e" d="M0 224 125 202l190 61 178-3 200-46 107-46v130H0Z"/>
+  <path fill="#72bbba" d="M0 283h800v187H0z"/>
+  <path fill="#408a99" d="m0 283 285 8-84 10 158 8-202 12 504-2-168-15 102-11 205-10v187H0z"/>
+  <path d="M366 296h93m-43 14h73m-253 77h170m49 13h45m-157 21h111m-178 7h41" stroke="#fce3bc" stroke-width="5"/>
+  <path d="M0 337h800m-568 0v133m176-133v133m176-133v133" stroke="#223950" stroke-width="19"/>
+  <g transform="translate(78 281)">
+    <use href="#car"/><use href="#car" x="148"/><use href="#car" x="296"/>
+    <path fill="#c7392d" d="M444 46V1h69q21 0 39 21l14 18v6z"/>
+    <path fill="#203552" d="M478 10h57l16 17h-73z"/>
+    <path stroke="#fff1ce" stroke-width="5" d="M444 36h115"/>
+  </g>
+  <g fill="#152f42">
+    <use href="#pine" transform="translate(34 117) scale(2.7)"/>
+    <use href="#pine" transform="translate(151 274) scale(1.55)"/>
+    <use href="#pine" transform="translate(737 147) scale(2.5)"/>
+    <use href="#pine" transform="translate(623 307) scale(1.4)"/>
+    <path d="M0 384q171 8 295 86H0zm800-52L508 470h292z"/>
+  </g>
+</svg>

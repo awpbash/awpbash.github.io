@@ -9,16 +9,21 @@ import "../styles/projects.css";
 interface Props { projects: CollectionEntry<"projects">[] }
 const {projects} = Astro.props;
 const features = [
-  {slug:"govsuite", title:"GovSuite", kind:"Forward deployed engineering", caption:"I build and run shared AI editors with the government teams who use them.", url:"/projects/govsuite", image:"/projects/govsuite/workspace.webp", alt:"GovSuite’s document, spreadsheet and slide editors"},
-  {slug:"wildlife", title:"Roadside wildlife", kind:"Data science", caption:"I trained a roadside detector and investigated the animals it missed in Singapore’s forests.", url:"/blog/how-do-you-detect-an-animal-youve-never-seen", image:"/projects/wildlife-edge/macaques-on-road.jpg", alt:"Macaques on a forest road in Singapore"},
+  {slug:"govsuite", title:"GovSuite", kind:"Forward deployed engineering", caption:"I interview the teams who use GovSuite, build the editors and run the service.", url:"/projects/govsuite", image:"/projects/govsuite/workspace.webp", alt:"GovSuite’s document, spreadsheet and slide editors"},
+  {slug:"wildlife", title:"Roadside wildlife", kind:"Data science", caption:"I helped train a roadside detector. Then I had to figure out why it kept spotting leaves.", url:"/blog/how-do-you-detect-an-animal-youve-never-seen", image:"/projects/wildlife-edge/macaques-on-road.jpg", alt:"Macaques on a forest road in Singapore"},
 ];
 const thumbnails: Record<string,string> = { diva:"/projects/diva/chat-citation.png", "geo-safe-filter":"/projects/geo-safe-filter/unblurred.jpg", "product-interaction":"/projects/product-interaction/preview.webp", clearplate:"/projects/clearplate/preview.webp" };
 const captions: Record<string,string> = {
+  opends:"Learn data science by playing with HDB resale prices", vibin:"Find a café by the feel of a video",
+  "qwen-squat-coach":"What changed when I gave a model joint angles?",
   diva:"Trace a contract answer back to the exact clause", govsuite:"Write, edit and collaborate with AI in a shared workspace",
   "geo-safe-filter":"Reveal the clues that give away a location", "product-interaction":"See which products shoppers pick up on camera",
   clearplate:"Estimate food waste from a photo", "cloud-code":"Practice cloud architecture with a system-design challenge",
   silvergait:"Assess frailty using a phone camera", retailmind:"Turn a retailer’s question into a trained model",
   tinyworld:"Explore the connections between people", "pocket-missy":"Help caregivers follow a senior’s daily care", "construction-bot":"Find answers inside construction documents"
+};
+const actions: Record<string, string> = {
+  opends: "Explore the project", vibin: "See how it works", "qwen-squat-coach": "Read the experiment"
 };
 const stacks = [...new Set(projects.flatMap(p=>p.data.stack))];
 const contexts = [...new Set(projects.map(p=>p.data.context))];
@@ -52,7 +57,7 @@ const contexts = [...new Set(projects.map(p=>p.data.context))];
           </summary>
           <div class="row-detail">
             <div data-transition-art><ProjectEvidence {slug} title={data.title} image={data.heroImage} /></div>
-            <div class="row-notes"><p>{data.description}</p><a class="case-action glass-primary" href={caseUrl(`/projects/${slug}`,`project-${slug}`,Astro.url.searchParams)} data-case={`/projects/${slug}`}>Read case study <span aria-hidden="true">→</span></a></div>
+            <div class="row-notes"><p>{data.description}</p><a class="case-action glass-primary" href={caseUrl(`/projects/${slug}`,`project-${slug}`,Astro.url.searchParams)} data-case={`/projects/${slug}`}>{actions[slug] ?? "Read case study"} <span aria-hidden="true">→</span></a></div>
           </div>
         </details>)}
       </div>

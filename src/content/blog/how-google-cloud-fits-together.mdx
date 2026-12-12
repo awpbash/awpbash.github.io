@@ -1,0 +1,54 @@
+---
+title: "How Google Cloud Fits Together"
+description: "I came to GCP as a data scientist. I knew what went into the model. I was a lot less sure about everything around it."
+pubDate: "2026-12-12"
+heroImage: "/blog/google-cloud/map.svg"
+kind: "reflection"
+jumpTo:
+  label: "Explore the service map"
+  id: "cloud-map"
+---
+
+import CloudMap from '../../components/CloudMap.astro';
+
+I can tell you what goes into a model. Ask me to draw everything between somebody clicking a button and my Python code running, and for the longest time I’d have drawn a very big cloud.
+
+As a data scientist, that was the most useful bit of studying for Google’s Associate Cloud Engineer exam. I finally knew what to put inside that cloud.
+
+Say I take the [HDB resale data I’ve been playing with](/projects/opends) and build a website. You can look up what a flat sold for, or ask what I think it’ll sell for. Two buttons. How much stuff could there possibly be behind them?
+
+Try **Search sales**, then **Estimate price**. The numbered stops show where each request goes. **Model lifecycle** shows where the code and data come from.
+
+Bigtable and BigQuery both sound like somewhere I’d put a big table. [Choose a service](#choose-service) starts with a more useful question. What am I going to do with the data?
+
+<CloudMap />
+
+## Three different things I was drawing with the same arrow
+
+**Who owns it?** The organization, folder and project are how I’d group things in Google Cloud. If the data team has access to a [folder](https://docs.cloud.google.com/resource-manager/docs/cloud-platform-resource-hierarchy), that can explain why someone has access to a project inside it. No web request actually travels through that folder.
+
+**Where does the request go?** In this example the [load balancer](https://docs.cloud.google.com/load-balancing/docs/https) looks at the URL. Search goes to virtual machines on Compute Engine. A price estimate goes to containers on Google Kubernetes Engine (GKE). The dotted line is a [Cloud Armor policy](https://docs.cloud.google.com/armor/docs/security-policy-overview) attached to the backend services. It can stop a request before my code sees it.
+
+**What can talk to what?** The [VPC](https://docs.cloud.google.com/vpc/docs/vpc) is a global network. I’ve put two regional subnets in Singapore. Both apps can get to Cloud SQL through a private endpoint. They still need to log in to the database.
+
+I could spend all afternoon fiddling with permissions and achieve absolutely nothing if the app can’t reach the address in the first place.
+
+## Would I actually build all that?
+
+For my little HDB site? Probably not. I’d start with one service on Cloud Run. That’s the second drawing. If I needed a private database, I could use [Direct VPC egress](https://docs.cloud.google.com/run/docs/configuring/vpc-direct-vpc) to get onto the network.
+
+The two arrows I care about most there are the ones coming into Cloud Run from above and from the right. One brings in my code, the other my trained model. I could retrain on another month of sales without touching the API. Or fix a bug in how I read floor area without changing a single weight.
+
+If you showed me two different estimates for the same flat a week apart, I’d quite like to know which of those two things changed. So I’d record both versions with each estimate. Once the flat sells, I can compare the estimate with the actual price.
+
+## Useful tabs to have open
+
+For the exam itself, I’d start with [Google’s current guide and sample questions](https://cloud.google.com/learn/certification/cloud-engineer). These are the GitHub repos I’d open alongside the map.
+
+- **[ACE practice questions](https://github.com/calvinrodrigues500/gcp-ace-practice-questions)** — community-written scenarios with explanations. Try explaining why you ruled out the other options.
+- **[GCP ACE labs](https://github.com/saltpy-cs/gcp-ace-labs)** — hands-on exercises. Start with the VPC lab if the blue part of the first map feels a bit abstract.
+- **[Cloud Run to Cloud SQL in Python](https://github.com/GoogleCloudPlatform/cloud-sql-python-connector/tree/main/samples/cloudrun)** — the bit about private addresses, in actual application code.
+- **[Cloud Run samples](https://github.com/GoogleCloudPlatform/cloud-run-samples)** — small examples you can pull apart, including a VPC connectivity test.
+- **[Vertex AI samples](https://github.com/GoogleCloudPlatform/vertex-ai-samples)** — notebooks for the training and deployment side of the picture.
+
+Some labs spin up billable resources. I’d read the cleanup steps before running anything.

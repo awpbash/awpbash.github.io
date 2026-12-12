@@ -266,7 +266,9 @@ export default function FrontierExplorer({ data, children }: { data: Leaderboard
             {excludedForAxes > 0 ? ` · ${excludedForAxes} lack one or more selected metrics` : ""}
           </span>
           <span className="fx-hint">
-            {is2D ? "Click the chart, then scroll to zoom. Hover a point for details." : "Drag to rotate. Click the chart, then scroll to zoom. Hover a point for details."}
+            {!is2D && "Drag to rotate. "}
+            <span className="fx-mouse-hint">Click the chart, then scroll to zoom. Hover over a point for details.</span>
+            <span className="fx-touch-hint">Pinch to zoom. See model details in the table below.</span>
           </span>
         </figcaption>
       </figure>

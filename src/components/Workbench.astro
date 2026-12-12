@@ -1,0 +1,161 @@
+---
+import WorkspaceStudy from "./WorkspaceStudy";
+import CitationStudy from "./CitationStudy";
+
+interface DeskItem {
+  slug: string;
+  label: string;
+  url: string;
+  shell: string;
+  image?: string;
+  clip?: string;
+  repo?: string;
+  demo?: string;
+}
+interface Props { mix: DeskItem[] }
+const { mix } = Astro.props;
+const copy: Record<string, string> = {
+  window: "I sit down with government teams, watch how they work and build the editors they use.",
+  slide: "I turned 1,000+ hours of wildlife footage into searchable clips.",
+  robot: "If I’m going to trust an answer about a contract, I want to see the exact clause.",
+  phone: "Six of us built a mobility check for seniors in nine weeks. Try the chair stand.",
+};
+---
+
+<section class="workbench" id="desk" tabindex="-1" aria-labelledby="desk-title">
+  <div class="workbench-heading">
+    <h2 id="desk-title">
+      <svg viewBox="0 0 48 48" aria-hidden="true">
+        <path d="M1 30 24 41 47 30V36L24 47 1 36ZM1 20 24 31 47 20V26L24 37 1 26ZM1 12 24 1 47 12V16L24 27 1 16Z" fill="currentColor"/>
+      </svg>
+      On my desk
+    </h2>
+    <a href="/projects">All projects <span aria-hidden="true">↗</span></a>
+  </div>
+
+  <kinetic-desk id="pieces" tabindex="-1">
+    <div class="desk-bed" role="group" aria-label="Choose a project">
+      <div class="desk-tools">
+        <span class="drag-hint">
+          <svg viewBox="0 0 20 20" aria-hidden="true" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M10 1v18M1 10h18M7 5l3-3 3 3M5 7l-3 3 3 3m10-6 3 3-3 3m-8 2 3 3 3-3"/>
+          </svg>
+          Click or drag
+        </span>
+        <div class="play-controls">
+          <button type="button" data-action="gravity" aria-pressed="false"><i aria-hidden="true"></i>Gravity</button>
+          <button type="button" data-action="reset" aria-label="Reset desk layout">
+            <svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 8a7 7 0 1 1 1 6M3 3v5h5"/>
+            </svg>
+            Reset
+          </button>
+        </div>
+      </div>
+      <div class="desk-field">
+        <canvas class="desk-trace" aria-hidden="true"></canvas>
+        {mix.map((entry, index) => (
+          <a href={entry.url} draggable="false" class="piece" data-shell={entry.shell}
+            data-slug={entry.slug} data-tuned={index === 0 ? "" : undefined} aria-label={entry.label}>
+            <span class="object" aria-hidden="true">
+              {entry.shell === "window" ? (
+                <svg class="folder-files" viewBox="0 0 160 112">
+                  <rect x="1" y="8" width="158" height="103" rx="10" fill="#12308c"/>
+                  <path d="M1 20V9Q1 1 9 1H54Q59 1 65 7L76 20" fill="#315cdf"/>
+                  <g transform="rotate(-5 80 60)">
+                    <rect x="12" y="13" width="133" height="85" rx="4" fill="#eee9d5"/>
+                    <path stroke="#4260bf" stroke-width="3" d="M24 22h35"/>
+                  </g>
+                  <rect x="10" y="23" width="140" height="74" rx="4" fill="#fffdf8"/>
+                  <path fill="#abc2d4" d="M21 30h62v3H21zm0 7h106v3H21z"/>
+                </svg>
+              ) : entry.shell === "robot" ? (
+                <svg class="robot-art" viewBox="0 0 108 82" fill="none" stroke="#1b2331" stroke-width="3">
+                  <path d="M54 13V5"/><circle cx="54" cy="5" r="3" fill="#1b2331"/>
+                  <rect x="10" y="13" width="88" height="54" rx="24" fill="#fffdf5"/>
+                  <rect x="22" y="25" width="64" height="32" rx="16" fill="#162333"/>
+                  <path d="M39 38v7m30-7v7" stroke-linecap="round" stroke="#8ff3e9" stroke-width="7"/>
+                  <path d="M17 80V53h74v27" fill="#fff"/>
+                  <path d="M25 63h30m-30 8h19" stroke="#b3bcc9"/>
+                  <rect x="62" y="61" width="19" height="11" rx="2" stroke="#b96aee" fill="#eddeff"/>
+                  <rect x="9" y="58" width="12" height="16" rx="6" fill="#162333"/>
+                  <rect x="87" y="58" width="12" height="16" rx="6" fill="#162333"/>
+                </svg>
+              ) : (
+                <img src={entry.image} alt="" draggable="false" loading="lazy" decoding="async" />
+              )}
+              <span class="object-label">{entry.label}</span>
+            </span>
+            <span class="selector-label">{entry.shell === "slide" ? "Wildlife" : entry.label}</span>
+          </a>
+        ))}
+      </div>
+    </div>
+
+    <div class="desk-monitor" role="region" aria-label="Selected work" id="desk-display">
+      <div class="monitor-screen">
+        {mix.map((item, index) => (
+          <div class="monitor-frame" data-shell={item.shell} hidden={index !== 0}>
+            {item.shell === "window" ? (
+              <WorkspaceStudy client:visible />
+            ) : item.shell === "robot" ? (
+              <CitationStudy client:idle remember />
+            ) : item.shell === "slide" ? (
+              <div class="desk-wildlife">
+                <video controls muted playsinline preload="none" data-poster={item.image} aria-label="Illustration of roadside detection and cloud review">
+                  <source src={item.clip} type="video/mp4" />
+                </video>
+                <small>Illustration · <a href="https://commons.wikimedia.org/wiki/File:Manis_javanica_544775179.jpg">Pangolin by Ian Dugdale</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></small>
+              </div>
+            ) : (
+              <div class="gait-study">
+                <svg viewBox="0 0 240 210" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                  <path stroke="#73af9f" stroke-width="3" d="M37 75 43 147H110m-64 0-4 52m64-52 5 52M18 200H222"/>
+                  <path stroke="#73af9f" stroke-width="1" d="M140 200V15" stroke-dasharray="3 5"/>
+                  <g stroke="#feffed" stroke-width="8">
+                    <circle data-head cx="91" cy="54" r="13" />
+                    <path data-pose d="M88 74 77 138 139 143 143 195 162 195M88 74 116 96 139 74" />
+                  </g>
+                  <g fill="#ff642c" stroke="#142d33" stroke-width="2">
+                    {Array.from({ length: 6 }, () => <circle data-joint r="6"/>)}
+                  </g>
+                </svg>
+                <label>Chair stand illustration
+                  <input type="range" min="0" max="100" value="25" aria-label="Chair stand progress" />
+                </label>
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+      <div class="monitor-deck">
+        <div class="monitor-notes">
+          {mix.map((item,index) => (
+            <div class="monitor-selection" inert={index !== 0}>
+              <h3>{item.label}</h3>
+              <p>{copy[item.shell]}</p>
+              <div class="monitor-links">
+                <a class="desk-story" href={item.url}>{item.shell === "slide" ? "Read article" : "Read case study"} <span aria-hidden="true">↗</span></a>
+                {item.demo && <a href={item.demo}>Demo <span aria-hidden="true">↗</span></a>}
+                {item.repo && <a href={item.repo}>GitHub <span aria-hidden="true">↗</span></a>}
+              </div>
+            </div>
+          ))}
+        </div>
+        <div class="monitor-controls" hidden>
+          <button data-tune="-1" aria-label="Previous project" type="button">←</button>
+          <label class="monitor-dial">
+            <i aria-hidden="true"></i>
+            <input type="range" min="1" max={mix.length} value="1" aria-label="Select a project" aria-valuetext={mix[0]?.label}/>
+          </label>
+          <button data-tune="1" aria-label="Next project" type="button">→</button>
+        </div>
+      </div>
+      <span class="sr-only" data-tune-status aria-live="polite"></span>
+    </div>
+  </kinetic-desk>
+</section>
+
+<script>
+  import "./kinetic-desk";
+</script>

@@ -9,6 +9,10 @@ import vercel from '@astrojs/vercel';
 export default defineConfig({
   site: 'https://junwei.ng',
   devToolbar: { enabled: false },
+  // Pre-bundle the chart's lazy dependencies before the first client navigation.
+  vite: {
+    optimizeDeps: { include: ['three', 'three/examples/jsm/controls/OrbitControls.js', 'd3-delaunay', 'matter-js'] },
+  },
   integrations: [
     react(),
     mdx(),

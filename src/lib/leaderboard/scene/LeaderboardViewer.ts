@@ -330,8 +330,10 @@ export class LeaderboardViewer {
     this.controls.update();
   }
 
-  private armZoom = () => {
+  private armZoom = (event: PointerEvent) => {
     this.zoomArmed = true;
+    // OrbitControls checks enableZoom when the second finger lands, before any wheel event.
+    if (event.pointerType === "touch") this.controls.enableZoom = true;
   };
 
   private onWheel = (e: WheelEvent) => {

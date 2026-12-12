@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 620" width="1000" height="620" fill="none">
+  <title>One cloud connected to compute, storage, networking and code</title>
+  <defs>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="12" cy="12" r="1.8" fill="#a9afa3"/></pattern>
+    <path id="cloud" d="M390 398a81 81 0 0 1-4-162 118 118 0 0 1 227 24 70 70 0 0 1-5 138Z"/>
+    <path id="tile" d="m-108 0 108-55L108 0 0 55z"/>
+    <g id="computer">
+      <path d="m-108 0 108 52L108 0v33L0 88l-108-55z" fill="#2762bc"/>
+      <path d="M0 52v36" />
+      <use href="#tile" fill="#84bafa"/>
+      <path d="m-81 31 14 7m13 7 14 7" stroke="white" stroke-width="6"/>
+    </g>
+  </defs>
+  <path fill="#f4f1da" d="M0 0h1000v620H0z"/><path fill="url(#grid)" d="M0 0h1000v620H0z"/>
+  <g stroke-linecap="round" stroke-linejoin="round" stroke-width="16">
+    <path stroke="#2d6ad6" d="M165 195v97q0 34 34 34h177"/>
+    <path stroke="#d54d2e" d="M845 186h-95q-38 0-38 38v66q0 36-36 36h-90"/>
+    <path stroke="#188870" d="M183 458h65q39 0 39-39v-7q0-40 40-40h70"/>
+    <path stroke="#dd9703" d="M508 389v77q0 35 35 35h285"/>
+  </g>
+  <g stroke="#182a2d" stroke-linejoin="round" stroke-width="8" stroke-linecap="round">
+    <use href="#computer" x="165" y="159"/><use href="#computer" x="165" y="106"/>
+    <path d="m131 104 34-17 34 17-34 18Z" fill="#f9fbef"/>
+    <g transform="translate(837 122)">
+      <path d="M-83 0v107a83 36 0 0 0 166 0V0" fill="#f17050"/>
+      <path d="M-83 54a83 36 0 0 0 166 0"/>
+      <ellipse rx="83" ry="36" fill="#ffb294"/>
+      <path d="M-57 52l10 3m-10 49 10 3" stroke="#fff3df"/>
+    </g>
+    <use href="#cloud" x="6" y="19" fill="#1c3236"/>
+    <use href="#cloud" fill="#fffef3"/>
+    <path d="M432 326h128M498 268v58"/>
+    <g fill="#d5ed80"><circle cx="498" cy="256" r="17"/><circle cx="432" cy="326" r="17"/><circle cx="560" cy="326" r="17"/></g>
+    <g transform="translate(157 459)">
+      <rect x="-81" y="-58" width="162" height="116" rx="10" fill="#55cca4"/>
+      <path fill="#e4f0d6" d="M-81 52h162l33 27v12h-228V79z"/>
+      <path d="m-28-22-21 17 21 17m56-34L49-5 28 12M9-31l-18 52"/>
+    </g>
+    <path d="m710 460 111-58 94 65-92 67Z" fill="#f3be33"/>
+    <g fill="#ffdb52"><circle cx="710" cy="460" r="32"/><circle cx="821" cy="402" r="32"/><circle cx="915" cy="467" r="32"/><circle cx="823" cy="534" r="32"/></g>
+    <path d="M329 81h36m-18-18v36m282 38h24m-12-12v24M355 517h36m-18-18v36"/>
+  </g>
+</svg>

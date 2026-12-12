@@ -1,0 +1,142 @@
+---
+interface Props {
+  kind: "map" | "race" | "games";
+}
+
+const { kind } = Astro.props;
+---
+
+<svg
+  viewBox="0 0 240 180"
+  width="100%"
+  height="auto"
+  aria-hidden="true"
+  fill="none"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  {kind === "map" && (
+    <g transform="translate(2.4 2) scale(.98)">
+      <!-- The pin and paper share a single cut line. -->
+      <path fill="white" stroke="white" stroke-width="19"
+        d="M13 165 34 69 94 48 108 53Q108 11 148 11Q182 11 184 51L206 43 227 139 155 166 84 144Z" />
+      <path fill="#286254" stroke="#143f3b" stroke-width="4"
+        d="M13 165 34 69 94 48 151 66 206 43 227 139 155 166 84 144Z" />
+      <path fill="#b0e877" d="M16 159 35 70 94 50 84 139Z" />
+      <path fill="#60bd77" d="M94 50 151 68 155 161 84 139Z" />
+      <path fill="#d1f28a" d="M151 68 205 45 224 135 155 161Z" />
+      <path fill="#63c671" d="M20 142 27 110 45 102 55 118 46 134ZM51 65 82 54 79 76 61 86Z" />
+      <path fill="#319a65" d="M93 57 127 69 112 91 90 83ZM121 150 129 123 153 132 155 161Z" />
+      <path fill="#75ce71" d="M176 58 205 45 213 84 198 90 189 71ZM161 128 186 120 203 143 161 159Z" />
+      <path fill="#4fbcdf" d="M46 151 61 126Q67 116 87 118T119 102L131 110Q112 132 86 128T61 146Z" />
+      <path stroke="#b4f5f9" stroke-width="2.5" d="M53 147Q61 120 88 123T122 110" />
+      <path stroke="#f9ffdc" stroke-width="4"
+        d="M27 113 87 91 109 99 128 78M47 66 61 94 48 134M96 142 118 117 147 127 173 117 217 100M179 58 188 94 204 110 209 140" />
+      <path stroke="#906929" stroke-width="12"
+        d="M27 132 47 124 67 96 89 87 134 105 153 104 176 91 190 92 207 82M183 90 179 113 161 134 163 152" />
+      <path stroke="#ffdc45" stroke-width="8"
+        d="M25 133 47 124 67 96 89 87 134 105 153 104 176 91 190 92 209 81M183 90 179 113 161 134 163 153" />
+      <path stroke="#458559" stroke-width="2.5" d="M94 50 84 140M151 68 155 161" />
+      <path stroke="#feffe4" stroke-width="3" d="M37 72 90 53M154 69 203 49M91 54 81 136M158 157 222 133" />
+      <path stroke="#133c3c" stroke-width="3.5" d="M13 165 34 69 94 48 151 66 206 43 227 139 155 166 84 144Z" />
+      <ellipse cx="131" cy="116" rx="15" ry="6" fill="#417954" />
+      <path fill="#bf213c" stroke="#431d33" stroke-width="4"
+        d="M131 116C125 103 104 69 105 50A39 39 0 0 1 183 50C182 72 146 105 131 116Z" />
+      <path fill="#ff473c" d="M131 112C122 90 106 66 107 50A37 37 0 0 1 165 19C185 44 156 84 131 112Z" />
+      <circle cx="144" cy="49" r="17" fill="#861f3c" stroke="#531f36" stroke-width="3" />
+      <circle cx="142" cy="51" r="13.5" fill="#fff8d9" />
+      <path stroke="#ffb29a" stroke-width="5" d="M115 47Q117 29 135 23" />
+      <path stroke="#fff4cf" stroke-width="4" d="M116 42 119 35" />
+    </g>
+  )}
+
+  {kind === "race" && (
+    <g transform="translate(6 4.5) scale(.95) rotate(-19 120 90)">
+      <path fill="white" stroke="white" stroke-width="18"
+        d="M17 48H34L42 41H77L86 56H137L150 66 160 46H191L203 49H223L224 131H203L191 134H160L150 114 137 124H86L77 139H42L34 132H17Z" />
+      <path fill="#1a2730" stroke="#101a27" stroke-width="3"
+        d="M27 74H66L94 53H135L146 73 197 86V94L146 107 135 127H94L66 106H27Z" />
+      <path fill="#126e74" d="M58 81 101 56H134L138 65 104 90 138 115 134 124H101L58 99Z" />
+      <path fill="#142131" stroke="#111d28" stroke-width="3" d="M16 51H34V129H16Z" />
+      <path fill="#b2bcc3" d="M24 54H31V126H24Z" />
+      <path stroke="#0ff0ce" stroke-width="4" d="M20 54V126" />
+      <path fill="#374857" stroke="#111d28" stroke-width="3"
+        d="M198 54 223 52 215 90 223 128 198 126 204 90Z" />
+      <path fill="#d7e4e8" d="M210 55H221L213 90 221 125H210L206 90Z" />
+      <path stroke="#00dfc0" stroke-width="4" d="M202 57 209 90 202 123" />
+      {[undefined, "translate(0 180) scale(1 -1)"].map(transform => (
+        <g transform={transform}>
+          <!-- Wishbones, endplates and slicks. -->
+          <path stroke="#172430" stroke-width="4" d="M40 57 52 89 74 59M151 84 177 58 191 86M168 83 182 61" />
+          <path fill="#3ef3cb" stroke="#131e2b" stroke-width="3" d="M14 49H36V55H14ZM197 49H225V56H197Z" />
+          <rect x="40" y="40" width="39" height="33" rx="7" fill="#101520" stroke="#0c151e" stroke-width="3" />
+          <rect x="160" y="44" width="34" height="28" rx="6" fill="#101520" stroke="#0c151e" stroke-width="3" />
+          <path fill="#323a47" d="M43 48Q43 43 49 43H68Q57 56 66 70H49Q43 70 43 65ZM163 50Q163 47 167 47H184Q175 57 182 69H167Q163 69 163 65Z" />
+          <path stroke="#606b78" stroke-width="3" d="M46 49H60M166 52H177" />
+          <path stroke="#050e19" stroke-width="2" d="M45 55H75M164 60H190" />
+          <path fill="#94a4ae" stroke="#112231" stroke-width="3" d="M66 85Q96 57 114 57H131Q142 59 139 77L102 86Z" />
+          <path fill="#e9f4f4" d="M78 79Q106 55 128 59L130 64 99 78Z" />
+          <path fill="#112b35" d="M124 70 132 62Q138 64 137 72Z" />
+          <path stroke="#15e6c7" stroke-width="4" d="M85 78 113 67" />
+          <path fill="#12d4b9" stroke="#172636" stroke-width="2.5" d="M139 65H148L145 74H140Z" />
+        </g>
+      ))}
+      <path fill="#9aadb7" stroke="#152532" stroke-width="3.5"
+        d="M34 85 66 83 111 74Q136 70 150 78L211 86Q218 90 211 94L150 102Q136 110 111 106L66 97 34 95Z" />
+      <path fill="#ebf4f7" d="M40 87 70 85 115 75 144 78 212 88 150 94 98 96 67 91 40 91Z" />
+      <path stroke="#00b9a6" stroke-width="4" d="M48 90H113M148 90H207" />
+      <path fill="#293847" stroke="#12212d" stroke-width="3" d="M97 90 110 82V98Z" />
+      <path fill="#13212f" d="M111 80Q142 74 154 90 141 106 111 100Z" />
+      <circle cx="127" cy="90" r="9" fill="#ffcb38" />
+      <path fill="#2d3140" d="M128 81Q139 90 128 99L134 97Q140 89 134 83Z" />
+      <path stroke="#fff6bb" stroke-width="3" d="M122 87 125 85" />
+    </g>
+  )}
+
+  {kind === "games" && (
+    <g transform="rotate(6 120 90)">
+      <path fill="white" stroke="white" stroke-width="19"
+        d="M15 133Q20 63 45 38L52 24Q69 16 90 24L99 38H141L150 24Q171 16 188 24L195 38Q220 63 225 133Q225 159 205 159Q189 159 163 124H77Q51 159 35 159Q15 159 15 133Z" />
+      <path fill="#364366" stroke="#172042" stroke-width="4" d="M45 47 52 24Q69 16 90 24L99 43M195 47 188 24Q171 16 150 24L141 43" />
+      <path stroke="#8499c0" stroke-width="4" d="M57 27Q71 22 84 26M155 27Q169 22 182 26" />
+      <path fill="#4b48ae" stroke="#172042" stroke-width="4"
+        d="M15 133Q18 88 34 55Q45 30 70 31Q120 37 170 31Q195 30 206 55Q222 88 225 133Q225 159 205 159Q189 159 163 124H77Q51 159 35 159Q15 159 15 133Z" />
+      <path fill="#8285ff"
+        d="M17 132Q22 81 37 54Q47 30 70 33Q120 39 170 33Q193 32 204 55Q217 78 223 131C219 157 204 154 187 135L166 110H74L50 139Q27 161 17 132Z" />
+      <path fill="#b9bbff" d="M27 82Q42 25 70 33Q120 39 170 33Q193 32 204 55L206 62Q190 37 169 41Q120 49 70 41Q47 37 27 82Z" />
+      <path stroke="#dfe6ff" stroke-width="4" d="M49 44Q59 36 71 37M92 40 125 42" />
+      <path stroke="#555bc9" stroke-width="5" d="M64 107 39 136M176 107 201 136" />
+      <path fill="#6263df" stroke="#3b408e" stroke-width="2"
+        d="M72 112Q68 93 86 88L100 74H140L154 88Q172 93 168 112Q163 131 146 126H94Q77 131 72 112Z" />
+      <circle cx="65" cy="72" r="26" fill="#7572e4" stroke="#bfc7ff" stroke-width="2" />
+      <path fill="#111b35" stroke="#121a38" stroke-width="4"
+        d="M57 51H73V64H86V81H73V94H57V81H44V64H57Z" />
+      <path fill="#354164" d="M59 52H71V65H85V76H71V89H59V76H45V65H59Z" />
+      <path stroke="#697ea1" stroke-width="3" d="M61 61V54H69M47 68H56" />
+      <circle cx="65" cy="71" r="4" fill="#202b4a" />
+      {[
+        [175, 55, "#ffe056"],
+        [158, 72, "#52edff"],
+        [192, 72, "#ff5775"],
+        [175, 89, "#59f2ad"],
+      ].map(([x, y, color]) => (
+        <g transform={`translate(${x} ${y})`}>
+          <circle cy="2" r="10.5" fill="#181e48" />
+          <circle r="9" fill={color} stroke="#20264e" stroke-width="2.5" />
+          <path stroke="#fff" stroke-width="3" d="M-4-2-2-4" />
+        </g>
+      ))}
+      <path stroke="#252a57" stroke-width="6" d="M100 68 110 65M130 68 140 65" />
+      <path stroke="#6effd3" stroke-width="3" d="M113 52H127" />
+      {[95, 145].map(x => (
+        <g transform={`translate(${x} 105)`}>
+          <circle r="20" fill="#393983" stroke="#292963" stroke-width="2.5" />
+          <circle cy="-1" r="16" fill="#161c3c" />
+          <circle cy="-4" r="13.5" fill="#394368" stroke="#101d3a" stroke-width="2.5" />
+          <circle cy="-4" r="8" fill="#283155" />
+          <path stroke="#7689b0" stroke-width="3" d="M-10-8Q-7-15 0-15" />
+        </g>
+      ))}
+    </g>
+  )}
+</svg>

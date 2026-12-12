@@ -12,7 +12,7 @@ const sections = headings.filter(h => h.depth === depth);
       <a data-collection-back data-kind={kind} href={readerReturn(kind,Astro.params.slug!)}>← {kind === "writing" ? "Writing" : "Projects"}</a>
     </nav>
     <div class="read-tools-right">
-      {sections.length > 0 && <details class="section-menu"><summary class="glass-disclosure">Sections</summary>
+      {sections.length > 1 && <details class="section-menu"><summary class="glass-disclosure">Sections</summary>
         <nav class="glass-popover" aria-label="On this page">{sections.map(h=><a href={`#${h.slug}`}>{h.text}</a>)}</nav></details>}
       <span data-percent hidden aria-hidden="true">0%</span>
     </div>
@@ -20,7 +20,7 @@ const sections = headings.filter(h => h.depth === depth);
   <progress aria-label="Reading progress" value="0" max="100" hidden></progress>
 </reading-tools>
 <script>
-  import { collectionReturn } from "../lib/project-navigation";
+  import { collectionReturn, deskReturn, readerReturn } from "../lib/project-navigation";
   class ReadingTools extends HTMLElement {
     private events?: AbortController;
     private observer?: ResizeObserver;
@@ -33,11 +33,14 @@ const sections = headings.filter(h => h.depth === depth);
       const updateReturn = () => {
         const url = new URL(location.href);
         const slug = url.pathname.split("/").filter(Boolean).pop()!;
-        const project = url.pathname.startsWith("/projects/") || url.searchParams.get("from") === "projects";
+        const from = url.searchParams.get("from");
+        const project = url.pathname.startsWith("/projects/") || from === "projects";
+        const href = from === "desk" ? deskReturn(url, slug)
+          : project ? collectionReturn(url, slug) : readerReturn("writing", slug);
         for (const back of this.closest("main")!.querySelectorAll<HTMLAnchorElement>("[data-collection-back]")) {
-          back.href = project ? collectionReturn(url,slug) : "/blog?article="+encodeURIComponent(slug);
+          back.href = href;
           back.dataset.ready = "";
-          back.textContent = project ? "← Projects" : "← Writing";
+          back.textContent = from === "desk" ? "← Back to desk" : project ? "← Projects" : "← Writing";
         }
       };
       this.closest("main")!.addEventListener("click", event => {

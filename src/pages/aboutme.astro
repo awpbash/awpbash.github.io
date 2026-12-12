@@ -1,172 +1,185 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import ClassicAbout from "../components/ClassicAbout.astro";
-
-const photos = [
-  { src: "materials", alt: "Materials used in the recycled tunnel muck experiment", caption: "Testing concrete made with recycled tunnel muck." },
-  { src: "team", alt: "Jun Wei with the concrete research team", caption: "The team that ran the concrete mixes." },
-  { src: "drone", alt: "Tello drone and the simulated building defects", caption: "A Tello drone, pingpong-ball defects, and a travelling salesman problem." },
-];
+import PhotoCamera from "../components/about/PhotoCamera.astro";
+import DroneRoute from "../components/about/DroneRoute.astro";
+import HobbySticker from "../components/about/HobbySticker.astro";
 ---
-
 <BaseLayout sideBarActiveItemID="services" title="About me · Jun Wei Ng" description="From tunnels and a small drone to building GovSuite at GovTech Singapore’s Giant Robots Labs.">
   <Fragment slot="page">
-  <div class="portfolio-page" data-skin="playground">
-    <main class="about">
-      <header class="about-intro">
-        <div>
-          <p class="overline">About me</p>
-          <h1>I'm Jun Wei</h1>
-          <p class="intro-text">Tunnels got me into engineering. A drone got me into AI. Now I build software at GovTech Singapore’s Giant Robots Labs.</p>
-          <nav class="chapters" aria-label="About me sections">
-            <a href="#now">What I’m building</a><a href="#play-background">Tunnels &amp; concrete</a><a href="#play-ai-journey">Getting into AI</a>
-            <a href="#play-interests">Off the clock</a><a href="#play-contact">Get in touch</a>
+    <main class="about" data-skin="playground">
+      <header class="spread hello" id="now">
+        <div class="introduction">
+          <h1>Hey, I’m<br/><span>Jun Wei<span class="period">.</span>
+            <svg aria-hidden="true" viewBox="0 0 330 30" fill="none" stroke="#ff531e" stroke-width="5" stroke-linecap="round">
+              <path d="M6 21Q103 3 279 11Q322 13 322 17T89 25"/>
+            </svg>
+          </span></h1>
+          <p>I’m a data scientist at GovTech Singapore’s Giant Robots Labs, where I build <a href="/projects/govsuite">GovSuite</a>. I got here by way of civil engineering, a tiny drone and some ping-pong balls.</p>
+          <nav aria-label="About me">
+            <a class="jump" href="#play-background">How I got here <span aria-hidden="true">↓</span></a>
+            <a href="#play-interests">Off the clock</a>
           </nav>
         </div>
-        <about-photos role="region" aria-label="Photos from my engineering projects">
-          <div class="photo-strip" tabindex="0" aria-label="Project photos, scroll horizontally">
-            {photos.map(photo => <figure><img src={`/projects/about/${photo.src}.png`} alt={photo.alt} /><figcaption>{photo.caption}</figcaption></figure>)}
-          </div>
-          <div class="photo-controls" hidden><span data-position aria-live="polite">1 / {photos.length}</span>
-            <button class="glass-control" type="button" aria-label="Previous photo" data-step="-1">←</button>
-            <button class="glass-control" type="button" aria-label="Next photo" data-step="1">→</button>
-          </div>
-        </about-photos>
+        <PhotoCamera />
       </header>
-      <div class="story">
-        <section id="now">
-          <h2>What I’m building</h2>
-          <p>I built <a href="/projects/govsuite">GovSuite</a> with government teams who write documents, work with spreadsheets and prepare slides together. I interview the people using it, build the editors and run the service.</p>
-          <p>Another project started with a PDF floor plan. I turned it into a mobile booth finder, then made the map reusable for the next layout.</p>
-        </section>
-        <section id="play-background">
-          <h2>How I ended up in engineering</h2>
 
-          <p>
-            I picked civil engineering for pre-uni because I was nerd-sniped by tunnels. There's a YouTube channel called <a href="https://www.youtube.com/@PracticalEngineeringChannel" target="_blank" rel="noopener noreferrer">Practical Engineering</a> that walks through how concrete cures, why soil behaves the way it does, what's actually holding up the world. I watched a lot of it. Something about people boring a 15-metre tunnel 40 metres under the ground so the rest of us can take the MRT just felt like quiet magic.
-          </p>
-
-          <p>
-            I went to NUS on the engineering scholarship, which let me move through the degree on a slightly accelerated track. The shape of that programme nudged me into doing more research and trying more interdisciplinary stuff early than I otherwise would have.
-          </p>
-
-          <h2>A side quest in concrete</h2>
-
-          <p>
-            For my undergrad research project, I worked on whether you could replace some of the sand in concrete with <strong>recycled tunnel muck</strong>, the rock waste left over after boring tunnels. It mattered locally: Singapore imports almost all its sand, so anything that takes a chunk out of that import dependency is worth chasing, and the carbon footprint comes down too. We did the lab work, ran the mixes, and the substitution held up.
-          </p>
-
-          <p>
-            The project picked up a few awards (EIC, CDE, and the OURP), but the part I remember most is the unglamorous bit: standing around a mixer in PPE, breaking cubes on a press, and writing down numbers. Research is mostly that.
-          </p>
-
-        </section>
-
-        <section id="play-ai-journey">
-          <h2>How I ended up in AI</h2>
-          <p>
-            Second semester of undergrad I took a course called Optimisation and Algorithms for Civil Engineers, mostly because the title sounded fine and it counted for a requirement. The project was the part that ruined me: fly a small drone across a set of inspection points on a building, capture images at each point, classify them, and do it all on the shortest possible route. Travelling Salesman with a Tello and a webcam. We used pingpong balls stuck on a wall as stand-in defects, which is exactly as ridiculous as it sounds.
-          </p>
-
-          <p>
-            That was the moment the switch flipped. The civil engineering work was still interesting, but the part where you write code that watches the world and figures something out, that was the part I wanted to do every day. I started taking the computer science and data analytics minors seriously, picked up reinforcement learning along the way for my thesis on taxi rebalancing, and the rest of the story is on the <a href="/projects">projects page</a>.
-          </p>
-        </section>
-
-        <section id="play-interests">
-          <h2>What I do when I'm not at a laptop</h2>
-          <p>
-            Things that take up disproportionate amounts of my brain:
-          </p>
-          <ul class="interests">
-            <li><strong>GeoGuessr.</strong> Trying to learn the bollard meta. Trying to fail. I'm continually amazed that people can locate a photo from a roadside soil colour and a half-visible licence plate. Most of <a href="/projects/geo-safe-filter">Geo-Safe-Filter</a> exists because of this hobby.</li>
-            <li><strong>Formula 1.</strong> I'm a Mercedes fan, which has been a character-building decade. The actual draw is the strategy: tyre calls, undercuts, when to box. I keep thinking I'd like to try race strategy one day, even just at a sim level.</li>
-            <li><strong>League of Legends.</strong> Played since I was 13, mostly ARAM and URF now because Summoner's Rift makes me a worse person. The macro game is genuinely fascinating, even when I'm autopiloting Brand into a wall.</li>
-          </ul>
-        </section>
-
-        <section id="play-contact">
-          <h2>Get in touch</h2>
-          <p>
-            If you're working on something at the intersection of AI and something messy and real (healthcare, retail, infrastructure, whatever), or you just want to yap about any of the above, I'd love to hear from you.
-          </p>
-
-          <div class="contact-actions">
-            <a href="mailto:e0957730@u.nus.edu">Email me ↗</a>
-            <a href="/cv">My CV</a>
-            <a href="https://github.com/awpbash">GitHub ↗</a>
-            <a href="https://www.linkedin.com/in/jun-wei-ng-2b06b6251/">LinkedIn ↗</a>
+      <div class="blueprint">
+        <section id="play-background" class="spread">
+          <div class="story">
+            <h2>I got nerd-sniped<br/>by tunnels.</h2>
+            <p>I watched a lot of <a href="https://www.youtube.com/@PracticalEngineeringChannel" target="_blank" rel="noopener noreferrer">Practical Engineering</a> before uni. Someone bores a 15-metre tunnel 40 metres underground so the rest of us can take the MRT. That still feels like quiet magic to me.</p>
+            <p>I went to NUS on an engineering scholarship. For my undergrad research, we tried replacing some of the sand in concrete with <strong>tunnel muck</strong>, the rock left over from boring those tunnels. Singapore imports almost all its sand. The mix held up.</p>
+            <p>We picked up a few awards (EIC, CDE and OURP), but what I remember most is standing around a mixer in PPE, breaking cubes on a press and writing down numbers. Research is mostly that.</p>
+          </div>
+          <div class="prints">
+            <figure class="group-shot">
+              <img loading="lazy" src="/projects/about/team.png" width="1280" height="960" alt="Jun Wei and the concrete research team in the lab" />
+              <figcaption>The concrete crew, NUS</figcaption>
+            </figure>
+            <figure class="sample-shot">
+              <img loading="lazy" src="/projects/about/materials.png" alt="Two samples from the concrete experiment" />
+              <figcaption>Tunnel muck</figcaption>
+            </figure>
           </div>
         </section>
       </div>
+
+      <section id="play-ai-journey" class="spread flight">
+        <div class="story">
+          <h2>Then I flew<br/>a tiny drone<span class="period">.</span></h2>
+          <p>Second semester, I took <em>Optimisation and Algorithms for Civil Engineers</em>. The title sounded fine and it counted towards a requirement.</p>
+          <p>The project was the part that ruined me. Fly a drone to every defect on a building, take a photo, classify it and find the shortest route. Travelling Salesman with a Tello and a webcam. Our “defects” were ping-pong balls.</p>
+          <p>Writing code that could look at the world and figure something out was the bit I wanted to do every day. I picked up minors in computer science and data analytics, then used reinforcement learning for my thesis on taxi rebalancing.</p>
+          <a class="story-link" href="/projects">See what I’ve built since <span aria-hidden="true">↗</span></a>
+        </div>
+        <DroneRoute />
+      </section>
+
+      <section id="play-interests" class="off-hours">
+        <h2>Off the clock<span class="period">.</span></h2>
+        <div class="hobbies">
+          <article>
+            <div class="sticker"><HobbySticker kind="map" /></div>
+            <h3>GeoGuessr</h3>
+            <p>I’m trying to learn the bollard meta. I’m still amazed people can locate a photo from the colour of the soil and half a licence plate.</p>
+            <a class="story-link" href="/projects/geo-safe-filter">The project this spawned ↗</a>
+          </article>
+          <article>
+            <div class="sticker"><HobbySticker kind="race" /></div>
+            <h3>Formula 1</h3>
+            <p>I’m a Mercedes fan, which has been character-building. Tyre calls, undercuts, when to box. I’d love to try race strategy one day, even in a sim.</p>
+            <a class="story-link" href="/fun/marina-bay">Take a lap of Marina Bay ↗</a>
+          </article>
+          <article>
+            <div class="sticker"><HobbySticker kind="games" /></div>
+            <h3>League of Legends</h3>
+            <p>I’ve played since I was 13. Mostly ARAM and URF now because Summoner’s Rift makes me a worse person. I still find the macro game fascinating, even when I’m autopiloting Brand into a wall.</p>
+          </article>
+        </div>
+      </section>
+      <footer id="play-contact">
+        <div>
+          <h2>Let’s talk<span class="period">.</span></h2>
+          <p>If you’re working on something messy and real, or just want to yap about any of the above, I’d love to hear from you.</p>
+        </div>
+        <nav aria-label="Contact Jun Wei">
+          <a class="jump" href="mailto:e0957730@u.nus.edu">Email me ↗</a>
+          <a href="/cv">My CV</a>
+          <a href="https://github.com/awpbash">GitHub ↗</a>
+          <a href="https://www.linkedin.com/in/jun-wei-ng-2b06b6251/">LinkedIn ↗</a>
+        </nav>
+      </footer>
     </main>
-  </div>
-  <ClassicAbout />
+    <ClassicAbout />
   </Fragment>
 </BaseLayout>
 
 <style>
-  .about { max-width: 1120px; margin: auto; padding: clamp(26px, 5vw, 70px) clamp(20px, 5vw, 70px) 72px; }
-  .about-intro { display: grid; grid-template-columns: 1.15fr 1fr; align-items: center; gap: clamp(24px, 7vw, 100px); }
-  .overline { font-size: .9rem; color: var(--accent); font-weight: 600; }
-  h1 { font-size: clamp(3.1rem, 7.5vw, 6rem); line-height: 1.04; font-weight: 650; letter-spacing: -.065em; margin: .16em 0 .25em; }
-  .intro-text { font-size: clamp(1.1rem, 2vw, 1.5rem); line-height: 1.45; letter-spacing: -.018em; }
-  .chapters, .contact-actions { display: flex; flex-wrap: wrap; gap: 0 1.05rem; margin-top: 18px; }
-  .chapters a, .contact-actions a { display: inline-flex; align-items: center; min-height: 44px; font-size: .92rem; }
-  a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
-  a:hover { color: var(--accent); }
-  about-photos { display:block; min-width:0; padding:9px; border:1px solid var(--line); border-radius:12px; background:var(--panel); }
-  .photo-strip { display:flex; overflow-x:auto; scroll-snap-type:x mandatory; overscroll-behavior-x:contain; scrollbar-width:thin; }
-  about-photos[data-ready] .photo-strip { scrollbar-width:none; }
-  figure { flex:0 0 100%; min-width:0; scroll-snap-align:start; margin:0; }
-  figure img { display:block; width:100%; aspect-ratio:4 / 3; object-fit:contain; background:var(--shell); border-radius:6px; }
-  figcaption { padding:9px 5px 0; line-height:1.35; font-size:.9rem; }
-  .photo-controls { display:flex; gap:5px; align-items:center; padding:0 3px; margin-top:8px; }
-  .photo-controls[hidden] { display:none; }
-  .photo-controls span { color:var(--muted); font-variant-numeric:tabular-nums; font-size:.82rem; margin-right:auto; }
-  .photo-controls button { border:1px solid var(--line); border-radius:50%; width:40px; height:40px; font-size:1.2rem; }
-  .photo-controls button:enabled:hover { color:var(--on-accent); background:var(--accent); }
-  .photo-controls button:disabled { opacity:.35; }
-  .story { max-width:70ch; margin:clamp(38px,6vw,82px) auto 0; }
-  .story section { scroll-margin-top:20px; border-top:1px solid var(--line); padding:clamp(24px,4vw,44px) 0; }
-  .story h2 { font-size:clamp(1.6rem,3.3vw,2.3rem); font-weight:600; line-height:1.13; letter-spacing:-.045em; }
-  .story p, .interests li { font-size:1.06rem; line-height:1.72; margin-top:1em; }
-  .story p + h2 { margin-top:1.4em; }
-  .story a { color:var(--accent); }
-  @media (max-width:680px) { .about-intro { grid-template-columns:1fr; } }
-  :global(html[data-view="editorial"]) .about :is(h1,h2) { font-family:Georgia,serif; font-weight:400; }
-</style>
-
-<script>
-  class AboutPhotos extends HTMLElement {
-    private events?: AbortController;
-    connectedCallback() {
-      this.events = new AbortController();
-      const {signal} = this.events;
-      const strip = this.querySelector<HTMLElement>(".photo-strip")!;
-      const photos = [...strip.querySelectorAll("figure")];
-      const controls = this.querySelector<HTMLElement>(".photo-controls")!;
-      const buttons = [...controls.querySelectorAll("button")];
-      const counter = controls.querySelector("[data-position]")!;
-      const index = () => Math.min(photos.length - 1, Math.max(0, Math.round(strip.scrollLeft / strip.clientWidth)));
-      const update = () => {
-        const current = index();
-        counter.textContent = `${current + 1} / ${photos.length}`;
-        buttons.forEach(button => {
-          const next = current + Number(button.dataset.step);
-          button.disabled = next < 0 || next >= photos.length;
-        });
-      };
-      buttons.forEach(button => button.addEventListener("click", () => {
-        strip.scrollTo({left: (index()+Number(button.dataset.step))*strip.clientWidth,
-          behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth"});
-      }, {signal}));
-      strip.addEventListener("scroll", update, {passive:true, signal});
-      controls.hidden = false;
-      this.setAttribute("data-ready", "");
-      update();
-    }
-    disconnectedCallback() { this.events?.abort(); }
+  .about {--pad:clamp(20px,4vw,76px);--accent:#ff531e;background:var(--shell);color:var(--ink);font:480 1rem/1.45 "Instrument Sans",Arial,sans-serif;overflow:clip}
+  .spread,.off-hours,footer {width:min(100%,1680px);margin-inline:auto;padding:clamp(55px,6.8vw,116px) var(--pad)}
+  .spread {display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:6%;align-items:center}
+  .hello {grid-template-columns:43fr 57fr;gap:2%;padding-block:clamp(49px,5vw,100px) clamp(55px,6vw,110px)}
+  .introduction {margin-bottom:1vw}
+  h1,h2,h3 {margin:0 0 0 -.042em;font-weight:680;letter-spacing:-.036em;line-height:.98;text-wrap:balance}
+  h1 {font-size:clamp(4.6rem,10.18vw,10.7rem);line-height:.92}
+  h1>span {display:inline-block;position:relative}
+  h1 svg {position:absolute;width:93%;bottom:-.22em;left:0;transform:rotate(-2deg)}
+  .period {color:#ff531e}
+  .introduction p {font-size:clamp(1.06rem,1.6vw,1.62rem);max-width:36ch;letter-spacing:-.014em;line-height:1.42;margin:clamp(38px,4.5vw,76px) 0 0;color:#43453f}
+  a {font-weight:630;color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}
+  a:hover {text-decoration-thickness:2px}
+  .introduction p a {color:var(--ink);text-decoration-color:var(--accent);text-decoration-thickness:2px}
+  nav {display:flex;gap:.6em clamp(18px,2vw,36px);align-items:center;flex-wrap:wrap;margin-top:clamp(20px,2.3vw,36px)}
+  nav a,.story-link {display:inline-flex;align-items:center;gap:.5em;min-height:44px;font-size:clamp(.95rem,1.17vw,1.15rem)}
+  .jump {padding:.92em 1.3em;gap:1em;text-decoration:none;background:#ff5923;border-radius:.56em;color:#191915;box-shadow:inset 0 1px 1px #fff4,0 3px 0 #bd3508}
+  .jump span {font-size:1.35em;line-height:1}
+  .jump:hover {background:#ff7138}
+  .jump:active {transform:translateY(2px);box-shadow:0 1px 0 #bd3508}
+  .blueprint {color:#fdfdf6;background-color:#2045bc;background-image:linear-gradient(90deg,#f7f5ee0c 1px,transparent 1px),linear-gradient(0deg,#f7f5ee0c 1px,transparent 1px);background-size:26px 26px}
+  .blueprint .spread {grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9%}
+  .blueprint .story {order:2}
+  h2 {font-size:clamp(2.35rem,5.2vw,5.6rem)}
+  .story p,.hobbies p,footer p {margin-top:1em;font-size:clamp(1rem,1.3vw,1.3rem);line-height:1.56;max-width:55ch}
+  .story h2+p {margin-top:1.55em}
+  .prints {position:relative;margin:7% 0 18% 6%}
+  .prints figure {margin:0;background:#fffef7;padding:3%;color:#282927;font-size:clamp(.86rem,1.25vw,1.18rem);text-align:center;box-shadow:0 2px 2px #11131c40,0 9px 25px #0c102971}
+  .prints img {width:100%;height:auto;object-fit:cover;aspect-ratio:4/3}
+  .prints figcaption {margin-top:.75em;font-weight:560}
+  .group-shot {transform:rotate(-6deg)}
+  .group-shot figcaption {text-align:left;padding-inline:3%}
+  .group-shot::before {content:"";position:absolute;background:#ff6a27e6;width:32%;height:10%;top:-5%;left:34%;transform:rotate(4deg);clip-path:polygon(0 0,100% 0,98% 16%,100% 29%,99% 50%,100% 74%,98% 84%,100% 100%,0 100%,2% 77%,0 64%,1% 50%,0 32%,2% 14%)}
+  .prints .sample-shot {position:absolute;bottom:-19%;width:43%;right:-3%;transform:rotate(12deg);padding:2%}
+  .story-link {margin-top:.65em}
+  .off-hours {padding-top:0}
+  .off-hours h2 {border-top:1px solid #17191854;padding-top:clamp(38px,5vw,90px)}
+  .hobbies {display:grid;grid-template-columns:repeat(3,1fr);gap:6%;margin-top:clamp(25px,3vw,54px)}
+  h3 {font-size:clamp(1.6rem,2.4vw,2.5rem)}
+  .sticker {width:60%;max-width:226px;filter:drop-shadow(0 1px 1px #191c2666) drop-shadow(1px 7px 6px #191c2626);margin-bottom:1.7rem;transform:rotate(-6deg)}
+  .hobbies article:nth-child(2) .sticker {transform:rotate(6deg)}
+  footer {display:flex;justify-content:space-between;align-items:center;gap:1.5rem;padding-block:clamp(38px,4vw,70px);position:relative;background:#171918;color:#f7f5ee;box-shadow:0 0 0 100vw #171918;clip-path:inset(0 -100vw)}
+  footer nav {margin:0}
+  footer p {max-width:42ch}
+  @media (prefers-reduced-motion:no-preference) {
+    .sticker,.prints figure {transition:transform .4s cubic-bezier(.2,.75,.3,1.35)}
+    .hobbies article:is(:hover,:focus-within) .sticker {transform:rotate(0) scale(1.07) translateY(-6px)}
+    .prints .sample-shot:hover {transform:rotate(3deg) scale(1.15)}
+    .prints .group-shot:hover {transform:rotate(-2deg) translateY(-2%)}
   }
-  if (!customElements.get("about-photos")) customElements.define("about-photos", AboutPhotos);
-</script>
+  @media(max-width:1000px) {
+    footer {align-items:start;flex-direction:column}
+    .blueprint .spread {gap:6%}
+    .introduction nav {gap:1em}
+    .jump {padding:.8em 1em}
+    .hobbies {gap:3%}
+  }
+  @media(max-width:790px) {
+    .spread,.blueprint .spread,.hello {grid-template-columns:minmax(0,1fr);gap:35px}
+    .spread,.off-hours,footer {padding-inline:max(var(--pad), (100vw - 600px) / 2)}
+    .hello {padding-top:34px;padding-bottom:30px}
+    .introduction {margin:0}
+    h1 {font-size:clamp(3.25rem,10.9vw,5.4rem);white-space:nowrap}
+    h1 br {display:none}
+    h1>span {margin-left:.2em}
+    h1 svg {stroke-width:7}
+    .introduction p {margin-top:1.5em;max-width:45ch}
+    .blueprint .story {order:0}
+    .prints {margin:5% 10% 17% 5%}
+    h2 {font-size:clamp(2.5rem,9vw,3.9rem)}
+    .hobbies {grid-template-columns:1fr;gap:2rem}
+    .hobbies article {display:grid;grid-template-columns:1.85fr 1fr;align-items:center;gap:.38em 1em}
+    .hobbies :is(h3,p,a) {grid-column:1;margin:0}
+    .sticker {grid-column:2;grid-row:1 / 4;width:100%;margin:auto}
+  }
+  @media(max-width:480px) {
+    h1 {font-size:11vw}
+    .hobbies article {display:block}
+    .sticker {width:43%;margin:0 0 1em}
+    .hobbies p {margin-top:.65em}
+    .group-shot figcaption {font-size:.8rem}
+  }
+  @media(max-width:360px) {
+    .introduction nav {gap:12px}
+    .introduction nav a {font-size:.89rem}
+  }
+</style>

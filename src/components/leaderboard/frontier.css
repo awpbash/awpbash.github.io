@@ -694,6 +694,13 @@
   color: var(--fx-muted);
 }
 
+.fx-touch-hint { display: none; }
+@media (hover: none), (pointer: coarse) {
+  .fx-mouse-hint { display: none; }
+  .fx-touch-hint { display: inline; }
+}
+.fx-stage:not([data-status="ready"]) + .fx-caption .fx-hint { display: none; }
+
 .fx-overlay,
 .fx-overlay-axes,
 .fx-overlay-labels {

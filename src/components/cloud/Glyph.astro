@@ -1,0 +1,26 @@
+---
+const glyphs = {
+  files:"M3 6h18v5H3z M3 14h18v5H3z M6 8.5h2 M6 16.5h2",
+  bars:"M3 3v18h18 M8 17v-5 M13 17V5 M18 17V9",
+  model:"m12 2 3 7 7 3-7 3-3 7-3-7-7-3 7-3z",
+  code:"m7 6-5 6 5 6 M17 6l5 6-5 6 M14 3l-4 18",
+  box:"M2 7 12 2l10 5v10l-10 5-10-5zM2 7l10 5 10-5 M12 12v10 M7 4.5l10 5",
+  client:"M3 4h18v13H3zM8 21h8M12 17v4M7 9l2 2-2 2M12 13h3",
+  play:"M4 4l12 8-12 8 3-8z M12 4l10 8-10 8",
+  lines:"M4 3h16v18H4zM8 8h8M8 12h8M8 16h4",
+  network:"M9 2h6v6H9z M2 16h6v6H2z M16 16h6v6h-6z M12 8v4M5 16v-4h14v4",
+  database:"M3 6a9 4 0 1 1 18 0 9 4 0 1 1-18 0v12a9 4 0 0 0 18 0V6 M3 12a9 4 0 0 0 18 0",
+  key:"M2 12a5 5 0 1 1 10 0 5 5 0 1 1-10 0 M12 12h10v4M17 12v3",
+  pulse:"M1 12h5l3-8 5 16 3-8h6",
+  office:"M4 21V3h11v18M15 9h5v12M2 21h20M8 7h3M8 11h3M8 15h3",
+  folder:"M2 5h8l2 3h10v12H2z",
+  branch:"M12 2v11M6 20H3V9h18v11h-3M9 17l3 3 3-3M12 13v7",
+  shield:"M12 2 3 6v5q0 7 9 11 9-4 9-11V6zM8 12l3 3 5-6",
+  wheel:"M12 2l8 4 2 10-6 6H8l-6-6 2-10zM12 3v18m-9-6 17-8M4 7l17 8",
+  subnet:"M2 9h6v6H2zM16 9h6v6h-6zM8 12h8M5 6V3h14v3M5 18v3h14v-3",
+  plug:"M8 2v6m8-6v6M5 8h14v3a7 7 0 0 1-14 0zM12 18v4",
+};
+interface Props { name:keyof typeof glyphs }
+const {name} = Astro.props;
+---
+<svg width="23" height="23" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d={glyphs[name]} /></svg>

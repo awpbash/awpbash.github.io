@@ -40,6 +40,7 @@ const date = new Intl.DateTimeFormat("en-GB", { day:"numeric", month:"short", ye
       const {signal} = this.events;
       const stories = [...this.querySelectorAll<HTMLElement>(".shelf-story")];
       const picks = [...this.querySelectorAll<HTMLButtonElement>("[data-pick]")];
+      const archive = this.closest(".writing-archive")?.querySelectorAll<HTMLLIElement>(".archive-list li");
       if (!stories.length) return;
       let current = Math.max(0, stories.findIndex(story => story.hasAttribute("data-selected")));
       const quiet = matchMedia("(prefers-reduced-motion: reduce)");
@@ -54,6 +55,7 @@ const date = new Intl.DateTimeFormat("en-GB", { day:"numeric", month:"short", ye
           history.replaceState(history.state,"",url);
         }
         stories.forEach((story,i) => story.toggleAttribute("data-selected", i === current));
+        archive?.forEach((item,i) => { item.hidden = i === current; });
         picks.forEach((p,i) => p.setAttribute("aria-pressed", String(i === current)));
         const status = this.querySelector(".reader-sr");
         if (status) status.textContent = stories[current].querySelector("h2")!.textContent;

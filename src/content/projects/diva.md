@@ -1,7 +1,7 @@
 ---
 title: "DIVA"
-description: "Document intelligence with visual attribution. DIVA turns PDF collections into structured records and cited answers while keeping every extracted value connected to its source page and coordinates."
-pubDate: "Sep 7 2026"
+description: "What happens when an amendment changes the end date of a contract but says nothing about the fee? I built DIVA to trace each answer back to the clause that still applies."
+pubDate: "2026-09-07"
 heroImage: "/projects/diva/workflow.svg"
 badge: "Open source"
 stack: ["rag", "llm", "vision", "data"]
@@ -10,19 +10,11 @@ repo: "https://github.com/awpbash/DIVA"
 tools: ["FastAPI", "React", "Cosmos DB"]
 ---
 
-DIVA stands for Document Intelligence with Visual Attribution. It takes a collection of PDFs, extracts a shared set of fields, links related documents, and serves the result through review screens, structured queries, and chat.
-
-The key detail is provenance. Every extracted value carries its source snippet, page number, and page coordinates. A user can open a citation and see the exact clause, paragraph, or table row that supports the answer.
-
-<img src="/projects/diva/robot-logo.png" alt="DIVA robot holding a document with a highlighted field" width="320" />
-
 ## Why I built it
 
-A typical document RAG system retrieves chunks and asks a model to write an answer. Broad questions are straightforward. Auditing becomes harder when the answer is a date, fee, threshold, obligation, or total.
+Read only the newest amendment and you lose the fee. Read only the original contract and you get the date wrong. A link to the right PDF still leaves you with a lot of reading to do.
 
-Related documents add another problem. A contract may have several amendments. The newest amendment might update the term while saying nothing about the fee. Reading only the newest document loses the fee. Reading only the original misses both changes.
-
-DIVA treats each named field separately. It walks the document family for that field and returns the newest document that actually establishes its value. Earlier values remain available as history.
+DIVA stands for Document Intelligence with Visual Attribution. It follows each field through the original document and its amendments, keeps earlier values as history and highlights the passage behind the current answer.
 
 ## What it does
 

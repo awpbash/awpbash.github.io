@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 470" width="800" height="470">
+ <title>Side-on squat with highlighted hip, knee and ankle landmarks</title>
+ <defs><pattern id="lines" width="50" height="50" patternUnits="userSpaceOnUse"><path d="M0 50V0h50" fill="none" stroke="#39465e" stroke-width="3"/></pattern></defs>
+ <path fill="#21283a" d="M0 0h800v470H0z"/><path fill="url(#lines)" d="M0 0h800v470H0z"/>
+ <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="#a2bdda" d="M95 424h610M97 118V60h55m493 0h58v58" stroke-width="7"/>
+  <path stroke="#5877ac" stroke-width="49" d="m381 162 77 2 121-11M310 297l145-28-52 124h57"/>
+  <path stroke="#94afe3" stroke-width="60" d="m298 290 204-36-62 142h55"/>
+  <path stroke="#94afe3" stroke-width="91" d="M300 290l79-141"/>
+  <circle cx="417" cy="77" r="46" fill="#a3beef"/>
+  <path stroke="#c5d6f7" stroke-width="44" d="m380 145 119 6 129-19"/>
+  <path stroke="#fda46c" stroke-width="6" d="M415 270q6 39 53 62M298 284l76-1"/>
+  <path stroke="#cdff78" stroke-width="9" d="m417 77-37 68 119 6 129-19M380 145l-82 145 204-36-62 142h55"/>
+ </g>
+ <g fill="#cdff78" stroke="#1b273a" stroke-width="6"><circle cx="380" cy="145" r="15"/><circle cx="298" cy="290" r="15"/><circle cx="502" cy="254" r="15"/><circle cx="440" cy="396" r="15"/><circle cx="499" cy="151" r="13"/><circle cx="628" cy="132" r="13"/></g>
+</svg>

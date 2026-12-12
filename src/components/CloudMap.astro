@@ -1,0 +1,316 @@
+---
+import Stop from "./cloud/Stop.astro";
+import ServiceChooser from "./cloud/ServiceChooser.astro";
+import { categories, mapChoices } from "./cloud/choices";
+import { services, type Service } from "./cloud/services";
+
+const modelGrid = [
+  ["files","right","blue"], ["bq","right","blue"], ["train","down","blue"],
+  ["build","right","violet"], ["registry","down","violet"], ["weights","bend","blue"],
+  ["client","right","orange"], ["run","down","orange"], null,
+  ["logs","trace","teal"], ["egress","right","orange"], ["db"],
+  ["iam"], ["metrics"]
+] as const;
+const defaults = { overview:"project", lifecycle:"run" } satisfies Record<string,Service>;
+const comparisonFor = (id:string) => {
+  const choice = mapChoices[id as Service];
+  if (!choice) return;
+  const category = categories.find(c=>c.items.includes(choice))!;
+  return { choice, label:category.id==="sql" ? category.label : category.label.toLowerCase() };
+};
+const gridArea = (i:number) => [Math.floor(i / 3)+1, i%3+1, "span 1", modelGrid[i]?.[0]==="metrics" ? "span 2" : "span 1"].join(" / ");
+---
+<cloud-map id="cloud-map" class="not-prose" role="region" aria-label="Interactive Google Cloud map">
+  <div class="map-cap">
+    <strong>Google Cloud</strong>
+    <div role="group" aria-label="Map view">
+      <button type="button" data-view-id="overview" aria-pressed="true">Big picture</button>
+      <button type="button" data-view-id="lifecycle" aria-pressed="false">Model lifecycle</button>
+      <button type="button" data-view-id="chooser" aria-pressed="false" id="choose-service">Choose a service</button>
+    </div>
+  </div>
+  <div class="map-paper">
+    <div data-sheet="overview" aria-label="Resource hierarchy and website infrastructure" role="group">
+      <div class="trio tree">
+        <Stop id="org"/><i aria-hidden="true">→</i><Stop id="folder"/><i aria-hidden="true">→</i><Stop id={defaults.overview} selected/>
+      </div>
+      <div class="routes" role="group" aria-label="Trace a request">
+        <span>Trace a request</span>
+        <button type="button" data-via="vm" aria-pressed="false" aria-controls="cloud-note">▶ Search sales</button>
+        <button type="button" data-via="gke" aria-pressed="false" aria-controls="cloud-note">▶ Estimate price</button>
+      </div>
+      <div class="trio edge">
+        <Stop id="client"/><i aria-hidden="true">→</i><Stop id="lb"/><i class="policy" aria-hidden="true"></i><Stop id="armor"/>
+      </div>
+      <div class="vpc">
+        <div class="branch" aria-hidden="true"><i></i></div>
+        <Stop id="vpc"/>
+        <div class="subnets">
+          <div class="subnet"><Stop id="subnetA"/><Stop id="vm"/></div>
+          <div class="subnet"><Stop id="subnetB"/><Stop id="gke"/></div>
+        </div>
+        <div class="join" aria-hidden="true"></div>
+        <Stop id="psc"/>
+      </div>
+      <div class="trio operations">
+        <Stop id="iam"/><Stop id="db"/><Stop id="logs"/>
+      </div>
+    </div>
+    <div data-sheet="lifecycle" hidden role="group" aria-label="Training, building and serving a model on Cloud Run">
+      <div class="key">{["Training","Deployment","Requests","Operations"].map((item,i)=><span data-color={["blue","violet","orange","teal"][i]}>{item}</span>)}</div>
+      <div class="network">
+        {modelGrid.map((cell,i)=>cell && <div class="slot" style={{gridArea:gridArea(i)}}>
+          {cell[1] && <div aria-hidden="true" class={"connection "+cell[1]} data-color={cell[2]}></div>}
+          <Stop id={cell[0]} selected={cell[0]===defaults.lifecycle}/>
+        </div>)}
+      </div>
+    </div>
+    <div data-sheet="chooser" hidden role="group" aria-label="Choose a Google Cloud service">
+      <ServiceChooser />
+    </div>
+    <div class="notes" id="cloud-note">
+      <div class="step">
+        <span>Pick a service</span>
+        <div>
+          <button type="button" aria-label="Previous stop" data-step="-1">←</button>
+          <button type="button" aria-label="Next stop" data-step="1">→</button>
+        </div>
+      </div>
+      <div aria-live="polite" aria-atomic="true">
+        <div data-info="trace-vm" data-color="orange" hidden>
+          <b>Search sales</b>
+          <p>The browser sends <strong>/search</strong>. If Cloud Armor allows it, the load balancer forwards it to a VM. The app queries Cloud SQL over the private connection and returns recent sales.</p>
+        </div>
+        <div data-info="trace-gke" data-color="orange" hidden>
+          <b>Estimate price</b>
+          <p>Same website, different URL. An allowed <strong>/predict</strong> request goes to a Pod on GKE. The model estimates a price and the app saves it in Cloud SQL through the same private endpoint.</p>
+        </div>
+        {Object.entries(services).map(([id,s]) => {
+          const compare = comparisonFor(id);
+          return <div data-info={id} data-color={s.color} hidden={id!==defaults.overview}>
+          <b>{s.title}</b>
+          <p>{s.note}</p>
+          {compare && <button class="compare-link" type="button" data-pick={compare.choice}>Compare {compare.label} →</button>}
+          <a href={"https://docs.cloud.google.com/"+s.docs}>Google Cloud docs ↗</a>
+        </div>})}
+      </div>
+      <div class="map-key">
+        <span><i></i> Resource hierarchy</span>
+        <span><i></i> Request route</span>
+        <span><i></i> Policy attachment</span>
+        <span><i></i> Private connection</span>
+      </div>
+    </div>
+  </div>
+</cloud-map>
+<script>
+  class CloudMap extends HTMLElement {
+    private showChoice(id:string) {
+      const options = this.querySelectorAll<HTMLButtonElement>("[data-tasks] [data-pick]");
+      const active = Array.from(options).find(b=>b.dataset.pick===id)!;
+      const group = active.closest<HTMLElement>("[data-tasks]")!;
+      options.forEach(b=>b.setAttribute("aria-pressed",String(b===active)));
+      this.querySelectorAll<HTMLElement>("[data-tasks]").forEach(g=>g.hidden=g!==group);
+      this.querySelectorAll<HTMLElement>("[data-category]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.category===group.dataset.tasks)));
+      this.querySelectorAll<HTMLElement>("[data-answer]").forEach(panel=>panel.hidden=panel.dataset.answer!==id);
+      return active;
+    }
+    private get scrollBehavior(): ScrollBehavior {
+      return matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+    }
+    private reveal(target:HTMLElement) {
+      target.focus({preventScroll:true});
+      this.scrollIntoView({block:"start",behavior:this.scrollBehavior});
+    }
+    private trace = (via:string | undefined) => {
+      this.querySelectorAll("[data-via]").forEach(b=>b.setAttribute("aria-pressed",String(b.getAttribute("data-via")===via)));
+      this.querySelectorAll("[data-hop]").forEach(s=>s.removeAttribute("data-hop"));
+      if (!via) return;
+      // Flush the old markers so shared steps animate again on the next trace.
+      void this.offsetWidth;
+      const path = ["client","lb",via,"psc","db"];
+      for (const [i,id] of path.entries()) {
+        const stop = this.querySelector<HTMLElement>(`[data-sheet="overview"] [data-node="${id}"]`)!;
+        stop.dataset.hop = String(i+1);
+        stop.style.setProperty("--delay",i*360+"ms");
+      }
+    };
+    private choose = (event: MouseEvent) => {
+      const button = event.target instanceof Element ? event.target.closest("button") : null;
+      if (!button) return;
+      const { pick, viewId, focusStop } = button.dataset;
+      const view = viewId || button.dataset.return || (pick ? "chooser" : undefined);
+      const notes = this.querySelector<HTMLElement>(".notes")!;
+      if (view) {
+        if (view!=="chooser" && location.hash==="#choose-service") {
+          history.replaceState(history.state,"","#cloud-map");
+        }
+        this.querySelectorAll<HTMLElement>("[data-view-id]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.viewId===view)));
+        this.querySelectorAll<HTMLElement>("[data-sheet]").forEach(s=>s.hidden=s.dataset.sheet!==view);
+        notes.hidden = view==="chooser";
+        this.querySelector<HTMLElement>(".map-key")!.hidden = view!=="overview";
+        if (view==="chooser") {
+          this.trace(undefined);
+          if (pick) {
+            const active = this.showChoice(pick);
+            if (button.closest("[hidden]")) {
+              this.reveal(active);
+            } else if (button===active) {
+              const answer = this.querySelector<HTMLElement>("#cloud-answer")!;
+              const bounds = answer.getBoundingClientRect();
+              if (bounds.top>=active.getBoundingClientRect().bottom && bounds.bottom>innerHeight) {
+                answer.scrollIntoView({block:"nearest",behavior:this.scrollBehavior});
+              }
+            }
+          }
+          return;
+        }
+      }
+      const sheet = this.querySelector<HTMLElement>("[data-sheet]:not([hidden])")!;
+      const stops = Array.from(sheet.querySelectorAll<HTMLButtonElement>("[data-node]"));
+      const current = stops.findIndex(s=>s.getAttribute("aria-pressed")==="true");
+      const next = (current+Number(button.dataset.step||0)+stops.length)%stops.length;
+      const via = button.getAttribute("aria-pressed")==="true" ? undefined : button.dataset.via;
+      this.trace(via);
+      const target = via || focusStop || button.dataset.node;
+      const selected = stops.find(s=>s.dataset.node===target) ?? stops[next];
+      stops.forEach(s=>s.setAttribute("aria-pressed",String(s===selected)));
+      const info = via ? "trace-"+via : selected.dataset.node;
+      this.querySelectorAll<HTMLElement>("[data-info]").forEach(p=>p.hidden=p.dataset.info!==info);
+      if (focusStop) this.reveal(selected);
+      const panel = notes.getBoundingClientRect();
+      if (!view && panel.top>=sheet.getBoundingClientRect().bottom-1 && panel.bottom>window.innerHeight) {
+        notes.scrollIntoView({block:"nearest",behavior:this.scrollBehavior});
+      }
+    };
+    private handleHash = () => {
+      if (location.hash==="#choose-service") this.querySelector<HTMLButtonElement>("#choose-service")?.click();
+    };
+    connectedCallback() {
+      this.addEventListener("click",this.choose);
+      window.addEventListener("hashchange",this.handleHash);
+      this.handleHash();
+    }
+    disconnectedCallback() {
+      this.removeEventListener("click",this.choose);
+      window.removeEventListener("hashchange",this.handleHash);
+    }
+  }
+  if (!customElements.get("cloud-map")) customElements.define("cloud-map",CloudMap);
+</script>
+<style>
+  cloud-map {display:block;position:relative;left:50%;transform:translateX(-50%);width:min(94vw,1060px);margin:2rem 0;overflow:hidden;border-radius:18px;background:#eff0e8;color:#182a2e;font:500 1rem/1.4 "Instrument Sans",sans-serif;letter-spacing:0;container-type:inline-size;scroll-margin-top:80px}
+  :global(html[data-view="editorial"]) cloud-map{width:100%}
+  [hidden]{display:none !important}
+  .map-cap,.key,.map-cap div,.step,.step div {display:flex;align-items:center}
+  .map-cap {background:#152d35;padding:12px 2%;color:#f9f9ef;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .map-cap strong {font-size:1.15rem;letter-spacing:-.025em}
+  .map-cap div {background:#0b1c22;border-radius:99px;padding:4px}
+  button {font:inherit;cursor:pointer}
+  .map-cap button {color:#f4f6ee;font-size:.89rem;font-weight:620;background:transparent;padding:10px 15px;border-radius:99px}
+  .map-cap button[aria-pressed="true"] {background:#d8f390;color:#142a30}
+  #choose-service {scroll-margin-top:100px}
+  [data-sheet="chooser"] {grid-column:1/-1}
+  .compare-link {display:block;color:var(--route);font-size:.9rem;font-weight:680;padding:7px 0;margin-bottom:4px}
+  .compare-link:hover {text-decoration:underline;text-underline-offset:3px}
+  .map-paper {display:grid;grid-template-columns:minmax(0,1fr) 27%;gap:2cqw;padding:2.3%;background:radial-gradient(#829a9c66 .8px,transparent 1px) 0 0/12px 12px}
+  cloud-map {--violet:#793d89;--blue:#2459bc;--orange:#b74018;--teal:#0e745d}
+  cloud-map :global([data-color="blue"]) {--route:var(--blue)}
+  cloud-map :global([data-color="violet"]) {--route:var(--violet)}
+  cloud-map :global([data-color="orange"]) {--route:var(--orange)}
+  cloud-map :global([data-color="teal"]) {--route:var(--teal)}
+  button:focus-visible {outline:3px solid #f0902b;outline-offset:2px}
+  [data-sheet] {--gap:clamp(18px,3.7cqw,46px);min-width:0}
+  .trio {display:grid;grid-template-columns:minmax(0,1fr) var(--gap) minmax(0,1fr) var(--gap) minmax(0,1fr);min-height:65px}
+  .trio i {display:grid;place-items:center;overflow:hidden;font:800 clamp(16px,3.3cqw,29px)/1 system-ui;color:var(--violet)}
+  .tree {border-bottom:1px solid #adb2a6;padding-bottom:14px}
+  .routes {display:flex;align-items:center;justify-content:center;font-size:.87rem;gap:8px;font-weight:630;padding:10px 0 15px}
+  .routes span {margin-right:6px}
+  .routes button {padding:8px 13px;border-radius:8px;background:#ffdfc9;color:#832b0c;box-shadow:0 2px #deaa93}
+  .routes button:hover,.routes button[aria-pressed=true] {background:var(--orange);color:white;box-shadow:0 2px #862e0d}
+  .map-paper :global([data-hop]) {outline:2px solid var(--route);outline-offset:2px}
+  .map-paper :global([data-hop])::after {content:attr(data-hop);position:absolute;top:-8px;right:-5px;background:#122830;color:#defba1;border:1.5px solid #fffef7;width:23px;height:23px;border-radius:50%;display:grid;place-items:center;font-size:.8rem;font-weight:720}
+  @media(prefers-reduced-motion:no-preference) {
+    .map-paper :global([data-hop])::after {animation:hop .42s var(--delay) backwards}
+  }
+  @keyframes hop {0% {transform:scale(0)} 65% {transform:scale(1.24)} 100% {transform:scale(1)}}
+  .edge i {color:var(--orange)}
+  .edge .policy {align-self:center;border-top:3px dotted}
+  .vpc {position:relative;display:grid;justify-items:center;background:#dae8ffd9;border:1.5px dashed #6d8cbe;border-radius:15px;margin:34px 0 23px;padding:0 2% 4px}
+  .vpc :global([data-node="vpc"]) {margin-top:-19px}
+  .subnets {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4%;width:100%;margin-top:4px}
+  .subnet {display:grid;grid-template-rows:auto minmax(56px,1fr);background:#f2f6ff;border:1px solid #92a9ce;width:100%;border-radius:12px;padding:0 4% 9px}
+  .branch,.join {width:50%;border-inline:3px solid;position:relative}
+  .branch {position:absolute;bottom:calc(100% - 18px);height:36px;border-top:3px solid;color:var(--orange);border-radius:12px 12px 0 0}
+  .branch::before,.vpc::after {content:"";position:absolute;height:18px;width:3px;background:currentColor;left:calc(50% - 1.5px);bottom:100%}
+  .branch i::before,.branch i::after {content:"";position:absolute;bottom:-3px;border:6px solid transparent;border-bottom:0;border-top:7px solid currentColor}
+  .branch i::before {left:-7.5px}
+  .branch i::after {right:-7.5px}
+  .join {border-bottom:3px solid;height:17px;color:var(--blue);border-radius:0 0 10px 10px}
+  .vpc::after {top:100%;height:24px;color:var(--blue)}
+  .operations :global([data-node="db"]) {grid-column:3}
+  .operations :global([data-node="logs"]) {grid-column:5}
+  .key {display:flex;gap:6px 4%;padding:0 0 14px;flex-wrap:wrap;justify-content:center;font-size:.81rem;font-weight:630}
+  .key span,.map-key span {display:flex;align-items:center;gap:6px}
+  .key span::before {content:"";width:16px;height:5px;border-radius:4px;background:var(--route)}
+  .network {--v:25px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,68px) 54px;column-gap:var(--gap);row-gap:var(--v)}
+  .slot {display:grid;position:relative}
+  .slot :global(button),.connection {grid-area:1/1}
+  .connection {position:relative;pointer-events:none;color:var(--route)}
+  .connection::after {content:"";width:9px;height:9px;position:absolute;border-top:3px solid;border-right:3px solid}
+  .right {border-top:3px solid;top:50%;left:100%;width:var(--gap)}
+  .right::after {top:-6px;right:4px;transform:rotate(45deg)}
+  .down {border-left:3px solid;left:50%;top:100%;height:var(--v)}
+  .down::after {bottom:5px;left:-6px;transform:rotate(135deg)}
+  .bend {border-right:3px solid;border-bottom:3px solid;top:100%;right:var(--gap);width:calc(50% + var(--gap));height:calc(50% + var(--v) + 3px);border-bottom-right-radius:16px}
+  .bend::after {bottom:-6px;left:5px;transform:rotate(-135deg)}
+  .trace {border-left:3px dashed;border-top:3px dashed;left:50%;bottom:calc(var(--v) * .47);width:calc(100% + var(--gap) - 8px);height:calc(var(--v) * .47);border-top-left-radius:9px}
+  .trace::before {content:"";position:absolute;right:0;bottom:100%;border-right:3px dashed;height:calc(var(--v)*.53)}
+  .trace::after {left:-6px;bottom:4px;transform:rotate(135deg)}
+
+  .notes {display:flex;flex-direction:column;align-self:stretch;padding:15px 18px 19px;border-radius:13px;background:#fffef6;border:1px solid #bfc7be;font-size:.95rem}
+  .step {justify-content:space-between;gap:5px;margin-bottom:16px;color:#395156;font-weight:650;font-size:.85rem}
+  .step div {gap:5px}
+  .step button {border-radius:50%;background:#e5ebdf;color:#14353c;width:36px;height:36px;font-size:1.2rem}
+  .step button:hover {background:#d8f390}
+  .notes b {font-weight:720;color:var(--route);font-size:1.25rem;letter-spacing:-.03em;line-height:1.15}
+  .notes p {margin:.45em 0 .6em;line-height:1.44}
+  .notes a {white-space:nowrap;color:#174fa5;text-decoration:underline;text-underline-offset:3px;font-size:.87rem}
+  .map-key {display:grid;gap:4px;padding-top:16px;margin-top:auto;font-size:.78rem;font-weight:600}
+  .map-key i {display:block;width:20px;border-top:3px solid var(--violet)}
+  .map-key span:nth-child(2) i {border-color:var(--orange)}
+  .map-key span:nth-child(3) i {border-top:3px dotted var(--orange)}
+  .map-key span:nth-child(4) i {border-color:var(--blue)}
+  @container (max-width:890px) {
+    .map-paper {grid-template-columns:1fr;gap:17px}
+    .notes {position:relative;padding:14px 16px}
+    .step {position:absolute;right:10px;top:8px}
+    .step span {display:none}
+    .notes b {display:block;margin-right:82px}
+    .notes p {margin-top:12px}
+    .map-key {display:flex;flex-wrap:wrap;gap:5px 16px;padding-top:10px}
+  }
+  @container (max-width:675px) {
+    .network {grid-template-rows:repeat(4,86px) 54px;--v:21px}
+    .slot :global([data-node="iam"] small),.slot :global([data-node="metrics"] small){display:none}
+    .map-cap {justify-content:center}
+    .map-cap button {font-size:.83rem;padding:10px 11px}
+    .map-cap strong {display:none}
+    .key {display:grid;grid-template-columns:auto auto;gap:5px 20px;font-size:.78rem;padding:6px 0 10px}
+    .notes {font-size:.91rem;padding:14px 12px}
+    .map-paper {padding:12px 2.5%}
+    .tree {padding-bottom:10px}
+    .routes {font-size:.8rem}
+    .routes span {display:none}
+    .routes button {padding:9px 7px}
+    .branch {width:57%}
+    .map-paper :global([data-hop])::after {top:-9px;right:-4px;width:20px;height:20px}
+    .map-paper :global([data-node="psc"][data-hop])::after {top:1px;right:-19px}
+    .map-key {display:grid;grid-template-columns:1fr 1fr;gap:4px;font-size:.72rem}
+    .map-key i {width:13px}
+  }
+  @container (max-width:425px) {
+    .map-cap div {display:grid;grid-template-columns:.86fr 1fr 1fr;width:100%;border-radius:15px}
+    .map-cap button {font-size:.79rem;line-height:1.15;padding:6px 10px;min-height:44px;border-radius:12px}
+  }
+</style>

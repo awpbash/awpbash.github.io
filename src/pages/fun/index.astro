@@ -1,5 +1,7 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import { getEntry } from "astro:content";
+import { TRAVELS_URL } from "../../config";
 import ReceiptPrinter from "../../components/fun/ReceiptPrinter";
 import GlassGallery from "../../components/fun/GlassGallery.astro";
 import { marinaBayPath } from "../../data/marina-bay";
@@ -11,7 +13,18 @@ import "../../styles/fun.css";
 
 const island = projectAreas(geography.features as AreaFeature[]);
 const bedok = island.areas.find(area => area.name === "Bedok");
+const openDS = await getEntry("projects", "opends");
+if (!openDS?.data.demo) throw new Error("Missing OpenDS lesson URL");
 const entries = [
+  {
+    kind: "opends",
+    href: openDS.data.demo,
+    title: openDS.data.title,
+    desc: "I started OpenDS to learn data science by teaching it. My first lesson was on averages. Then I looked at what people actually paid for an HDB flat.",
+    summary: "I’m learning data science by teaching it. First up, what does an “average” HDB flat cost?",
+    action: "Try the lesson",
+    image: openDS.data.heroImage,
+  },
   {
     kind: "chart",
     href: "/fun/benchmarks#charts",
@@ -19,6 +32,15 @@ const entries = [
     desc: "Compare AI models on quality, cost, speed and latency, then spin the Pareto frontier around in 3D because a normal chart was apparently not enough.",
     summary: "Plot model quality against cost and speed.",
     action: "Explore charts",
+  },
+  {
+    kind: "travels",
+    href: TRAVELS_URL,
+    title: "Joon’s Travels",
+    desc: "I built a map for the photos I take on trips. Pick a pin to see what was worth stopping for, or flip through the whole trip.",
+    summary: "My travel photos, pinned to the places I took them. First stop, Germany.",
+    action: "View trips",
+    image: "/fun/travels.svg",
   },
   {
     kind: "printer",
@@ -49,7 +71,7 @@ const entries = [
 
 <BaseLayout
   title="Fun stuff | Jun Wei Ng"
-  description="Small experiments: model benchmarks, a resume judge powered by Jev, and more."
+  description="Try an OpenDS lesson, explore my travel photos, compare AI models or take a lap of Marina Bay."
   sideBarActiveItemID="fun"
 >
   <article class="fun-gallery" data-skin="playground">
@@ -61,6 +83,7 @@ const entries = [
       {entries.map(entry => (
         <li><a class={`exhibit exhibit-${entry.kind}`} href={entry.href}>
           <div class="exhibit-art" aria-hidden="true">
+            {entry.image && <img class="exhibit-print" src={entry.image} alt="" />}
             {entry.kind === "chart" && <div class="scope-display"><BenchmarkPreview /></div>}
             {entry.kind === "printer" && <ReceiptPrinter />}
             {entry.kind === "circuit" && <svg class="circuit-preview" viewBox="-1 32 438 243" fill="none">
@@ -97,7 +120,7 @@ const entries = [
           <li><a href={entry.href}>
             <span class="nb-toc-num">{String(i+1).padStart(2, "0")}</span>
             <span class="nb-toc-title">{entry.title}</span>
-            <span class="nb-toc-status" data-live="true">open</span>
+            <span class="nb-toc-status" data-live="true">{entry.href.startsWith("https://") ? "Visit site ↗" : "open"}</span>
             <span class="nb-toc-desc">{entry.desc}</span>
           </a></li>
         ))}

@@ -1,0 +1,152 @@
+/* The same editor sits inside a fixed instrument screen, a feature card and
+   the case-study artwork. Its own size determines the type and composition. */
+.workspace-study {
+  --gs-color:#315ce8;
+  --segments-background:#142142;
+  --segments-selection:#fffef8;
+  position:relative;
+  isolation:isolate;
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  justify-items:center;
+  align-content:center;
+  gap:clamp(9px,1.05vw,18px);
+  width:100%;
+  height:100%;
+  min-width:0;
+  min-height:0;
+  /* Keep keyboard focus on an editor tab from scrolling the mock window. */
+  overflow:clip;
+  container:govsuite / size;
+  background:radial-gradient(ellipse at 74% 10%,#789cff,transparent 57%),linear-gradient(120deg,#1337b9,#3b64df 53%,#153cba);
+  color:#151e33;
+  font-family:"Instrument Sans",Arial,sans-serif;
+}
+.workspace-study::before {
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  background:radial-gradient(#fff4 .9px,transparent 1px) center / 16px 16px;
+  mask-image:linear-gradient(110deg,#000,transparent 44%,transparent 64%,#000);
+}
+.workspace-study[data-editor=sheets] {--gs-color:#178264}
+.workspace-study[data-editor=slides] {--gs-color:#e76512}
+.gs-window {
+  display:grid;
+  grid-template-rows:auto minmax(0,1fr);
+  grid-template-columns:minmax(0,1fr);
+  width:min(89cqw,155cqh,590px);
+  height:min(calc(100cqh - 82px),66cqw,280px);
+  overflow:hidden;
+  font-size:clamp(10.5px,min(3.6cqw,5.35cqh),21px);
+  text-align:left;
+  background:#fffef9;
+  border:1px solid #fff;
+  border-radius:.75em;
+  box-shadow:0 .15em .2em #00154640,0 .7em 1.5em #00145055;
+  transform:rotate(-1.7deg);
+}
+.gs-chrome {
+  display:flex;
+  align-items:center;
+  gap:.5em;
+  font-size:max(10px,.84em);
+  line-height:1;
+  padding:.52em 1.1em;
+  color:#46516a;
+  border-bottom:1px solid #d7dfea;
+  background:linear-gradient(#fcfdff,#e9eef8);
+}
+.gs-chrome svg {width:1.1em;height:1.25em;flex:none;color:var(--gs-color)}
+.gs-chrome b {color:#17223c;letter-spacing:-.025em}
+.gs-chrome span {margin-left:auto}
+.gs-avatars {display:flex;margin-left:.42em}
+.gs-avatars i {
+  display:grid;
+  place-items:center;
+  width:2.15em;
+  aspect-ratio:1;
+  margin-left:-.3em;
+  border:1.5px solid white;
+  border-radius:50%;
+  font-size:.82em;
+  font-weight:700;
+  font-style:normal;
+  color:white;
+  background:#243d9e;
+}
+.gs-avatars i+i {background:#ff834c;color:#401d0f}
+.gs-content {
+  display:grid;
+  grid-template-rows:minmax(0,1fr);
+  grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);
+  align-items:center;
+  min-height:0;
+  padding:.65em .85em .65em 1.2em;
+  gap:.65em;
+  line-height:1.26;
+}
+.gs-copy span {font-size:.85em;font-weight:650;color:#2651ca}
+.gs-copy strong {display:block;font-size:1.48em;font-weight:680;line-height:1.08;letter-spacing:-.035em;margin:.24em 0}
+.gs-copy p {margin:0;font-size:.94em;line-height:1.34;color:#404e66;text-wrap:pretty}
+.gs-map {display:block;width:100%;height:100%;min-height:0;border-radius:.45em;background:#d5edc2}
+
+.workspace-study[data-editor=sheets] .gs-content {
+  display:block;
+  padding:.5em .8em .65em;
+  background:#f9fefb;
+}
+.gs-content table {width:100%;height:100%;table-layout:fixed;border-collapse:collapse;font-size:.93em;font-variant-numeric:tabular-nums;line-height:1.1}
+.gs-content tr > :first-child {width:43%;text-align:left}
+.gs-content th,.gs-content td {position:relative;text-align:right;border:1px solid #ced9d4;padding:.15em .44em}
+.gs-content th {font-weight:650}
+.gs-content td {isolation:isolate}
+.gs-content td i {position:absolute;inset:2px auto 2px 2px;background:#b0eed7;z-index:-1;transform-origin:left}
+.gs-content thead {background:#dbe9e3;color:#214738}
+.gs-content tfoot {background:#eff8ed;font-weight:650}
+.gs-content tfoot td:last-child {outline:2px solid #16805e;outline-offset:-1px}
+.gs-content tfoot td:last-child::after {content:"";position:absolute;width:.45em;aspect-ratio:1;bottom:-.23em;right:-.23em;background:#16805e;border:1px solid white}
+
+.workspace-study[data-editor=slides] .gs-content {
+  background:#10294d;
+  color:white;
+  grid-template-columns:1.12fr 1fr;
+  padding:.5em 1.2em;
+  position:relative;
+  overflow:hidden;
+}
+.workspace-study[data-editor=slides] .gs-copy span {color:#c3fc99;font-size:1em}
+.workspace-study[data-editor=slides] .gs-copy strong {font-size:3.2em;margin:.03em 0;line-height:1.08}
+.workspace-study[data-editor=slides] .gs-copy p {color:#e9eeff;font-size:.89em}
+.workspace-study[data-editor=slides] .gs-map {transform:rotate(8deg) scale(1.4);border-radius:50%;clip-path:circle(49% at center)}
+.workspace-study .workspace-tabs {
+  width:min(90%,295px);
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  border-radius:10px;
+  box-shadow:0 3px 8px #09143538,inset 0 1px #ffffff35,0 1px #ffffff55;
+}
+.workspace-study .workspace-tabs [role=radio] {min-height:44px;padding-inline:.2em;border-radius:7px;font-size:clamp(.8rem,2.9cqw,1rem);cursor:pointer}
+.workspace-study .workspace-tabs [role=radio]:focus-visible {outline:2px solid #ff9d47;outline-offset:1px}
+.workspace-study .workspace-tabs [aria-checked=true] {color:#15213b}
+.workspace-study .workspace-tabs .liquid-selection {border-radius:7px}
+
+@container govsuite (max-width:360px) {
+  .gs-window {width:93cqw;height:min(calc(100cqh - 76px),68cqw);font-size:clamp(11px,3.65cqw,13px)}
+  .gs-chrome {padding:.48em .7em}
+  .gs-content {padding:.45em .7em;gap:.45em;grid-template-columns:1.65fr 1fr}
+  .gs-copy strong {font-size:1.29em}
+  .gs-copy p {font-size:1em}
+  .workspace-study[data-editor=sheets] .gs-content {padding:.4em}
+  .workspace-study[data-editor=slides] .gs-content {padding:.5em .82em}
+  .workspace-study[data-editor=slides] .gs-copy strong {font-size:2.7em}
+  .gs-content th,.gs-content td {padding-inline:.32em}
+}
+@media (prefers-reduced-motion:no-preference) {
+  .gs-content {animation:gs-enter .23s ease-out}
+  .gs-content td i {animation:gs-grow .46s cubic-bezier(.25,.75,.15,1)}
+  .gs-route {stroke-dasharray:130;animation:gs-draw .68s ease-out}
+  @keyframes gs-enter {from {opacity:.4;transform:translateY(4px)}}
+  @keyframes gs-grow {from {transform:scaleX(0)}}
+  @keyframes gs-draw {from {stroke-dashoffset:130}}
+}

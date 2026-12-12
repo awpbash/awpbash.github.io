@@ -1,0 +1,93 @@
+---
+// OpenDS HDB snapshot, April 2026, Geylang, three-room flats, sorted by price.
+const prices = [
+  292000,308000,318000,322000,330000,334000,335000,340000,348000,348000,
+  350000,350000,355000,358000,358788,380000,386000,410000,430000,430000,
+  438000,445000,617000,620000,688000,733888,745888,755000,850000
+];
+const sum = prices.reduce((a,b)=>a+b,0);
+const highest = prices[prices.length-1];
+const start = 250000, end = 1250000;
+const pct = (value:number)=>100*(value-start)/(end-start)+"%";
+const mean = sum / prices.length;
+const median = prices[Math.floor(prices.length/2)];
+const format = (amount:number) => "$"+Math.round(amount).toLocaleString("en-SG");
+// Put nearby sales on separate rows. No jitter or fabricated prices.
+const rows:number[] = [];
+const plot = prices.map(price=>{
+  let line=rows.findIndex(last=>price-last>=38000);
+  if(line<0) line=rows.length;
+  rows[line]=price;
+  return {price,line};
+});
+---
+<resale-study class="not-prose" data-base={sum-highest} data-count={prices.length}
+  data-start={start} data-end={end} style={`--mean:${pct(mean)};--median:${pct(median)};--top:${pct(highest)}`}>
+  <header>Geylang · 3-room flats <span>Apr 2026</span></header>
+  <div class="numbers">
+    <div>Mean <b data-mean>{format(mean)}</b></div>
+    <div>Median <b>{format(median)}</b></div>
+  </div>
+  <div class="plot" role="img" aria-label="29 resale prices. Twenty-two fall below the original mean. The orange dot is the highest sale.">
+    {plot.map(({price,line},i)=><i style={`left:${i===plot.length-1?'var(--top)':pct(price)};bottom:${line*9+6}px`}></i>)}
+  </div>
+  <div class="ticks"><span>$250k</span><span>$750k</span><span>$1.25m</span></div>
+  <label><span>Move the top sale <b data-sale>{format(highest)}</b></span>
+    <input type="range" min="800000" max="1200000" step="5000" value={highest} aria-label="Simulated highest sale price" aria-valuetext={format(highest)} />
+  </label>
+  <footer><span data-message aria-live="polite">29 recorded sales · SGD</span><button type="button">Reset ↺</button></footer>
+</resale-study>
+<script>
+  class ResaleStudy extends HTMLElement {
+    private update = () => {
+      const slider = this.querySelector("input")!;
+      const top = slider.valueAsNumber;
+      const original = Number(slider.defaultValue);
+      const count = Number(this.dataset.count);
+      const mean = (Number(this.dataset.base)+top)/count;
+      const start = Number(this.dataset.start);
+      const percent = (value:number)=>100*(value-start)/(Number(this.dataset.end)-start)+"%";
+      const dollars = (value:number) => "$"+Math.round(value).toLocaleString("en-SG");
+      this.style.setProperty("--top",percent(top));
+      this.style.setProperty("--mean",percent(mean));
+      this.querySelector("[data-mean]")!.textContent = dollars(mean);
+      this.querySelector("[data-sale]")!.textContent = dollars(top);
+      slider.setAttribute("aria-valuetext",dollars(top));
+      this.querySelector("[data-message]")!.textContent = top===original ? "29 recorded sales · SGD" :
+        "What if? Mean " + (top>original?"+":"−") + dollars(Math.abs(top-original)/count);
+    };
+    private reset = () => {
+      const slider = this.querySelector("input")!;
+      slider.value = slider.defaultValue;
+      this.update();
+    };
+    connectedCallback() {
+      this.addEventListener("input",this.update);
+      this.querySelector("button")?.addEventListener("click",this.reset);
+    }
+    disconnectedCallback() {
+      this.removeEventListener("input",this.update);
+      this.querySelector("button")?.removeEventListener("click",this.reset);
+    }
+  }
+  if (!customElements.get("resale-study")) customElements.define("resale-study",ResaleStudy);
+</script>
+<style>
+  resale-study {display:block;padding:5% 6% 2%;color:#192d30;background:#f3f1df;font:580 .9rem/1.3 "Instrument Sans",sans-serif;container-type:inline-size}
+  header,footer,label span,.ticks,.numbers{display:flex;justify-content:space-between;gap:6px;align-items:center}
+  header,.ticks,footer{font-size:.81rem}
+  .numbers {margin-top:15px;justify-content:start;gap:10%}
+  .numbers div:first-child {color:#a43d18}
+  .numbers div:last-child {color:#126458}
+  .numbers b {display:block;font-size:clamp(1.18rem,6cqw,2rem);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+  .plot {position:relative;height:126px;margin-top:6px;border-bottom:1px solid #7b8279;background:repeating-linear-gradient(0deg,#273d391a 0 1px, transparent 1px 18px)}
+  .plot i {position:absolute;width:clamp(6px,2.6cqw,9px);aspect-ratio:1;border-radius:50%;transform:translateX(-50%);background:#192d30}
+  .plot i:last-child {background:#db4a10;box-shadow:0 0 0 4px #db4a1033}
+  .plot::before,.plot::after {content:"";position:absolute;inset-block:2px 0;left:var(--mean);border-left:2px solid #d94c16}
+  .plot::after {left:var(--median);border-color:#128775;border-left-style:dashed}
+  .ticks {color:#525953;font-size:.75rem;margin-top:4px}
+  label {display:block;margin-top:14px}
+  input {display:block;width:100%;height:30px;margin:0;cursor:ew-resize;accent-color:#b8410c}
+  button {border:none;padding:9px 0;min-height:38px;background:none;font:inherit;color:#17554c;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+  button:focus-visible,input:focus-visible {outline:2px solid #aa410e}
+</style>

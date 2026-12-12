@@ -1,30 +1,27 @@
 ---
 title: "SilverGait"
-description: "A multimodal agentic system for at-home elderly frailty assessment. Seniors run a clinically-validated SPPB test on a phone camera, and a deterministic classifier produces a frailty tier and care plan."
-pubDate: "Apr 9 2026"
+description: "Six of us built a phone-based mobility check for seniors in nine weeks. SilverGait placed second at the AI Innovation Challenge 2026."
+pubDate: "2026-04-09"
 heroImage: "/projects/silvergait/hero.png"
 badge: "AI Innovation Challenge 2026"
 stack: ["agents", "multimodal", "vision", "llm"]
 context: "hackathon"
 featured: true
 repo: "https://github.com/awpbash/SilverGait"
-demo: "https://silvergait-production.up.railway.app/"
 tools: ["gemini", "langgraph", "elevenlabs"]
 ---
 
-SilverGait runs a clinically-validated frailty assessment from a phone camera. Seniors do balance, gait, and chair-stand tests at home, pose extraction and a deterministic classifier handle the scoring, and a multilingual chat agent handles follow-up. Built over 9 weeks for the AI Innovation Challenge 2026, where it placed 2nd.
+Nine weeks in, we were sitting on chairs in a meeting room at NUS, talking to a phone in Singlish. We were testing SilverGait on ourselves. The joint tracking caught the chair-stand timing, the scoring spat out a number, and someone laughed and said, “Wait, this actually works.”
 
 ## How it started
 
-The project came from one of my teammates, a pharmacist at Singapore General Hospital, noticing how much clinical time goes into frailty assessments. The Short Physical Performance Battery is a standardized test for community-dwelling seniors, and it needs trained eyes. It doesn't scale. He brought it to the team and we workshopped it from there. Six of us, all NUS MSBA.
+One of my teammates, a pharmacist at Singapore General Hospital, had seen how much clinical time goes into frailty assessments. He brought the idea to our team. Six of us, all NUS MSBA. How much of the assessment could we capture with a phone camera at home?
 
-Healthcare in Singapore is personal to us. Our parents and grandparents use it. This was our healthcare system, our problem to solve, and we weren't going to half-ass a project on aging Singaporeans. That's not a strategy, it's just how we felt going in.
-
-The click moment came nine weeks in, when we tested SilverGait on ourselves, in Singlish, sitting on chairs in a meeting room at NUS. The joint tracking caught the chair-stand timing, the scoring spat out a number, and someone laughed and said "wait, this actually works." Not the most accurate run we'd ever do, but accurate enough that the system was doing what we built it to do.
+Healthcare in Singapore is personal to us. Our parents and grandparents use it. It was pretty easy to picture who’d be on the other side of that phone.
 
 ## What it does
 
-A senior opens the app and is guided through the SPPB (balance stand, 4-metre walk, chair-stand). The phone camera records each component. MoveNet extracts 2D keypoints on-device, and Gemini Vision evaluates the keypoint trajectories against the SPPB rubric to produce sub-scores in the 0 to 12 range. The system combines the SPPB result with Katz ADL and Clinical Frailty Scale inputs to assign a frailty tier.
+A senior opens the app and is guided through the Short Physical Performance Battery (SPPB), which covers balance, a 4-metre walk and chair stands. The phone camera records each component. MoveNet extracts 2D keypoints on-device, and Gemini Vision evaluates the keypoint trajectories against the SPPB rubric to produce sub-scores in the 0 to 12 range. The system combines the SPPB result with Katz ADL and Clinical Frailty Scale inputs to assign a frailty tier.
 
 If the tier changes (better or worse), the system auto-generates an updated care plan: an exercise plan tuned to the frailty level, a CBT-I sleep plan from the Sleep Agent, and a caregiver alert if the change is concerning. All explanation, follow-up, and Q&A goes through a chat agent that speaks English, Mandarin, Malay, or Tamil. The TTS uses an ElevenLabs voice clone of someone the senior already trusts (a son, daughter, regular caregiver), so the assistant sounds familiar.
 
@@ -32,7 +29,7 @@ If the tier changes (better or worse), the system auto-generates an updated care
 
 Two pipelines, intentionally split.
 
-**Assessment graph (zero LLM calls).** MoveNet runs pose estimation on the recorded video. Gemini Vision scores the keypoint trajectories against the SPPB rubric. A rule-based classifier combines SPPB, Katz ADL, and CFS into a frailty tier. A tier change triggers care plan updates and caregiver alerts. The LLM is used as a vision evaluator, not a reasoner.
+**Assessment.** MoveNet extracts the joint positions. Gemini Vision evaluates how they change over time against the SPPB rubric. A rule-based classifier then combines the result with Katz ADL and CFS to assign the frailty tier. A change in tier triggers care plan updates and caregiver alerts.
 
 ![Computer vision pipeline: pose extraction and SPPB scoring](/projects/silvergait/cv.png)
 
@@ -50,17 +47,17 @@ The biggest cost was clinical grounding. Every design choice had to map to a pee
 
 The second was being a non-CS team. We are NUS MSBA students. Most of the time spent on the project was on SWE plumbing, async/await debugging, deployment, and getting the multimodal pipeline to behave consistently. Claude Code did a lot of the heavy lifting.
 
-The third was resisting the obvious shortcut for the scoring path. The fast version is "send the video to a vision LLM and ask for a frailty score." The clinically defensible version is what we built: deterministic scoring backed by published rubrics, with the LLM strictly evaluating keypoint trajectories against rules. The first time you demo to a clinician, the second version is the one they trust.
+The shortcut we kept coming back to was “send the video to a vision model and ask for a frailty score.” But how would we explain that score to a clinician? We decided the vision model could evaluate individual movements against the rubric. The final classification had to follow rules we could point to.
 
 ## What we cut, and what we'd change
 
-The thing we cut early was a full agentic pipeline for the monitoring layer. We had ideas about tool-calling cron jobs, agents that "decide" when to run check-ins, but when we mapped the actual decisions, they were linear. Run check-in, if alert, notify caregiver. There was no agentic graph type shit needed. So we cut it and kept the orchestration where reasoning was actually load-bearing.
+At one point we were designing an agent to decide when to run check-ins and which tools to call. Then we wrote down what it actually had to do. Run the check-in. If there’s an alert, notify the caregiver. That was it. We’d almost built an agent for an if statement.
 
 The bigger thing I'd change next time is real wearables integration. We scoped it in early and dropped it for difficulty. Frailty signals like heart rate variability and gait asymmetry over weeks live in wearables data. The phone-camera assessment is point-in-time, and wearables would close the loop. I'd also start with a smaller multilingual scope. We did English, Mandarin, Malay, and Tamil with MERaLiON for Singlish. It worked, but each language added testing surface area we didn't have time to be thorough on.
 
 ## Outcome
 
-2nd place at the NUS x Synapxe x IMDA AI Innovation Challenge 2026. Live deployment at [silvergait-production.up.railway.app](https://silvergait-production.up.railway.app/).
+2nd place at the NUS x Synapxe x IMDA AI Innovation Challenge 2026.
 
 ![The team with the winner's cheque at the AI Innovation Challenge 2026 finals](/projects/silvergait/team.jpg)
 
