@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Product scorecard · Jun Wei Ng</title>
+  <meta name="description" content="A daily look at traffic and content views across Jun Wei’s portfolio, Labs, OpenDS, Simmer and Travels.">
+  <link rel="canonical" href="https://status.junwei.ng/">
+  <link rel="icon" href="https://junwei.ng/favicon.svg">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/main.js"></script>
+</head>
+<body>
+<header><nav><a class="brand" href="https://junwei.ng/">JWN<span>.</span></a><span class="crumb">/</span> <strong>Scorecard</strong>
+<a href="https://labs.junwei.ng/">Labs ↗</a><a href="https://junwei.ng/">Portfolio ↗</a></nav></header>
+<main>
+  <div class="headline"><div><h1>Product scorecard</h1><p id="stamp" role="status">Loading the latest report…</p></div>
+    <div class="period" role="group" aria-label="Reporting period">
+      <button aria-pressed="false" data-period="7">7 days</button><button aria-pressed="false" data-period="14">14 days</button><button aria-pressed="true" data-period="28">28 days</button>
+    </div>
+  </div>
+  <noscript>Enable JavaScript to explore the daily reports.</noscript>
+  <div id="report" hidden>
+    <section class="panel">
+      <div class="top"><h2 id="selection">All products</h2><button id="clear" hidden>Show all ×</button><span id="range"></span></div>
+      <div class="kpis" aria-live="polite" id="metrics"></div>
+      <div class="key"><i></i>Page views <i></i>Content views</div>
+      <div class="chart" id="chart" aria-label="Daily page views and content views"></div>
+      <p class="context" id="context"></p>
+    </section>
+    <div class="list-title"><h2>Products</h2><span>Select a product to see its trend</span></div>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Product</th><th scope="col">Trend</th><th scope="col">Views</th><th scope="col">Content</th><th scope="col">Share</th><th scope="col"><span class="sr">Visit</span></th></tr></thead>
+      <tbody id="products"></tbody>
+    </table></div>
+    <details><summary>How the numbers work</summary>
+      <p>Each page load or page navigation counts as a view. Content views are a subset. They count case studies and articles, individual Labs experiments, lessons, recipe pages and trip pages. Share is the percentage of all measured page views in the period.</p>
+      <p>Vercel Analytics supplies the history through 12 Dec 2026, including the original Fun stuff pages under Labs. The new counters started partway through 13 Dec UTC. They count views by product and page type only. No cookies, personal identifiers, or individual URLs are stored in this report. Counts can differ from the separate Vercel Analytics dashboard.</p>
+      <p>Each daily report covers completed UTC dates. A dash means there is no coverage. Percentage changes compare two equal periods with the same product coverage. New products need a full comparison period.</p>
+    </details>
+  </div>
+</main>
+<footer><span>Jun Wei Ng</span><span>Daily report · UTC</span></footer>
+</body>
+</html>

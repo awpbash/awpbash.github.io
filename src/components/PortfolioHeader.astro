@@ -5,7 +5,7 @@ const { includeSidebar = true } = Astro.props;
 const links = [
   { href: "/projects", title: "Projects" },
   { href: "/blog", title: "Writing" },
-  { href: "/fun", title: "Fun stuff" },
+  { href: "https://labs.junwei.ng/", title: "Labs" },
   { href: "/aboutme", title: "About" },
 ];
 const path = Astro.url.pathname.replace(/\/$/, "");
@@ -36,8 +36,8 @@ const active = (href: string) => path === href ? "page" : path.startsWith(href +
         <summary>Contact <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg></summary>
         <div class="menu-box">
           <a href="mailto:e0957730@u.nus.edu">Email Jun Wei <span aria-hidden="true">↗</span></a>
-          <a href="https://github.com/awpbash">GitHub <span aria-hidden="true">↗</span></a>
-          <a href="https://www.linkedin.com/in/jun-wei-ng-2b06b6251/">LinkedIn <span aria-hidden="true">↗</span></a>
+          <a href="https://github.junwei.ng/">GitHub <span aria-hidden="true">↗</span></a>
+          <a href="https://linkedin.junwei.ng/">LinkedIn <span aria-hidden="true">↗</span></a>
           <a href="https://huggingface.co/awpbash">Hugging Face <span aria-hidden="true">↗</span></a>
         </div>
       </details>
@@ -48,6 +48,7 @@ const active = (href: string) => path === href ? "page" : path.startsWith(href +
         <div class="menu-box">
           {links.map(({href,title}) => <a class="compact" href={href} aria-current={active(href)}>{title}</a>)}
           <a href="/design" aria-current={active("/design")}>Design notes</a>
+          <a href="https://status.junwei.ng/">Product scorecard ↗</a>
           <ViewSwitch />
         </div>
       </details>

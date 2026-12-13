@@ -1,0 +1,34 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { increment, snapshot, eventFor, summarize, shift } from '../lib/stats.mjs';
+import history from '../history.json' with { type: 'json' };
+
+test('fixed events are scoped to the intended products', () => {
+  assert.equal(eventFor('https://example.org', 'detail'), null);
+  assert.equal(eventFor('https://travel.junwei.ng', 'experiment'), null);
+  assert.equal(eventFor('https://travel.junwei.ng', '/my/trip'), null);
+  assert.deepEqual(eventFor('https://junwei.ng', 'experiment'), { product:'labs', detail:true });
+});
+
+test('published data excludes today and cannot include unknown fields', () => {
+  const day = '2026-12-14';
+  const event = eventFor('https://opends.junwei.ng', 'detail');
+  const days = increment({ [day]: { ignored: true } }, day, event);
+  increment(days, '2026-12-15', event);
+  const data = snapshot(days, history, new Date('2026-12-15T01:01Z'));
+  assert.equal(data.rows.at(-1).date, day);
+  assert.equal(data.rows.at(-1).ignored, undefined);
+  assert.deepEqual(data.rows.at(-1).opends, [1,1]);
+  assert.deepEqual(data.rows.at(-2).opends, [0,0]);
+  assert.equal(data.rows.at(-3).opends, null);
+  assert.equal(shift('2027-01-01',-1),'2026-12-31');
+});
+
+test('summary counts active dates once and skips unmeasured days', () => {
+  const rows = snapshot({}, history, new Date('2026-12-13T12:00Z')).rows.slice(-7);
+  const stats = summarize(rows, ['portfolio', 'labs']);
+  assert.equal(stats.views, 78);
+  assert.equal(stats.active, 6);
+  assert.equal(summarize(rows,['simmer']).days, 0);
+  assert.throws(() => snapshot({'2026-12-14':{labs:[1,2]}},history,new Date('2026-12-15')));
+});

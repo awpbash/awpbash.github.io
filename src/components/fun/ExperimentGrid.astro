@@ -1,0 +1,40 @@
+---
+import ReceiptPrinter from "./ReceiptPrinter";
+import GlassGallery from "./GlassGallery.astro";
+import { marinaBayPath } from "../../data/marina-bay";
+import { MAP_WIDTH, projectAreas, type AreaFeature } from "../../lib/fun/map";
+import geography from "../../data/fun/sg-areas.json";
+import BenchmarkPreview from "../leaderboard/BenchmarkPreview.astro";
+import { entries } from "../../data/experiments";
+
+const island = projectAreas(geography.features as AreaFeature[]);
+const bedok = island.areas.find(area => area.name === "Bedok");
+---
+<GlassGallery><ul class="gallery-grid">
+  {entries.map(entry => (
+    <li data-category={entry.category}><a class={`exhibit exhibit-${entry.kind}`} href={new URL(entry.href, "https://junwei.ng/").href}>
+      <div class="exhibit-art" aria-hidden="true">
+        {entry.image && <img class="exhibit-print" src={entry.image} alt="" />}
+        {entry.kind === "chart" && <div class="scope-display"><BenchmarkPreview /></div>}
+        {entry.kind === "printer" && <ReceiptPrinter />}
+        {entry.kind === "circuit" && <svg class="circuit-preview" viewBox="-1 32 438 243" fill="none">
+          <g transform="rotate(17 215 145)">
+            <path d={marinaBayPath} stroke="#dbcaba" stroke-width="6" />
+            <path d={marinaBayPath} stroke="#343733" stroke-width="3" />
+            <path d={marinaBayPath} stroke="#ffab86" stroke-width="6" pathLength="1" stroke-dasharray=".16 .84" />
+          </g>
+        </svg>}
+        {entry.kind === "map" && <svg class="island-preview" viewBox={`-40 -70 ${MAP_WIDTH+80} ${island.height+140}`}>
+          {island.areas.map(area => <path d={area.d} />)}
+          {bedok && <g transform={`translate(${bedok.cx} ${bedok.cy})`}>
+            <circle class="pin-ring" r="34" /><circle class="map-pin" r="11" />
+          </g>}
+        </svg>}
+      </div>
+      <div class="exhibit-info">
+        <h2>{entry.title}</h2><p>{entry.summary}</p>
+        <span class="exhibit-link glass-control">{entry.action} <span aria-hidden="true">↗</span></span>
+      </div>
+    </a></li>
+  ))}
+</ul></GlassGallery>

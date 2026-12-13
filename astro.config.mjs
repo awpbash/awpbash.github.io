@@ -17,7 +17,7 @@ export default defineConfig({
     react(),
     mdx(),
     sitemap({
-      filter: (page) => !page.includes('/fitsensei/'),
+      filter: (page) => !page.includes('/fitsensei/') && new URL(page).pathname.replace(/\/$/, '') !== '/labs',
     }),
     tailwind(),
   ],

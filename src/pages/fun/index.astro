@@ -1,81 +1,9 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import { getEntry } from "astro:content";
-import { SIMMER_URL, TRAVELS_URL } from "../../config";
-import ReceiptPrinter from "../../components/fun/ReceiptPrinter";
-import GlassGallery from "../../components/fun/GlassGallery.astro";
-import { marinaBayPath } from "../../data/marina-bay";
-import { MAP_WIDTH, projectAreas, type AreaFeature } from "../../lib/fun/map";
-import geography from "../../data/fun/sg-areas.json";
-import BenchmarkPreview from "../../components/leaderboard/BenchmarkPreview.astro";
+import ExperimentGrid from "../../components/fun/ExperimentGrid.astro";
+import { entries } from "../../data/experiments";
 import "../../components/fun/notebook.css";
 import "../../styles/fun.css";
-
-const island = projectAreas(geography.features as AreaFeature[]);
-const bedok = island.areas.find(area => area.name === "Bedok");
-const openDS = await getEntry("projects", "opends");
-if (!openDS?.data.demo) throw new Error("Missing OpenDS lesson URL");
-const entries = [
-  {
-    kind: "simmer",
-    href: SIMMER_URL,
-    title: "Simmer",
-    desc: "I wanted to see how a dish comes together without scrolling past a whole blog post. Pick a recipe or paste a link, then scrub through the steps in 3D.",
-    summary: "Scroll through a recipe in 3D, from the first ingredient to the last layer.",
-    action: "Start cooking",
-    image: "/fun/simmer.jpg",
-  },
-  {
-    kind: "opends",
-    href: openDS.data.demo,
-    title: openDS.data.title,
-    desc: "I started OpenDS to learn data science by teaching it. My first lesson was on averages. Then I looked at what people actually paid for an HDB flat.",
-    summary: "I’m learning data science by teaching it. First up, what does an “average” HDB flat cost?",
-    action: "Try the lesson",
-    image: openDS.data.heroImage,
-  },
-  {
-    kind: "chart",
-    href: "/fun/benchmarks#charts",
-    title: "Model benchmarks",
-    desc: "Compare AI models on quality, cost, speed and latency, then spin the Pareto frontier around in 3D because a normal chart was apparently not enough.",
-    summary: "Plot model quality against cost and speed.",
-    action: "Explore charts",
-  },
-  {
-    kind: "travels",
-    href: TRAVELS_URL,
-    title: "Joon’s Travels",
-    desc: "I built a map for the photos I take on trips. Pick a pin to see what was worth stopping for, or flip through the whole trip.",
-    summary: "My travel photos, pinned to the places I took them. First stop, Germany.",
-    action: "View trips",
-    image: "/fun/travels.svg",
-  },
-  {
-    kind: "printer",
-    href: "/fun/hire-or-nah",
-    title: "Hire or Nah",
-    desc: "Paste a job description and let Jev decide whether I deserve the role. You can also bring your own job description and resume, or try it against ten real postings.",
-    summary: "A job description, a résumé, and Jev’s verdict.",
-    action: "Try the printer",
-  },
-  {
-    kind: "map",
-    href: "/fun/sg-map",
-    title: "Where should I go?",
-    desc: "Ask for hawker food, somewhere to cry or a date spot with Wi-Fi. Jev shades the map based on where it thinks you should go.",
-    summary: "Ask Jev where to go for supper at 2am.",
-    action: "Open the map",
-  },
-  {
-    kind: "circuit",
-    href: "/fun/marina-bay",
-    title: "A lap of Marina Bay",
-    desc: "A lap timer I built for the Singapore street circuit. Follow the car around the course and compare the three sector splits.",
-    summary: "Follow a simulated lap of the Singapore street circuit.",
-    action: "Try the lap timer",
-  },
-];
 ---
 
 <BaseLayout
@@ -88,34 +16,7 @@ const entries = [
       <h1>Fun stuff</h1>
       <p>Small things I built because I was curious.</p>
     </header>
-    <GlassGallery><ul class="gallery-grid">
-      {entries.map(entry => (
-        <li><a class={`exhibit exhibit-${entry.kind}`} href={entry.href}>
-          <div class="exhibit-art" aria-hidden="true">
-            {entry.image && <img class="exhibit-print" src={entry.image} alt="" />}
-            {entry.kind === "chart" && <div class="scope-display"><BenchmarkPreview /></div>}
-            {entry.kind === "printer" && <ReceiptPrinter />}
-            {entry.kind === "circuit" && <svg class="circuit-preview" viewBox="-1 32 438 243" fill="none">
-              <g transform="rotate(17 215 145)">
-                <path d={marinaBayPath} stroke="#dbcaba" stroke-width="6" />
-                <path d={marinaBayPath} stroke="#343733" stroke-width="3" />
-                <path d={marinaBayPath} stroke="#ffab86" stroke-width="6" pathLength="1" stroke-dasharray=".16 .84" />
-              </g>
-            </svg>}
-            {entry.kind === "map" && <svg class="island-preview" viewBox={`-40 -70 ${MAP_WIDTH+80} ${island.height+140}`}>
-              {island.areas.map(area => <path d={area.d} />)}
-              {bedok && <g transform={`translate(${bedok.cx} ${bedok.cy})`}>
-                <circle class="pin-ring" r="34" /><circle class="map-pin" r="11" />
-              </g>}
-            </svg>}
-          </div>
-          <div class="exhibit-info">
-            <h2>{entry.title}</h2><p>{entry.summary}</p>
-            <span class="exhibit-link glass-control">{entry.action} <span aria-hidden="true">↗</span></span>
-          </div>
-        </a></li>
-      ))}
-    </ul></GlassGallery>
+    <ExperimentGrid />
   </article>
   <article class="nb" data-skin="editorial">
     <div class="nb-sheet">

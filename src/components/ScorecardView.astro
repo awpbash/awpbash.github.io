@@ -1,0 +1,19 @@
+<script>
+  // Count full page changes only. Search, hash and tab state never leave the page.
+  let lastPage = "";
+  function countView() {
+    const { hostname, pathname } = location;
+    if (navigator.doNotTrack === "1" || navigator.webdriver || pathname === lastPage) return;
+    lastPage = pathname;
+    if (hostname !== "junwei.ng" && hostname !== "labs.junwei.ng") return;
+    const body = hostname === "labs.junwei.ng" ? "view"
+      : /^\/fun\/[^/]+/.test(pathname) ? "experiment"
+      : /^\/(fun|labs)\/?$/.test(pathname) ? "lab"
+      : /^\/(projects|blog)\/[^/]+/.test(pathname) ? "detail" : "view";
+    fetch("https://status.junwei.ng/api/view", {
+      method: "POST", credentials: "omit", referrerPolicy: "origin", body, keepalive: true,
+    }).catch(() => {});
+  }
+  countView();
+  document.addEventListener("astro:page-load", countView);
+</script>

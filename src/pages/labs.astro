@@ -1,0 +1,116 @@
+---
+import ExperimentGrid from "../components/fun/ExperimentGrid.astro";
+import ScorecardView from "../components/ScorecardView.astro";
+import Analytics from "@vercel/analytics/astro";
+import { entries } from "../data/experiments";
+import "../styles/fun.css";
+import "../styles/playground-glass.css";
+
+const categories = ["All", ...new Set(entries.map(e => e.category))];
+---
+<!doctype html>
+<html lang="en" data-view="playground">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Labs · Jun Wei Ng</title>
+    <meta name="description" content="A collection of interactive experiments by Jun Wei Ng. Cook in 3D, test a model, explore a map or take a lap of Marina Bay." />
+    <link rel="canonical" href="https://labs.junwei.ng/" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preload" href="/fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
+  </head>
+  <body>
+    <nav aria-label="Main navigation">
+      <a href="https://junwei.ng/" aria-label="Jun Wei Ng, home" class="wordmark">JWN<span>.</span></a>
+      <a href="https://status.junwei.ng/">Scorecard ↗</a>
+      <a href="https://junwei.ng/">Portfolio ↗</a>
+    </nav>
+    <main>
+      <header>
+        <h1>Labs<span aria-hidden="true">✳</span></h1>
+        <p>Things I built after hours. Try a recipe in 3D, race through Marina Bay or find supper in Singapore.</p>
+      </header>
+      <div class="toolbar">
+        <div role="group" aria-label="Filter experiments">
+          {categories.map(category => (
+            <button data-filter={category} aria-pressed={category === "All"}>
+              {category}<sup>{category === "All" ? entries.length : entries.filter(e=>e.category===category).length}</sup>
+            </button>
+          ))}
+        </div>
+        <button class="shuffle">
+          <svg width="19" height="19" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7" aria-hidden="true">
+            <path d="M3 6h2q3 0 7 6t7 6h2m-3-3 3 3-3 3M3 18h2q2 0 4-3m6-6q2-3 4-3h2m-3-3 3 3-3 3"/>
+          </svg> Surprise me
+        </button>
+      </div>
+      <span class="sr" role="status" id="result"></span>
+      <ExperimentGrid />
+    </main>
+    <footer><span>© {new Date().getFullYear()} Jun Wei Ng</span><a href="https://status.junwei.ng/">View the product scorecard ↗</a></footer>
+    <Analytics />
+    <ScorecardView />
+    <script>
+      const controls = [...document.querySelectorAll<HTMLButtonElement>("[data-filter]")];
+      const cards = [...document.querySelectorAll<HTMLElement>("[data-category]")];
+      const visible = () => cards.filter(card => !card.hidden);
+      function select(category: string) {
+        controls.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.filter === category)));
+        cards.forEach(card => card.hidden = category !== "All" && card.dataset.category !== category);
+        const count = visible().length;
+        document.getElementById("result")!.textContent = count + (count === 1 ? " experiment" : " experiments");
+      }
+      controls.forEach(button => button.addEventListener("click", () => {
+        const category = button.dataset.filter!;
+        select(category);
+        history.replaceState(null, "", location.pathname + (category === "All" ? "" : "#" + category));
+      }));
+      document.querySelector(".shuffle")!.addEventListener("click", () => {
+        const choices = visible();
+        choices[Math.floor(Math.random() * choices.length)].querySelector("a")!.click();
+      });
+      const restore = () => select(controls.find(b => b.dataset.filter === location.hash.slice(1))?.dataset.filter || "All");
+      window.addEventListener("hashchange",restore);
+      restore();
+    </script>
+  </body>
+</html>
+<style>
+  @font-face{font-family:"Instrument Sans";src:url("/fonts/instrument-sans-latin.woff2") format("woff2");font-weight:400 700;font-display:swap}
+  :global(*){box-sizing:border-box}
+  :global(html[data-view="playground"]){background:#151614;color-scheme:dark}
+  :global([hidden]){display:none!important}
+  body{--ink:#fcf9f2;--muted:#c0c0b9;--accent:#ff985e;--panel:#252623;--wash:#353733;
+    margin:0 auto;width:min(91%,1340px);background:#151614;color:var(--ink);
+    font:500 1rem/1.4 "Instrument Sans",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+  nav,footer,.toolbar,.toolbar div,button,header{display:flex;align-items:center}
+  nav,footer{gap:1.5rem;padding:1rem 0;border-bottom:1px solid #ffffff30;font-size:.94rem}
+  .wordmark{margin-right:auto;font-size:1.85rem;font-weight:700;letter-spacing:-.09em;transform:skew(-8deg)}
+  .wordmark span,h1 span{color:#ff622c}
+  a{text-decoration:none;color:inherit}
+  a:hover{color:var(--accent)}
+  header{justify-content:space-between;align-items:end;gap:2rem;margin:clamp(2.5rem,5vw,5rem) 0 2.4rem}
+  h1{margin:0;font-size:clamp(6.5rem,13vw,12rem);letter-spacing:-.055em;line-height:.83;font-weight:660}
+  h1 span{display:inline-block;font:500 .48em/1 Arial,sans-serif;margin-left:.1em;vertical-align:top;transition:transform .55s}
+  @media(prefers-reduced-motion:no-preference){h1:hover span{transform:rotate(90deg)}}
+  header p{font-size:clamp(1.1rem,1.65vw,1.6rem);max-width:32ch;letter-spacing:-.025em;color:var(--muted);line-height:1.28;margin:0}
+  .toolbar{justify-content:space-between;margin:0 0 1.45rem;gap:1rem;flex-wrap:wrap}
+  .toolbar div{gap:.4rem;flex-wrap:wrap}
+  button{min-height:42px;gap:.45em;padding:.58rem 1.12rem;border-radius:4rem;border:1px solid #ffffff38;cursor:pointer;background:transparent;color:var(--ink);font:600 .93rem/1.1 "Instrument Sans",sans-serif}
+  button:hover{border-color:var(--accent)}
+  button[aria-pressed=true]{background:var(--ink);color:#191b19}
+  button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+  sup{opacity:.76;font-size:.69em;transform:translateY(-.2em);font-variant-numeric:tabular-nums}
+  .shuffle{color:#ffb48b;border-color:#ff985e65}
+  footer{border:0;border-top:1px solid #ffffff30;justify-content:space-between;margin-top:3rem;color:var(--muted);padding:1.5rem 0 2rem}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  :global(.exhibit-info h2){font-weight:620}
+  @media(max-width:700px){
+    header{align-items:start;flex-direction:column;gap:1.25rem;margin:2rem 0 1.5rem}
+    nav,footer{gap:1rem;font-size:.83rem}
+    .toolbar{gap:.35rem;margin-bottom:1rem}
+    .toolbar div{gap:.28rem}
+    button{font-size:.86rem;padding:.45rem .72rem;gap:.34em;min-height:38px}
+    .shuffle{padding-left:0;border-color:transparent}
+  }
+</style>

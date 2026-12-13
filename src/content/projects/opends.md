@@ -7,7 +7,7 @@ badge: "Open source · In progress"
 stack: ["data"]
 context: "experiment"
 repo: "https://github.com/awpbash/OpenDS"
-demo: "https://awpbash-open-ds.vercel.app/concepts/mean-median-mode"
+demo: "https://opends.junwei.ng/concepts/mean-median-mode"
 ---
 
 Ask me how to calculate the mean and I’ll happily give you the formula. Ask me what to budget for an average three-room flat in Geylang and suddenly I have a lot of follow-up questions.
@@ -16,7 +16,7 @@ Ask me how to calculate the mean and I’ll happily give you the formula. Ask me
 
 I can nod along to a whole data science lecture and feel pretty good about myself. Then someone asks “Why?” twice and I’m back on page one.
 
-I wanted a place where we could do that for each other. On [OpenDS](https://awpbash-open-ds.vercel.app/), you pick a concept, explain it in your own words and give someone else a chance to poke holes in it. My favourite kind of feedback is “Okay, but what happens if I change *this*?”
+I wanted a place where we could do that for each other. On [OpenDS](https://opends.junwei.ng/), you pick a concept, explain it in your own words and give someone else a chance to poke holes in it. My favourite kind of feedback is “Okay, but what happens if I change *this*?”
 
 ## The $10,000 question
 
@@ -30,4 +30,4 @@ The extra $290,000 gets split across 29 sales when you calculate the mean. The m
 
 ## Your turn
 
-[Try the full lesson on averages](https://awpbash-open-ds.vercel.app/concepts/mean-median-mode). It’s still a draft, so if an explanation loses you, I’d love to know where. Or [explore the knowledge map](https://awpbash-open-ds.vercel.app/map) and pick something you think you could teach. That’s how I got myself into this mess.
+[Try the full lesson on averages](https://opends.junwei.ng/concepts/mean-median-mode). It’s still a draft, so if an explanation loses you, I’d love to know where. Or [explore the knowledge map](https://opends.junwei.ng/map) and pick something you think you could teach. That’s how I got myself into this mess.
