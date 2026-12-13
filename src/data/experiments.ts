@@ -55,12 +55,4 @@ export const entries = [
     summary: "Ask Jev where to go for supper at 2am.",
     action: "Open the map",
   },
-  {
-    kind: "circuit", category: "3D",
-    href: "/fun/marina-bay",
-    title: "A lap of Marina Bay",
-    desc: "A lap timer I built for the Singapore street circuit. Follow the car around the course and compare the three sector splits.",
-    summary: "Follow a simulated lap of the Singapore street circuit.",
-    action: "Try the lap timer",
-  },
 ];

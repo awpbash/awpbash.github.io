@@ -1,7 +1,6 @@
 ---
 import ReceiptPrinter from "./ReceiptPrinter";
 import GlassGallery from "./GlassGallery.astro";
-import { marinaBayPath } from "../../data/marina-bay";
 import { MAP_WIDTH, projectAreas, type AreaFeature } from "../../lib/fun/map";
 import geography from "../../data/fun/sg-areas.json";
 import BenchmarkPreview from "../leaderboard/BenchmarkPreview.astro";
@@ -17,13 +16,6 @@ const bedok = island.areas.find(area => area.name === "Bedok");
         {entry.image && <img class="exhibit-print" src={entry.image} alt="" />}
         {entry.kind === "chart" && <div class="scope-display"><BenchmarkPreview /></div>}
         {entry.kind === "printer" && <ReceiptPrinter />}
-        {entry.kind === "circuit" && <svg class="circuit-preview" viewBox="-1 32 438 243" fill="none">
-          <g transform="rotate(17 215 145)">
-            <path d={marinaBayPath} stroke="#dbcaba" stroke-width="6" />
-            <path d={marinaBayPath} stroke="#343733" stroke-width="3" />
-            <path d={marinaBayPath} stroke="#ffab86" stroke-width="6" pathLength="1" stroke-dasharray=".16 .84" />
-          </g>
-        </svg>}
         {entry.kind === "map" && <svg class="island-preview" viewBox={`-40 -70 ${MAP_WIDTH+80} ${island.height+140}`}>
           {island.areas.map(area => <path d={area.d} />)}
           {bedok && <g transform={`translate(${bedok.cx} ${bedok.cy})`}>
