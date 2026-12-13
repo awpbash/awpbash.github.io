@@ -1,7 +1,7 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { getEntry } from "astro:content";
-import { TRAVELS_URL } from "../../config";
+import { SIMMER_URL, TRAVELS_URL } from "../../config";
 import ReceiptPrinter from "../../components/fun/ReceiptPrinter";
 import GlassGallery from "../../components/fun/GlassGallery.astro";
 import { marinaBayPath } from "../../data/marina-bay";
@@ -16,6 +16,15 @@ const bedok = island.areas.find(area => area.name === "Bedok");
 const openDS = await getEntry("projects", "opends");
 if (!openDS?.data.demo) throw new Error("Missing OpenDS lesson URL");
 const entries = [
+  {
+    kind: "simmer",
+    href: SIMMER_URL,
+    title: "Simmer",
+    desc: "I wanted to see how a dish comes together without scrolling past a whole blog post. Pick a recipe or paste a link, then scrub through the steps in 3D.",
+    summary: "Scroll through a recipe in 3D, from the first ingredient to the last layer.",
+    action: "Start cooking",
+    image: "/fun/simmer.jpg",
+  },
   {
     kind: "opends",
     href: openDS.data.demo,
@@ -71,7 +80,7 @@ const entries = [
 
 <BaseLayout
   title="Fun stuff | Jun Wei Ng"
-  description="Try an OpenDS lesson, explore my travel photos, compare AI models or take a lap of Marina Bay."
+  description="Cook in 3D with Simmer, try an OpenDS lesson, explore my travel photos or take a lap of Marina Bay."
   sideBarActiveItemID="fun"
 >
   <article class="fun-gallery" data-skin="playground">

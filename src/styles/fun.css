@@ -30,6 +30,8 @@ html[data-view="playground"] body[data-page-path^="/fun"] .frame-footer { color:
 .exhibit-opends .exhibit-art,.exhibit-travels .exhibit-art { --art-finish:linear-gradient(145deg,#57594f,#333431); background:var(--art-finish); }
 .exhibit-print { width:85%; border:clamp(4px,.65vw,10px) solid #fff8e6; box-shadow:0 2px 2px #15181966,0 10px 17px #15181975; transform:rotate(-6deg); }
 .exhibit-travels .exhibit-print { transform:rotate(6deg); }
+.exhibit-simmer .exhibit-art { --art-finish:radial-gradient(ellipse at 30% 15%,#aa523a,#642c21); background:var(--art-finish); }
+.exhibit-simmer .exhibit-print { transform:rotate(5deg); }
 .exhibit-chart .exhibit-art { --art-finish:radial-gradient(ellipse at 35% 22%,#71726b,#373935 76%); background:var(--art-finish); }
 .scope-display { position:relative; width:87%; padding:3% 2% 2%; border:1px solid #747570; border-radius:10px; background:linear-gradient(155deg,#42433f,#1a1c1a); box-shadow:inset 0 2px 1px #ffffff37,0 5px 0 #111310,2px 13px 18px #12130f65; transform:perspective(800px) rotateY(-9deg) rotateZ(-5deg); }
 .scope-display .benchmark-preview { display:block; border-radius:5px; background:#20221f; }

@@ -3,7 +3,7 @@ import type { CollectionEntry } from "astro:content";
 import HorizontalCard from "./HorizontalCard.astro";
 import { Image } from "astro:assets";
 import createSlug from "../lib/createSlug";
-import { TRAVELS_URL } from "../config";
+import { SIMMER_URL, TRAVELS_URL } from "../config";
 import dayjs from "dayjs";
 import localizedFormat from "dayjs/plugin/localizedFormat";
 dayjs.extend(localizedFormat);
@@ -42,7 +42,8 @@ const lastPosts = posts.slice(0, 3);
 
     <div class="hero-line" style="--delay: 320ms">
       <p class="text-lg leading-relaxed text-base-content/70">
-        After hours, I write data science lessons for <a href="/projects/opends" class="link">OpenDS</a>
+        After hours, I animate recipes in <a href={SIMMER_URL} class="link">Simmer ↗</a>,
+        write data science lessons for <a href="/projects/opends" class="link">OpenDS</a>
         and pin my photos to a map on <a href={TRAVELS_URL} class="link">Joon’s Travels ↗</a>.
       </p>
     </div>

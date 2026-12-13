@@ -1,0 +1,17 @@
+---
+import { SIMMER_URL } from '../../config';
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Opening Simmer</title>
+    <link rel="canonical" href={SIMMER_URL} />
+    <script is:inline define:vars={{ SIMMER_URL }}>
+      location.replace(SIMMER_URL + location.hash);
+    </script>
+    <noscript><meta http-equiv="refresh" content={`0;url=${SIMMER_URL}`} /></noscript>
+  </head>
+  <body><a href={SIMMER_URL}>Open Simmer</a></body>
+</html>

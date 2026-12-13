@@ -5,7 +5,7 @@ import "../styles/reading.css";
 import StationLanding from "../components/station/StationLanding.astro";
 import Workbench from "../components/Workbench.astro";
 import EditorialHome from "../components/EditorialHome.astro";
-import { TRAVELS_URL } from "../config";
+import { SIMMER_URL, TRAVELS_URL } from "../config";
 import createSlug from "../lib/createSlug";
 import "../styles/home.css";
 
@@ -41,7 +41,8 @@ const mix = pieces.map(piece => {
         <StationLanding />
         <Workbench mix={mix} />
         <p class="side-projects">
-          After hours, I write data science lessons for <a href="/projects/opends">OpenDS</a>
+          After hours, I animate recipes in <a href={SIMMER_URL}>Simmer ↗</a>,
+          write data science lessons for <a href="/projects/opends">OpenDS</a>
           and pin my photos to a map on <a href={TRAVELS_URL}>Joon’s Travels ↗</a>.
         </p>
         <footer class="desk-signoff">
