@@ -5,6 +5,15 @@ const openDS = await getEntry("projects", "opends");
 if (!openDS?.data.demo) throw new Error("Missing OpenDS lesson URL");
 export const entries = [
   {
+    kind: "berlayar", category: "3D",
+    href: "https://berlayer.junwei.ng/",
+    title: "Berlayar Rise",
+    desc: "What can you see from the 10th floor versus the 30th? I mapped the blocks at Berlayar Rise so you can compare estimated views and shortlist available 4-room flats.",
+    summary: "Check which 4-room flats are left and compare the view from different floors in 3D.",
+    action: "Explore flats",
+    image: "/fun/berlayar-rise.jpg",
+  },
+  {
     kind: "simmer", category: "3D",
     href: SIMMER_URL,
     title: "Simmer",

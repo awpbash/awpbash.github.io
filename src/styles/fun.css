@@ -28,6 +28,8 @@ html[data-view="playground"] body[data-page-path^="/fun"] .frame-footer { color:
 .exhibit-opends .exhibit-art,.exhibit-travels .exhibit-art { --art-finish:linear-gradient(145deg,#57594f,#333431); background:var(--art-finish); }
 .exhibit-print { width:85%; border:clamp(4px,.65vw,10px) solid #fff8e6; box-shadow:0 2px 2px #15181966,0 10px 17px #15181975; transform:rotate(-6deg); }
 .exhibit-travels .exhibit-print { transform:rotate(6deg); }
+.exhibit-berlayar .exhibit-art { --art-finish:radial-gradient(ellipse at 30% 15%,#408977,#124438); background:var(--art-finish); }
+.exhibit-berlayar .exhibit-print { width:81%; transform:rotate(-5deg); }
 .exhibit-simmer .exhibit-art { --art-finish:radial-gradient(ellipse at 30% 15%,#aa523a,#642c21); background:var(--art-finish); }
 .exhibit-simmer .exhibit-print { transform:rotate(5deg); }
 .exhibit-chart .exhibit-art { --art-finish:radial-gradient(ellipse at 35% 22%,#71726b,#373935 76%); background:var(--art-finish); }

@@ -32,3 +32,23 @@ test('summary counts active dates once and skips unmeasured days', () => {
   assert.equal(summarize(rows,['simmer']).days, 0);
   assert.throws(() => snapshot({'2026-12-14':{labs:[1,2]}},history,new Date('2026-12-15')));
 });
+
+test('Berlayar Rise has an independent launch date and accepts only anonymous categories from its own host', () => {
+  const home = 'https://berlayer.junwei.ng';
+  const view = eventFor(home, 'view');
+  const flat = eventFor(home, 'detail');
+  assert.deepEqual(view, { product:'berlayer', detail:false });
+  assert.deepEqual(flat, { product:'berlayer', detail:true });
+  assert.equal(eventFor(home, '?q=960'), null);
+  assert.equal(eventFor(home, '201B-#11-155'), null);
+  assert.equal(eventFor('https://berlayar.junwei.ng', 'detail'), null);
+  const days = increment({}, '2026-12-24', view);
+  increment(days, '2026-12-24', flat);
+  const current = snapshot(days, history, new Date('2026-12-24T17:00Z'));
+  assert.equal(current.rows.at(-1).berlayer, null);
+  assert.equal(summarize(current.rows, ['berlayer']).days, 0);
+  const published = snapshot(days, history, new Date('2026-12-26T01:00Z'));
+  assert.deepEqual(published.rows.slice(-3).map(d => d.berlayer), [null, [2, 1], [0, 0]]);
+  assert.deepEqual(published.rows.at(-2).labs, [0, 0]);
+  assert.equal(summarize(published.rows, ['berlayer']).days, 2);
+});

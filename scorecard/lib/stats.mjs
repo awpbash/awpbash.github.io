@@ -1,4 +1,5 @@
-export const products = ['portfolio', 'labs', 'opends', 'simmer', 'travel'];
+export const products = ['portfolio', 'labs', 'opends', 'simmer', 'travel', 'berlayer'];
+export const berlayarStart = '2026-12-24';
 export const startDay = '2026-12-13';
 export const dayOf = date => date.toISOString().slice(0, 10);
 export const shift = (day, n) => dayOf(new Date(Date.parse(day) + n * 86400000));
@@ -32,6 +33,10 @@ export function snapshot(days, history, now) {
     const source = date < startDay ? history[date] : days[date];
     const row = { date };
     for (const p of products) {
+      if (p === 'berlayer' && date < berlayarStart) {
+        row[p] = null;
+        continue;
+      }
       const pair = source?.[p];
       if (!pair) row[p] = date < startDay ? null : [0, 0];
       else {
