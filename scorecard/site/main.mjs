@@ -6,6 +6,7 @@ if (location.hostname === 'status.junwei.ng') inject({ mode: 'production' });
 const $ = selector => document.querySelector(selector);
 const labels = {
   berlayer: ['Berlayar Rise', 'berlayer.junwei.ng', 'App loads and flat previews, with each preview counted as a content view', '#007e69','M2 21h20 M4 21V3h10v18 M14 9h6v12 M7 7h1 M10 7h1 M7 11h1 M10 11h1 M7 15h1 M10 15h1 M17 13h.5 M17 17h.5'],
+  chencharu: ['Chencharu Acres', 'chencharu.junwei.ng', 'App loads and window previews, with each preview counted as a content view', '#98600b','M3 21h18 M5 21V6l8-3v18 M13 11l6 2v8 M9 8v1 M9 12v1 M9 16v1 M16 15v1'],
   portfolio: ['Portfolio', 'junwei.ng', 'Articles and project case studies', '#e94f20', 'M3 6h18v14H3z M8 6V3h8v3 M3 11h18 M10 11v2h4v-2'],
   labs: ['Labs', 'labs.junwei.ng', 'Individual experiments, including the original Fun stuff pages', '#5654c7', 'M8 3h8 M10 3v7L4 19q-1 2 2 2h12q3 0 2-2l-6-9V3 M8 14h8'],
   opends: ['OpenDS', 'opends.junwei.ng', 'Individual data science lessons', '#157857','M5 17L12 4l7 13z M3 17a2 2 0 1 0 4 0a2 2 0 1 0-4 0 M10 5a2 2 0 1 0 4 0a2 2 0 1 0-4 0 M17 17a2 2 0 1 0 4 0a2 2 0 1 0-4 0'],
@@ -69,7 +70,7 @@ function render() {
     +metric('Content views', n(a.days?a.details:null), a.views ? pct(a.details,a.views)+' of views' : 'No share yet')
     +metric('Active days', a.days ? a.active+'<em> / '+a.days+'</em>' : '—', 'Days with views');
   $('#context').textContent = focus ? labels[focus][2]+'.' :
-    current.some(d=>d.berlayer == null) ? 'Berlayar Rise joined on 24 Dec 2026. Earlier totals cover the products tracked at the time.' : 'Across all six products.';
+    current.some(d=>d.chencharu == null || d.berlayer == null) ? 'Berlayar Rise and Chencharu Acres joined on 24 Dec 2026. Earlier totals cover the products tracked at the time.' : 'Across all seven products.';
   drawChart(current,chosen);
   $('#products').innerHTML=products.map(p=>{
     const [name, host,,color,path] = labels[p];

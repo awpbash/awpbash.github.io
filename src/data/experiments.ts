@@ -5,6 +5,15 @@ const openDS = await getEntry("projects", "opends");
 if (!openDS?.data.demo) throw new Error("Missing OpenDS lesson URL");
 export const entries = [
   {
+    kind: "chencharu", category: "3D",
+    href: "https://chencharu.junwei.ng/",
+    title: "Chencharu Acres",
+    desc: "Would a higher floor clear the car park roof? I mapped the sale stacks at Chencharu Acres in Yishun so you can check the estimated view from two floors side by side.",
+    summary: "Look out from a flat in Yishun, compare two floors and save your favourite views.",
+    action: "Explore views",
+    image: "/fun/chencharu-acres.jpg",
+  },
+  {
     kind: "berlayar", category: "3D",
     href: "https://berlayer.junwei.ng/",
     title: "Berlayar Rise",

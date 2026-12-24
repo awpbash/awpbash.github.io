@@ -11,3 +11,5 @@ The Vercel Cron Job calls `/api/refresh` daily in the 01:00 UTC hour. The functi
 Check Vercel Blob operation usage if traffic grows. The collector normally uses one read and one conditional write per measured view. The Hobby allowance is shared across the team. A counter database is a better choice at higher volume.
 
 Berlayar Rise at `berlayer.junwei.ng` joined partway through 24 December 2026 UTC. Its product key follows the hostname spelling. The app sends one view when loaded and one detail when the user opens a flat. Adjusting or comparing floors inside the open viewer does not count again. The collector receives no queue, flat, price or shortlist details. Earlier days have no coverage.
+
+Chencharu Acres at `chencharu.junwei.ng` also joined on 24 December 2026 UTC. It counts app loads and window previews separately under `chencharu`. Floor and heading changes stay within one preview.

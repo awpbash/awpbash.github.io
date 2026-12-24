@@ -52,3 +52,15 @@ test('Berlayar Rise has an independent launch date and accepts only anonymous ca
   assert.deepEqual(published.rows.at(-2).labs, [0, 0]);
   assert.equal(summarize(published.rows, ['berlayer']).days, 2);
 });
+
+test('Chencharu window previews count separately from Berlayar', () => {
+  const origin = 'https://chencharu.junwei.ng';
+  const days = increment({}, '2026-12-24', eventFor(origin, 'view'));
+  increment(days, '2026-12-24', eventFor(origin, 'detail'));
+  const data = snapshot(days, history, new Date('2026-12-25T02:00Z'));
+  assert.equal(data.rows.at(-2).chencharu, null);
+  assert.deepEqual(data.rows.at(-1).chencharu,[2,1]);
+  assert.deepEqual(data.rows.at(-1).berlayer,[0,0]);
+  assert.equal(eventFor(origin, '?stack=121'),null);
+  assert.equal(eventFor('https://chencharu.junwei.ng.example.org', 'view'),null);
+});
