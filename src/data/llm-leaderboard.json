@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-27T10:26:51.013Z",
+ "generatedAt": "2026-12-29T11:13:39.850Z",
  "datasets": [
   {
    "id": "language",
@@ -26,8 +26,8 @@
       "tokenPrice": 0.14,
       "inputPrice": 0.07,
       "outputPrice": 0.35,
-      "speed": 281.374,
-      "latency": 5.80522,
+      "speed": 287.749,
+      "latency": 5.18516,
       "totalTime": null,
       "context": 1048580
      }
@@ -51,10 +51,35 @@
       "tokenPrice": 1.375,
       "inputPrice": 0.8,
       "outputPrice": 3.1,
-      "speed": 88.5712,
-      "latency": 118.952,
+      "speed": 75.0686,
+      "latency": 132.843,
       "totalTime": null,
       "context": 1000000
+     }
+    },
+    {
+     "id": "02b01c84-c06e-4906-b3c7-648445538cad",
+     "name": "Kimi K3.2 Flash (low)",
+     "fullName": "Kimi K3.2 Flash (Low)",
+     "creator": {
+      "slug": "kimi",
+      "name": "Kimi"
+     },
+     "openWeights": false,
+     "reasoning": true,
+     "estimated": false,
+     "sizeValue": 1048580,
+     "values": {
+      "intelligence": 27.8695,
+      "costTask": 0.347568,
+      "tokensTask": null,
+      "tokenPrice": 0.525,
+      "inputPrice": 0.3,
+      "outputPrice": 1.2,
+      "speed": 144.157,
+      "latency": 2.80683,
+      "totalTime": null,
+      "context": 1048580
      }
     },
     {
@@ -76,8 +101,8 @@
       "tokenPrice": 6,
       "inputPrice": 3,
       "outputPrice": 15,
-      "speed": 123.604,
-      "latency": 13.6307,
+      "speed": 120.737,
+      "latency": 13.6821,
       "totalTime": null,
       "context": 1000000
      }
@@ -101,8 +126,8 @@
       "tokenPrice": 16,
       "inputPrice": 8,
       "outputPrice": 40,
-      "speed": 105.075,
-      "latency": 10.4968,
+      "speed": 107.562,
+      "latency": 12.3224,
       "totalTime": null,
       "context": 1000000
      }
@@ -121,13 +146,13 @@
      "sizeValue": 1024000,
      "values": {
       "intelligence": 28.9112,
-      "costTask": 1.15385,
+      "costTask": 0.785362,
       "tokensTask": null,
       "tokenPrice": 0.4925,
       "inputPrice": 0.28,
       "outputPrice": 1.13,
-      "speed": 200.29,
-      "latency": 10.4803,
+      "speed": 199.206,
+      "latency": 11.6932,
       "totalTime": null,
       "context": 1024000
      }
@@ -151,8 +176,8 @@
       "tokenPrice": 16,
       "inputPrice": 8,
       "outputPrice": 40,
-      "speed": 48.1776,
-      "latency": 2.14897,
+      "speed": 53.6966,
+      "latency": 2.08608,
       "totalTime": null,
       "context": 1000000
      }
@@ -176,8 +201,8 @@
       "tokenPrice": 2,
       "inputPrice": 1,
       "outputPrice": 5,
-      "speed": 58.6876,
-      "latency": 3.14857,
+      "speed": 70.6468,
+      "latency": 1.56084,
       "totalTime": null,
       "context": 1000000
      }
@@ -201,8 +226,8 @@
       "tokenPrice": 8,
       "inputPrice": 4,
       "outputPrice": 20,
-      "speed": 84.8484,
-      "latency": 23.8151,
+      "speed": 77.1952,
+      "latency": 21.6769,
       "totalTime": null,
       "context": 1000000
      }
@@ -226,8 +251,8 @@
       "tokenPrice": 4,
       "inputPrice": 2,
       "outputPrice": 10,
-      "speed": 156.205,
-      "latency": 6.47376,
+      "speed": 157.047,
+      "latency": 6.92323,
       "totalTime": null,
       "context": 1000000
      }
@@ -251,8 +276,8 @@
       "tokenPrice": 1.425,
       "inputPrice": 1,
       "outputPrice": 2.7,
-      "speed": 164.349,
-      "latency": 24.5826,
+      "speed": 164.13,
+      "latency": 26.4059,
       "totalTime": null,
       "context": 1000000
      }
@@ -271,13 +296,13 @@
      "sizeValue": 1000000,
      "values": {
       "intelligence": 25.8964,
-      "costTask": 0.808064,
+      "costTask": 1.25524,
       "tokensTask": null,
       "tokenPrice": 0.2375,
       "inputPrice": 0.15,
       "outputPrice": 0.5,
-      "speed": 59.9886,
-      "latency": 81.7147,
+      "speed": 61.1683,
+      "latency": 96.6591,
       "totalTime": null,
       "context": 1000000
      }
@@ -301,8 +326,8 @@
       "tokenPrice": 0.2,
       "inputPrice": 0.1,
       "outputPrice": 0.5,
-      "speed": 132.488,
-      "latency": 13.7901,
+      "speed": 131.234,
+      "latency": 16.8567,
       "totalTime": null,
       "context": 1000000
      }
@@ -326,8 +351,8 @@
       "tokenPrice": 16,
       "inputPrice": 8,
       "outputPrice": 40,
-      "speed": 47.2905,
-      "latency": 175.692,
+      "speed": 55.177,
+      "latency": 155.67,
       "totalTime": null,
       "context": 1000000
      }
@@ -351,8 +376,8 @@
       "tokenPrice": null,
       "inputPrice": null,
       "outputPrice": null,
-      "speed": 235.956,
-      "latency": 3.41201,
+      "speed": 246.311,
+      "latency": 3.01016,
       "totalTime": null,
       "context": 256000
      }
@@ -376,8 +401,8 @@
       "tokenPrice": 8,
       "inputPrice": 4,
       "outputPrice": 20,
-      "speed": 121.854,
-      "latency": 9.96469,
+      "speed": 119.154,
+      "latency": 11.6488,
       "totalTime": null,
       "context": 1000000
      }
@@ -401,8 +426,8 @@
       "tokenPrice": 0.2,
       "inputPrice": 0.1,
       "outputPrice": 0.5,
-      "speed": 228.097,
-      "latency": 18.8624,
+      "speed": 229.616,
+      "latency": 21.48,
       "totalTime": null,
       "context": 1000000
      }
@@ -426,10 +451,35 @@
       "tokenPrice": 3,
       "inputPrice": 2,
       "outputPrice": 6,
-      "speed": 64.5382,
-      "latency": 12.4906,
+      "speed": 68.8475,
+      "latency": 12.3404,
       "totalTime": null,
       "context": 500000
+     }
+    },
+    {
+     "id": "24b0b301-21de-4a84-804a-00634d169703",
+     "name": "DeepSeek V4.1 Flash 1214 (non-reasoning)",
+     "fullName": "DeepSeek V4.1 Flash 1214 (Non-reasoning)",
+     "creator": {
+      "slug": "deepseek",
+      "name": "DeepSeek"
+     },
+     "openWeights": true,
+     "reasoning": false,
+     "estimated": false,
+     "sizeValue": 1000000,
+     "values": {
+      "intelligence": 25.3197,
+      "costTask": 0.721558,
+      "tokensTask": null,
+      "tokenPrice": 0.525,
+      "inputPrice": 0.3,
+      "outputPrice": 1.2,
+      "speed": 212.69,
+      "latency": 0.726661,
+      "totalTime": null,
+      "context": 1000000
      }
     },
     {
@@ -451,8 +501,8 @@
       "tokenPrice": 0.54375,
       "inputPrice": 0.435,
       "outputPrice": 0.87,
-      "speed": 60.3568,
-      "latency": 65.8137,
+      "speed": 79.2205,
+      "latency": 102.68,
       "totalTime": null,
       "context": 1000000
      }
@@ -476,8 +526,8 @@
       "tokenPrice": 16,
       "inputPrice": 8,
       "outputPrice": 40,
-      "speed": 45.501,
-      "latency": 49.9362,
+      "speed": 51.5351,
+      "latency": 42.2923,
       "totalTime": null,
       "context": 1000000
      }
@@ -501,8 +551,8 @@
       "tokenPrice": 3,
       "inputPrice": 2,
       "outputPrice": 6,
-      "speed": 71.6342,
-      "latency": 43.3125,
+      "speed": 68.85,
+      "latency": 50.7387,
       "totalTime": null,
       "context": 500000
      }
@@ -526,8 +576,8 @@
       "tokenPrice": 4,
       "inputPrice": 2,
       "outputPrice": 10,
-      "speed": 66.8181,
-      "latency": 41.3437,
+      "speed": 79.7929,
+      "latency": 33.8765,
       "totalTime": null,
       "context": 1000000
      }
@@ -546,13 +596,13 @@
      "sizeValue": 1000000,
      "values": {
       "intelligence": 26.5482,
-      "costTask": 3.42859,
+      "costTask": 8.41722,
       "tokensTask": null,
       "tokenPrice": 2.15,
       "inputPrice": 1.4,
       "outputPrice": 4.4,
-      "speed": 76.6934,
-      "latency": 5.94314,
+      "speed": 96.3434,
+      "latency": 5.00971,
       "totalTime": null,
       "context": 1000000
      }
@@ -571,13 +621,13 @@
      "sizeValue": 1000000,
      "values": {
       "intelligence": 50.5079,
-      "costTask": 2.1793,
+      "costTask": 3.58054,
       "tokensTask": null,
       "tokenPrice": 6,
       "inputPrice": 3,
       "outputPrice": 15,
-      "speed": 123.575,
-      "latency": 21.6417,
+      "speed": 126.346,
+      "latency": 19.5974,
       "totalTime": null,
       "context": 1000000
      }
@@ -601,8 +651,8 @@
       "tokenPrice": 3,
       "inputPrice": 1.5,
       "outputPrice": 7.5,
-      "speed": 217.466,
-      "latency": 16.0483,
+      "speed": 219.888,
+      "latency": 15.075,
       "totalTime": null,
       "context": 1000000
      }
@@ -626,10 +676,35 @@
       "tokenPrice": null,
       "inputPrice": null,
       "outputPrice": null,
-      "speed": 172.264,
-      "latency": 13.0337,
+      "speed": 165.263,
+      "latency": 15.0008,
       "totalTime": null,
       "context": 192000
+     }
+    },
+    {
+     "id": "331ed8b8-a684-44db-a1a3-019686db1dda",
+     "name": "DeepSeek V4.1 Flash 1214 (low)",
+     "fullName": "DeepSeek V4.1 Flash 1214 (Low)",
+     "creator": {
+      "slug": "deepseek",
+      "name": "DeepSeek"
+     },
+     "openWeights": true,
+     "reasoning": true,
+     "estimated": false,
+     "sizeValue": 1000000,
+     "values": {
+      "intelligence": 35.3711,
+      "costTask": 0.771072,
+      "tokensTask": null,
+      "tokenPrice": 0.525,
+      "inputPrice": 0.3,
+      "outputPrice": 1.2,
+      "speed": 239.085,
+      "latency": 15.9497,
+      "totalTime": null,
+      "context": 1000000
      }
     },
     {
@@ -651,8 +726,8 @@
       "tokenPrice": 4,
       "inputPrice": 2,
       "outputPrice": 10,
-      "speed": 169.526,
-      "latency": 127.899,
+      "speed": 169.503,
+      "latency": 124.18,
       "totalTime": null,
       "context": 1000000
      }
@@ -676,8 +751,8 @@
       "tokenPrice": 0.2,
       "inputPrice": 0.1,
       "outputPrice": 0.5,
-      "speed": 120.076,
-      "latency": 4.85011,
+      "speed": 121.981,
+      "latency": 5.85855,
       "totalTime": null,
       "context": 1000000
      }
@@ -701,8 +776,8 @@
       "tokenPrice": 8,
       "inputPrice": 4,
       "outputPrice": 20,
-      "speed": 178.288,
-      "latency": 7.44741,
+      "speed": 245.521,
+      "latency": 5.43126,
       "totalTime": null,
       "context": 1048580
      }
@@ -726,8 +801,8 @@
       "tokenPrice": 16,
       "inputPrice": 8,
       "outputPrice": 40,
-      "speed": 46.94,
-      "latency": 234.265,
+      "speed": 53.9033,
+      "latency": 224,
       "totalTime": null,
       "context": 1000000
      }
@@ -751,8 +826,8 @@
       "tokenPrice": 0.2,
       "inputPrice": 0.1,
       "outputPrice": 0.5,
-      "speed": 241.291,
-      "latency": 47.2967,
+      "speed": 241.567,
+      "latency": 48.4838,
       "totalTime": null,
       "context": 1000000
      }
@@ -776,8 +851,8 @@
       "tokenPrice": 0.2,
       "inputPrice": 0.1,
       "outputPrice": 0.5,
-      "speed": 220.877,
-      "latency": 5.24433,
+      "speed": 225.766,
+      "latency": 7.46904,
       "totalTime": null,
       "context": 1000000
      }
@@ -801,8 +876,8 @@
       "tokenPrice": 0.3075,
       "inputPrice": 0.21,
       "outputPrice": 0.6,
-      "speed": 153.517,
-      "latency": 48.2194,
+      "speed": 164.896,
+      "latency": 44.8472,
       "totalTime": null,
       "context": 1000000
      }
@@ -826,8 +901,8 @@
       "tokenPrice": 4,
       "inputPrice": 2,
       "outputPrice": 10,
-      "speed": 162.425,
-      "latency": 39.8083,
+      "speed": 160.358,
+      "latency": 38.4002,
       "totalTime": null,
       "context": 1000000
      }
@@ -846,13 +921,13 @@
      "sizeValue": 1000000,
      "values": {
       "intelligence": 25.1092,
-      "costTask": 0.209306,
+      "costTask": 0.265057,
       "tokensTask": null,
       "tokenPrice": 3,
       "inputPrice": 1.5,
       "outputPrice": 7.5,
-      "speed": 197.917,
-      "latency": 3.5366,
+      "speed": 199.935,
+      "latency": 3.64295,
       "totalTime": null,
       "context": 1000000
      }
@@ -876,8 +951,8 @@
       "tokenPrice": 4,
       "inputPrice": 2,
       "outputPrice": 10,
-      "speed": 159.759,
-      "latency": 17.0725,
+      "speed": 158.682,
+      "latency": 18.4749,
       "totalTime": null,
       "context": 1000000
      }
@@ -901,8 +976,8 @@
       "tokenPrice": 0.15375,
       "inputPrice": 0.105,
       "outputPrice": 0.3,
-      "speed": 291.286,
-      "latency": 26.7311,
+      "speed": 291.192,
+      "latency": 26.6926,
       "totalTime": null,
       "context": 1000000
      }
@@ -926,8 +1001,8 @@
       "tokenPrice": 8,
       "inputPrice": 4,
       "outputPrice": 20,
-      "speed": 122.896,
-      "latency": 24.2894,
+      "speed": 117.569,
+      "latency": 25.4514,
       "totalTime": null,
       "context": 1000000
      }
@@ -951,8 +1026,8 @@
       "tokenPrice": 16,
       "inputPrice": 8,
       "outputPrice": 40,
-      "speed": 107.686,
-      "latency": 247.9,
+      "speed": 107.383,
+      "latency": 254.122,
       "totalTime": null,
       "context": 1000000
      }
@@ -976,8 +1051,8 @@
       "tokenPrice": 3,
       "inputPrice": 2,
       "outputPrice": 6,
-      "speed": 64.5484,
-      "latency": 71.6036,
+      "speed": 67.0239,
+      "latency": 57.7518,
       "totalTime": null,
       "context": 500000
      }
@@ -1001,8 +1076,8 @@
       "tokenPrice": 0.2,
       "inputPrice": 0.1,
       "outputPrice": 0.5,
-      "speed": 111.642,
-      "latency": 1.08717,
+      "speed": 114.062,
+      "latency": 1.03284,
       "totalTime": null,
       "context": 1000000
      }
@@ -1026,8 +1101,8 @@
       "tokenPrice": 4,
       "inputPrice": 2,
       "outputPrice": 10,
-      "speed": 32.7185,
-      "latency": 163.836,
+      "speed": 34.9846,
+      "latency": 158.663,
       "totalTime": null,
       "context": 1000000
      }
@@ -1046,13 +1121,13 @@
      "sizeValue": 1048580,
      "values": {
       "intelligence": 15.3988,
-      "costTask": 0.501298,
+      "costTask": 0.38341,
       "tokensTask": 38185.8,
-      "tokenPrice": 0.5375,
-      "inputPrice": 0.35,
+      "tokenPrice": 0.5225,
+      "inputPrice": 0.33,
       "outputPrice": 1.1,
-      "speed": 360.601,
-      "latency": 5.32095,
+      "speed": 372.652,
+      "latency": 4.87753,
       "totalTime": null,
       "context": 1048580
      }
@@ -1076,8 +1151,8 @@
       "tokenPrice": 0.2,
       "inputPrice": 0.1,
       "outputPrice": 0.5,
-      "speed": 136.624,
-      "latency": 50.4554,
+      "speed": 139.133,
+      "latency": 58.8109,
       "totalTime": null,
       "context": 1000000
      }
@@ -1101,8 +1176,8 @@
       "tokenPrice": 0.2,
       "inputPrice": 0.1,
       "outputPrice": 0.5,
-      "speed": 147.409,
-      "latency": 69.4061,
+      "speed": 139.275,
+      "latency": 66.9779,
       "totalTime": null,
       "context": 4194300
      }
@@ -1126,35 +1201,10 @@
       "tokenPrice": 16,
       "inputPrice": 8,
       "outputPrice": 40,
-      "speed": 50.5139,
-      "latency": 14.6511,
+      "speed": 56.9693,
+      "latency": 13.5887,
       "totalTime": null,
       "context": 1000000
-     }
-    },
-    {
-     "id": "7658b3fe-bf11-42c1-a82b-05166eae1755",
-     "name": "Ling 3.2 Flash",
-     "fullName": "Ling 3.2 Flash",
-     "creator": {
-      "slug": "inclusionai",
-      "name": "InclusionAI"
-     },
-     "openWeights": true,
-     "reasoning": true,
-     "estimated": false,
-     "sizeValue": 1048580,
-     "values": {
-      "intelligence": 29.5381,
-      "costTask": 4.0609,
-      "tokensTask": null,
-      "tokenPrice": 0.45,
-      "inputPrice": 0.3,
-      "outputPrice": 0.9,
-      "speed": 109.044,
-      "latency": 30.1686,
-      "totalTime": null,
-      "context": 1048580
      }
     },
     {
@@ -1176,8 +1226,8 @@
       "tokenPrice": 16,
       "inputPrice": 8,
       "outputPrice": 40,
-      "speed": 108.251,
-      "latency": 67.5402,
+      "speed": 107.921,
+      "latency": 70.6915,
       "totalTime": null,
       "context": 1000000
      }
@@ -1201,8 +1251,8 @@
       "tokenPrice": 0.14,
       "inputPrice": 0.07,
       "outputPrice": 0.35,
-      "speed": 280.877,
-      "latency": 13.8412,
+      "speed": 293.754,
+      "latency": 12.6385,
       "totalTime": null,
       "context": 1048580
      }
@@ -1226,8 +1276,33 @@
       "tokenPrice": 0.525,
       "inputPrice": 0.3,
       "outputPrice": 1.2,
-      "speed": 109.828,
-      "latency": 89.8163,
+      "speed": 195.891,
+      "latency": 35.4254,
+      "totalTime": null,
+      "context": 1048580
+     }
+    },
+    {
+     "id": "7a3ce728-c809-4c53-a207-720d0a24c114",
+     "name": "Kimi K3.2 Flash (medium)",
+     "fullName": "Kimi K3.2 Flash (Medium)",
+     "creator": {
+      "slug": "kimi",
+      "name": "Kimi"
+     },
+     "openWeights": false,
+     "reasoning": true,
+     "estimated": false,
+     "sizeValue": 1048580,
+     "values": {
+      "intelligence": 33.1057,
+      "costTask": 0.585041,
+      "tokensTask": null,
+      "tokenPrice": 0.525,
+      "inputPrice": 0.3,
+      "outputPrice": 1.2,
+      "speed": 136.048,
+      "latency": 4.86396,
       "totalTime": null,
       "context": 1048580
      }
@@ -1246,13 +1321,13 @@
      "sizeValue": 1000000,
      "values": {
       "intelligence": 59.3904,
-      "costTask": 7.54409,
+      "costTask": 10.8096,
       "tokensTask": 158003,
       "tokenPrice": 6,
       "inputPrice": 3,
       "outputPrice": 15,
-      "speed": 126.686,
-      "latency": 55.7248,
+      "speed": 113.027,
+      "latency": 51.1335,
       "totalTime": null,
       "context": 1000000
      }
@@ -1276,8 +1351,8 @@
       "tokenPrice": 0.2,
       "inputPrice": 0.1,
       "outputPrice": 0.5,
-      "speed": 257.386,
-      "latency": 176.531,
+      "speed": 256.497,
+      "latency": 187.523,
       "totalTime": null,
       "context": 1000000
      }
@@ -1301,8 +1376,8 @@
       "tokenPrice": 0.2,
       "inputPrice": 0.1,
       "outputPrice": 0.5,
-      "speed": 126.154,
-      "latency": 8.37804,
+      "speed": 129.098,
+      "latency": 9.96499,
       "totalTime": null,
       "context": 1000000
      }
@@ -1326,8 +1401,8 @@
       "tokenPrice": 0.525,
       "inputPrice": 0.3,
       "outputPrice": 1.2,
-      "speed": 213.042,
-      "latency": 31.2885,
+      "speed": 214.754,
+      "latency": 31.7616,
       "totalTime": null,
       "context": 1000000
      }
@@ -1351,10 +1426,35 @@
       "tokenPrice": 4,
       "inputPrice": 2,
       "outputPrice": 10,
-      "speed": 65.4578,
-      "latency": 2.93943,
+      "speed": 77.797,
+      "latency": 2.55951,
       "totalTime": null,
       "context": 1000000
+     }
+    },
+    {
+     "id": "883e83b3-b4f0-4045-9f0b-5a98405cb38e",
+     "name": "Ling 3.3 Flash",
+     "fullName": "Ling 3.3 Flash",
+     "creator": {
+      "slug": "inclusionai",
+      "name": "InclusionAI"
+     },
+     "openWeights": true,
+     "reasoning": true,
+     "estimated": false,
+     "sizeValue": 1048580,
+     "values": {
+      "intelligence": 41.1037,
+      "costTask": 4.58037,
+      "tokensTask": 194550,
+      "tokenPrice": 0.6125,
+      "inputPrice": 0.35,
+      "outputPrice": 1.4,
+      "speed": 188.171,
+      "latency": 8.79931,
+      "totalTime": null,
+      "context": 1048580
      }
     },
     {
@@ -1376,8 +1476,8 @@
       "tokenPrice": 3,
       "inputPrice": 1.5,
       "outputPrice": 7.5,
-      "speed": 187.128,
-      "latency": 6.49013,
+      "speed": 184.409,
+      "latency": 6.75622,
       "totalTime": null,
       "context": 1000000
      }
@@ -1401,10 +1501,35 @@
       "tokenPrice": 16,
       "inputPrice": 8,
       "outputPrice": 40,
-      "speed": 50.1477,
-      "latency": 3.06165,
+      "speed": 57.9537,
+      "latency": 3.07137,
       "totalTime": null,
       "context": 1000000
+     }
+    },
+    {
+     "id": "8bcfc967-af28-48bc-b5a7-1ac3cc693d6e",
+     "name": "Kimi K3.2 Flash (high)",
+     "fullName": "Kimi K3.2 Flash (High)",
+     "creator": {
+      "slug": "kimi",
+      "name": "Kimi"
+     },
+     "openWeights": false,
+     "reasoning": true,
+     "estimated": false,
+     "sizeValue": 1048580,
+     "values": {
+      "intelligence": 39.4677,
+      "costTask": 0.799895,
+      "tokensTask": null,
+      "tokenPrice": 0.525,
+      "inputPrice": 0.3,
+      "outputPrice": 1.2,
+      "speed": 155.182,
+      "latency": 10.2679,
+      "totalTime": null,
+      "context": 1048580
      }
     },
     {
@@ -1426,8 +1551,8 @@
       "tokenPrice": 8,
       "inputPrice": 4,
       "outputPrice": 20,
-      "speed": 122.411,
-      "latency": 14.4127,
+      "speed": 117.169,
+      "latency": 14.0597,
       "totalTime": null,
       "context": 1000000
      }
@@ -1451,8 +1576,8 @@
       "tokenPrice": 8,
       "inputPrice": 4,
       "outputPrice": 20,
-      "speed": 77.9562,
-      "latency": 68.1167,
+      "speed": 75.8204,
+      "latency": 60.4362,
       "totalTime": null,
       "context": 1000000
      }
@@ -1476,8 +1601,8 @@
       "tokenPrice": 3,
       "inputPrice": 1.5,
       "outputPrice": 7.5,
-      "speed": 220.765,
-      "latency": 8.00141,
+      "speed": 223.551,
+      "latency": 7.4918,
       "totalTime": null,
       "context": 1000000
      }
@@ -1501,10 +1626,35 @@
       "tokenPrice": 6,
       "inputPrice": 3,
       "outputPrice": 15,
-      "speed": 124.78,
-      "latency": 27.5964,
+      "speed": 117.897,
+      "latency": 26.489,
       "totalTime": null,
       "context": 1000000
+     }
+    },
+    {
+     "id": "9c369cb1-c6e7-4d29-a3a4-bd937efa02ce",
+     "name": "Kimi K3.2 Flash (Max)",
+     "fullName": "Kimi K3.2 Flash (Max)",
+     "creator": {
+      "slug": "kimi",
+      "name": "Kimi"
+     },
+     "openWeights": false,
+     "reasoning": true,
+     "estimated": false,
+     "sizeValue": 1048580,
+     "values": {
+      "intelligence": 43.6525,
+      "costTask": 1.63886,
+      "tokensTask": null,
+      "tokenPrice": 0.525,
+      "inputPrice": 0.3,
+      "outputPrice": 1.2,
+      "speed": 138.953,
+      "latency": 36.7416,
+      "totalTime": null,
+      "context": 1048580
      }
     },
     {
@@ -1526,8 +1676,8 @@
       "tokenPrice": 4,
       "inputPrice": 2,
       "outputPrice": 10,
-      "speed": 65.7438,
-      "latency": 92.8938,
+      "speed": 82.5652,
+      "latency": 77.7986,
       "totalTime": null,
       "context": 1000000
      }
@@ -1551,8 +1701,8 @@
       "tokenPrice": 8,
       "inputPrice": 4,
       "outputPrice": 20,
-      "speed": 125.449,
-      "latency": 146.209,
+      "speed": 123.529,
+      "latency": 163.227,
       "totalTime": null,
       "context": 1000000
      }
@@ -1576,8 +1726,8 @@
       "tokenPrice": 8,
       "inputPrice": 4,
       "outputPrice": 20,
-      "speed": 117.381,
-      "latency": 8.77856,
+      "speed": 116.022,
+      "latency": 9.51753,
       "totalTime": null,
       "context": 1000000
      }
@@ -1601,8 +1751,8 @@
       "tokenPrice": 0.12275,
       "inputPrice": 0.07,
       "outputPrice": 0.281,
-      "speed": 120.263,
-      "latency": 42.1513,
+      "speed": 123.363,
+      "latency": 46.802,
       "totalTime": null,
       "context": 1048580
      }
@@ -1626,8 +1776,8 @@
       "tokenPrice": 4,
       "inputPrice": 2,
       "outputPrice": 10,
-      "speed": 63.7918,
-      "latency": 1.57348,
+      "speed": 75.0476,
+      "latency": 1.24622,
       "totalTime": null,
       "context": 1000000
      }
@@ -1646,13 +1796,13 @@
      "sizeValue": 1000000,
      "values": {
       "intelligence": 20.8786,
-      "costTask": 0.149923,
+      "costTask": 0.176752,
       "tokensTask": null,
       "tokenPrice": 3,
       "inputPrice": 1.5,
       "outputPrice": 7.5,
-      "speed": 196.62,
-      "latency": 2.77541,
+      "speed": 199.708,
+      "latency": 3.06197,
       "totalTime": null,
       "context": 1000000
      }
@@ -1676,8 +1826,8 @@
       "tokenPrice": 0.2,
       "inputPrice": 0.1,
       "outputPrice": 0.5,
-      "speed": 222.762,
-      "latency": 10.123,
+      "speed": 221.506,
+      "latency": 12.2062,
       "totalTime": null,
       "context": 1000000
      }
@@ -1701,10 +1851,35 @@
       "tokenPrice": 2,
       "inputPrice": 1,
       "outputPrice": 5,
-      "speed": 64.8458,
-      "latency": 165.447,
+      "speed": 74.8847,
+      "latency": 160.264,
       "totalTime": null,
       "context": 1000000
+     }
+    },
+    {
+     "id": "b36a1ebd-b5f3-439c-acd6-1384171db8ed",
+     "name": "Kimi K3.2 Flash (xhigh)",
+     "fullName": "Kimi K3.2 Flash (Xhigh)",
+     "creator": {
+      "slug": "kimi",
+      "name": "Kimi"
+     },
+     "openWeights": false,
+     "reasoning": true,
+     "estimated": false,
+     "sizeValue": 1048580,
+     "values": {
+      "intelligence": 40.6808,
+      "costTask": 0.963994,
+      "tokensTask": null,
+      "tokenPrice": 0.525,
+      "inputPrice": 0.3,
+      "outputPrice": 1.2,
+      "speed": 151.407,
+      "latency": 18.3676,
+      "totalTime": null,
+      "context": 1048580
      }
     },
     {
@@ -1726,8 +1901,8 @@
       "tokenPrice": 8,
       "inputPrice": 4,
       "outputPrice": 20,
-      "speed": 76.4701,
-      "latency": 7.30808,
+      "speed": 73.8209,
+      "latency": 6.47242,
       "totalTime": null,
       "context": 1000000
      }
@@ -1751,8 +1926,8 @@
       "tokenPrice": 4,
       "inputPrice": 2,
       "outputPrice": 10,
-      "speed": 155.997,
-      "latency": 8.43165,
+      "speed": 157.254,
+      "latency": 8.43359,
       "totalTime": null,
       "context": 1000000
      }
@@ -1776,8 +1951,8 @@
       "tokenPrice": 0.2,
       "inputPrice": 0.1,
       "outputPrice": 0.5,
-      "speed": 111.565,
-      "latency": 2.0271,
+      "speed": 118.393,
+      "latency": 2.00391,
       "totalTime": null,
       "context": 1000000
      }
@@ -1801,8 +1976,8 @@
       "tokenPrice": 2,
       "inputPrice": 1,
       "outputPrice": 5,
-      "speed": 63.2336,
-      "latency": 5.4343,
+      "speed": 69.7196,
+      "latency": 4.86378,
       "totalTime": null,
       "context": 1000000
      }
@@ -1826,8 +2001,8 @@
       "tokenPrice": 0.175,
       "inputPrice": 0.1,
       "outputPrice": 0.4,
-      "speed": 247.526,
-      "latency": 21.0778,
+      "speed": 295.995,
+      "latency": 20.2647,
       "totalTime": null,
       "context": 524288
      }
@@ -1851,8 +2026,8 @@
       "tokenPrice": 2,
       "inputPrice": 1,
       "outputPrice": 5,
-      "speed": 59.0016,
-      "latency": 3.23947,
+      "speed": 66.3768,
+      "latency": 2.28641,
       "totalTime": null,
       "context": 1000000
      }
@@ -1876,8 +2051,8 @@
       "tokenPrice": 4,
       "inputPrice": 2,
       "outputPrice": 10,
-      "speed": 67.0314,
-      "latency": 13.5931,
+      "speed": 78.555,
+      "latency": 11.3055,
       "totalTime": null,
       "context": 1000000
      }
@@ -1901,8 +2076,8 @@
       "tokenPrice": 16,
       "inputPrice": 8,
       "outputPrice": 40,
-      "speed": 108.54,
-      "latency": 8.1535,
+      "speed": 105.708,
+      "latency": 8.52723,
       "totalTime": null,
       "context": 1000000
      }
@@ -1926,8 +2101,8 @@
       "tokenPrice": 1.5,
       "inputPrice": 1,
       "outputPrice": 3,
-      "speed": 329.886,
-      "latency": 16.6452,
+      "speed": 326.428,
+      "latency": 17.4288,
       "totalTime": null,
       "context": 1000000
      }
@@ -1947,12 +2122,12 @@
      "values": {
       "intelligence": 32.2165,
       "costTask": 1.18835,
-      "tokensTask": 85663.5,
+      "tokensTask": null,
       "tokenPrice": 1.25075,
       "inputPrice": 0.834,
       "outputPrice": 2.501,
-      "speed": 94.5083,
-      "latency": 62.4189,
+      "speed": 92.7116,
+      "latency": 65.3408,
       "totalTime": null,
       "context": 1048580
      }
@@ -1971,13 +2146,13 @@
      "sizeValue": 983616,
      "values": {
       "intelligence": 14.0167,
-      "costTask": 0.931051,
+      "costTask": 0.249682,
       "tokensTask": null,
       "tokenPrice": 0.135,
       "inputPrice": 0.06,
       "outputPrice": 0.36,
-      "speed": 77.9172,
-      "latency": 2.61093,
+      "speed": 80.8761,
+      "latency": 2.6921,
       "totalTime": null,
       "context": 983616
      }
@@ -2001,8 +2176,8 @@
       "tokenPrice": 0.2375,
       "inputPrice": 0.15,
       "outputPrice": 0.5,
-      "speed": 94.8916,
-      "latency": 49.5984,
+      "speed": 118.487,
+      "latency": 32.0912,
       "totalTime": null,
       "context": 1024000
      }
@@ -2026,8 +2201,8 @@
       "tokenPrice": 3,
       "inputPrice": 1.5,
       "outputPrice": 7.5,
-      "speed": 203.782,
-      "latency": 37.8981,
+      "speed": 181.17,
+      "latency": 52.8905,
       "totalTime": null,
       "context": 1000000
      }
@@ -2051,8 +2226,8 @@
       "tokenPrice": 3,
       "inputPrice": 1.5,
       "outputPrice": 7.5,
-      "speed": 190.87,
-      "latency": 12.46,
+      "speed": 191.281,
+      "latency": 13.4572,
       "totalTime": null,
       "context": 1000000
      }
@@ -2071,13 +2246,13 @@
      "sizeValue": 983616,
      "values": {
       "intelligence": 23.9683,
-      "costTask": 0.688185,
+      "costTask": 0.240591,
       "tokensTask": 278318,
       "tokenPrice": 0.135,
       "inputPrice": 0.06,
       "outputPrice": 0.36,
-      "speed": 94.2677,
-      "latency": 43.8839,
+      "speed": 93.6009,
+      "latency": 48.4001,
       "totalTime": null,
       "context": 983616
      }
@@ -2096,13 +2271,13 @@
      "sizeValue": 1000000,
      "values": {
       "intelligence": 12.5096,
-      "costTask": 0.878421,
+      "costTask": 0.702524,
       "tokensTask": 114603,
       "tokenPrice": 0.2375,
       "inputPrice": 0.15,
       "outputPrice": 0.5,
-      "speed": 344.872,
-      "latency": 8.33595,
+      "speed": 355.37,
+      "latency": 8.8731,
       "totalTime": null,
       "context": 1000000
      }
@@ -2126,8 +2301,8 @@
       "tokenPrice": 0.475,
       "inputPrice": 0.3,
       "outputPrice": 1,
-      "speed": 129.642,
-      "latency": 33.7979,
+      "speed": 126.913,
+      "latency": 38.6338,
       "totalTime": null,
       "context": 1024000
      }
@@ -2151,8 +2326,8 @@
       "tokenPrice": 0.525,
       "inputPrice": 0.3,
       "outputPrice": 1.2,
-      "speed": 195.697,
-      "latency": 22.742,
+      "speed": 224.952,
+      "latency": 19.4227,
       "totalTime": null,
       "context": 1000000
      }
@@ -2176,8 +2351,8 @@
       "tokenPrice": 2,
       "inputPrice": 1,
       "outputPrice": 5,
-      "speed": 62.7421,
-      "latency": 37.9121,
+      "speed": 70.4073,
+      "latency": 34.247,
       "totalTime": null,
       "context": 1000000
      }
@@ -2201,8 +2376,8 @@
       "tokenPrice": 3,
       "inputPrice": 1.5,
       "outputPrice": 7.5,
-      "speed": 228.669,
-      "latency": 28.045,
+      "speed": 216.977,
+      "latency": 31.5864,
       "totalTime": null,
       "context": 1000000
      }
@@ -2226,8 +2401,8 @@
       "tokenPrice": 2,
       "inputPrice": 1,
       "outputPrice": 5,
-      "speed": 62.3343,
-      "latency": 12.2738,
+      "speed": 68.5554,
+      "latency": 10.647,
       "totalTime": null,
       "context": 1000000
      }
@@ -2246,13 +2421,13 @@
      "sizeValue": 1000000,
      "values": {
       "intelligence": 24.4039,
-      "costTask": 2.77158,
+      "costTask": 1.78856,
       "tokensTask": null,
       "tokenPrice": 1.05,
       "inputPrice": 0.7,
       "outputPrice": 2.1,
-      "speed": 105.105,
-      "latency": 35.5874,
+      "speed": 111.028,
+      "latency": 30.5704,
       "totalTime": null,
       "context": 1000000
      }
@@ -2276,8 +2451,8 @@
       "tokenPrice": 0.14,
       "inputPrice": 0.07,
       "outputPrice": 0.35,
-      "speed": 291.787,
-      "latency": 8.20228,
+      "speed": 285.79,
+      "latency": 8.74934,
       "totalTime": null,
       "context": 1048580
      }
@@ -2301,8 +2476,8 @@
       "tokenPrice": 3,
       "inputPrice": 1.5,
       "outputPrice": 7.5,
-      "speed": 193.095,
-      "latency": 9.58128,
+      "speed": 190.235,
+      "latency": 10.7577,
       "totalTime": null,
       "context": 1000000
      }
@@ -2326,8 +2501,8 @@
       "tokenPrice": 1.375,
       "inputPrice": 0.8,
       "outputPrice": 3.1,
-      "speed": 89.7887,
-      "latency": 22.7108,
+      "speed": 76.1901,
+      "latency": 26.2267,
       "totalTime": null,
       "context": 1000000
      }
@@ -2346,13 +2521,13 @@
      "sizeValue": 1000000,
      "values": {
       "intelligence": 37.173,
-      "costTask": 6.57341,
+      "costTask": 9.24924,
       "tokensTask": 86896.9,
       "tokenPrice": 2.15,
       "inputPrice": 1.4,
       "outputPrice": 4.4,
-      "speed": 91.5304,
-      "latency": 35.4254,
+      "speed": 108.732,
+      "latency": 30.2423,
       "totalTime": null,
       "context": 1000000
      }
@@ -2376,8 +2551,8 @@
       "tokenPrice": 16,
       "inputPrice": 8,
       "outputPrice": 40,
-      "speed": 107.555,
-      "latency": 23.518,
+      "speed": 108.093,
+      "latency": 32.598,
       "totalTime": null,
       "context": 1000000
      }
@@ -2396,13 +2571,13 @@
      "sizeValue": 983616,
      "values": {
       "intelligence": 39.4395,
-      "costTask": 3.64976,
+      "costTask": 2.38277,
       "tokensTask": 119378,
       "tokenPrice": 2.25,
       "inputPrice": 1.5,
       "outputPrice": 4.5,
-      "speed": 81.2286,
-      "latency": 68.0176,
+      "speed": 85.1505,
+      "latency": 83.6743,
       "totalTime": null,
       "context": 983616
      }
@@ -2426,14 +2601,14 @@
       "tokenPrice": 8,
       "inputPrice": 4,
       "outputPrice": 20,
-      "speed": 172.033,
-      "latency": 15.1417,
+      "speed": 257.347,
+      "latency": 9.69032,
       "totalTime": null,
       "context": 1048580
      }
     }
    ],
-   "modelCount": 97
+   "modelCount": 104
   },
   {
    "id": "image",
@@ -4342,7 +4517,7 @@
       "slug": "sand-ai",
       "name": "Sand.ai"
      },
-     "openWeights": false,
+     "openWeights": true,
      "sizeValue": 7265,
      "values": {
       "quality": 1148.73,
